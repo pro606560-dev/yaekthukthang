@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>แยกถูกถัง — คัดแยกขยะด้วยบาร์โค้ด</title>
-  <meta name="description" content="เว็บแอปคัดแยกขยะด้วยบาร์โค้ด แยกชิ้นส่วนบรรจุภัณฑ์ พร้อมวิธีล้างและสีถังขยะตามแนวทางประเทศไทย" />
+  <title>แยกถูกถัง — คัดแยกขยะด้วย AI จากรูปถ่าย</title>
+  <meta name="description" content="เว็บแอปคัดแยกขยะด้วย AI จากรูปถ่ายเป็นหลัก และยังสแกนบาร์โค้ดบรรจุภัณฑ์ได้ พร้อมบอกสีถังขยะและวิธีเตรียมก่อนทิ้งตามแนวทางประเทศไทย" />
   <meta name="theme-color" content="#ECEFEB" />
 
   <!-- ฟอนต์ Anuphan จาก Google Fonts (ถ้าโหลดไม่ได้ จะใช้ฟอนต์ภาษาไทยที่มีในเครื่องแทนอัตโนมัติ) -->
@@ -4291,7 +4291,7 @@
   const MIN_BIN_CONFIDENCE = 0.6;
   const BIN_ORDER = ["green", "yellow", "blue", "red"];
 
-  // รายการขยะพบบ่อยในไทย 42 ชนิด แบ่งตามถัง 4 สี
+  // รายการขยะพบบ่อยในไทย 44 ชนิด แบ่งตามถัง 4 สี
   const LABELS = [
     // ถังสีเขียว: ขยะเปียก / อินทรีย์
     { en: ["leftover food", "food waste", "rice and food scraps"], th: "เศษข้าวและเศษอาหาร", bin: "green", tip: "เทน้ำแกงหรือของเหลวออกให้หมดก่อนทิ้ง และแยกถุงพลาสติกออก" },
@@ -4331,6 +4331,8 @@
     { en: ["a surgical face mask"], th: "หน้ากากอนามัยใช้แล้ว", bin: "blue", tip: "พับด้านที่สัมผัสใบหน้าเข้าข้างใน ม้วนด้วยสายคล้องหูและใส่ถุงปิดปากให้มิดชิด" },
     { en: ["a greasy pizza box"], th: "กล่องกระดาษเปื้อนน้ำมัน", bin: "blue", tip: "ส่วนที่เปื้อนน้ำมันไม่สามารถรีไซเคิลได้ ให้ฉีกทิ้งถังขยะทั่วไป" },
     { en: ["plastic cling film"], th: "ฟิล์มถนอมอาหารและถุงร้อนใช้แล้ว", bin: "blue", tip: "เทเศษอาหารออกและม้วนรวมกันก่อนทิ้งลงถังขยะทั่วไป" },
+    { en: ["a pair of sneakers", "old running shoes", "rubber flip-flops", "worn-out sandals", "leather shoes"], th: "รองเท้าเก่าหรือรองเท้าชำรุด", bin: "blue", tip: "ถ้ายังใช้ได้ให้ทำความสะอาดแล้วนำไปบริจาค หากชำรุดให้ผูกคู่หรือใส่ถุงก่อนทิ้งลงถังขยะทั่วไป" },
+    { en: ["a pile of old clothes", "a folded t-shirt", "folded denim jeans", "worn-out fabric rags"], th: "เสื้อผ้าเก่าหรือเศษผ้า", bin: "blue", tip: "ถ้ายังใช้ได้ให้ซักสะอาดแล้วนำไปบริจาค หากขาดหรือเปื้อนมากให้มัดรวมใส่ถุงก่อนทิ้งลงถังขยะทั่วไป" },
 
     // ถังสีแดง: ขยะอันตราย
     { en: ["batteries", "AA batteries", "a car battery", "a battery pack", "a button cell battery"], th: "ถ่านหรือแบตเตอรี่", bin: "red", tip: "ใช้เทปกาวปิดขั้วถ่านเพื่อป้องกันไฟลัดวงจร แล้วใส่ถุงแยกทิ้งถังขยะอันตราย" },
