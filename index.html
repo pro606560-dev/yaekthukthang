@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>แยกถูกถัง — คัดแยกขยะด้วยบาร์โค้ด</title>
+  <meta name="description" content="เว็บแอปคัดแยกขยะด้วยบาร์โค้ด แยกชิ้นส่วนบรรจุภัณฑ์ พร้อมวิธีล้างและสีถังขยะตามแนวทางประเทศไทย" />
+  <meta name="theme-color" content="#14534B" />
+
+  <!-- ไลบรารีสแกนบาร์โค้ด html5-qrcode (ระบุเวอร์ชันชัดเจนจาก jsDelivr CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg: #F6F5F0;
+      --surface: #FFFFFF;
+      --surface-soft: #EEF2EF;
+      --ink: #1C2624;
+      --ink-muted: #546360;
+      --primary: #14534B;
+      --primary-hover: #0F403A;
+      --accent: #D97736;
+      --border: #DCE3DF;
+      --danger: #C53030;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(20, 40, 36, 0.07);
+
+      /* สีถังขยะมาตรฐานไทย */
+      --bin-yellow-bg: #FEF9C3;
+      --bin-yellow-border: #EAB308;
+      --bin-yellow-ink: #854D0E;
+
+      --bin-blue-bg: #DBEAFE;
+      --bin-blue-border: #2563EB;
+      --bin-blue-ink: #1E40AF;
+
+      --bin-green-bg: #DCFCE7;
+      --bin-green-border: #16A34A;
+      --bin-green-ink: #166534;
+
+      --bin-red-bg: #FEE2E2;
+      --bin-red-border: #DC2626;
+      --bin-red-ink: #991B1B;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Sarabun", "Noto Sans Thai", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    /* ส่วนหัวแอป */
+    .app-header {
+      background: linear-gradient(135deg, #14534B 0%, #1E6B60 100%);
+      color: #FFFFFF;
+      padding: 18px 16px 20px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .app-header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .app-header p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    /* พื้นที่เนื้อหาหลัก */
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .muted {
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+    }
+
+    /* ปุ่ม */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--primary);
+      border-color: var(--border);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-danger-outline {
+      background: #FFF5F5;
+      color: var(--danger);
+      border-color: #FEB2B2;
+    }
+
+    .btn-small {
+      width: auto;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      border-radius: 10px;
+    }
+
+    /* กล้องสแกน */
+    #camera-box {
+      display: none;
+      margin-bottom: 12px;
+      background: #0F1716;
+      border-radius: 14px;
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    #reader {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    #reader video {
+      width: 100% !important;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    /* กล่องแจ้งเตือนสถานะ */
+    .alert {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      border-left: 4px solid var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert.error {
+      background: #FEF2F2;
+      border-left-color: var(--danger);
+      color: #7F1D1D;
+    }
+
+    .alert.info {
+      background: #EFF6FF;
+      border-left-color: #2563EB;
+      color: #1E3A8A;
+    }
+
+    .alert.success {
+      background: #F0FDF4;
+      border-left-color: #16A34A;
+      color: #14532D;
+    }
+
+    /* ช่องพิมพ์เลขบาร์โค้ด */
+    .manual-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .manual-form .btn {
+      width: auto;
+      white-space: nowrap;
+      padding: 11px 18px;
+    }
+
+    /* ชิปสินค้าตัวอย่างสำหรับกดทดสอบ */
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #FAFBF9;
+      color: var(--ink);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* ผลลัพธ์สินค้า */
+    .product-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .product-name {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .ref-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--primary);
+      text-decoration: underline;
+      word-break: break-all;
+    }
+
+    /* การ์ดแยกชิ้นส่วน */
+    .part-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #FCFDFC;
+      border-left: 6px solid var(--primary);
+    }
+
+    .part-card.bin-yellow { border-left-color: var(--bin-yellow-border); }
+    .part-card.bin-blue { border-left-color: var(--bin-blue-border); }
+    .part-card.bin-green { border-left-color: var(--bin-green-border); }
+    .part-card.bin-red { border-left-color: var(--bin-red-border); }
+
+    .part-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .part-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .symbol-badge {
+      background: #EEF2EF;
+      color: var(--ink);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .bin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .bin-badge.bin-yellow {
+      background: var(--bin-yellow-bg);
+      color: var(--bin-yellow-ink);
+      border: 1px solid var(--bin-yellow-border);
+    }
+    .bin-badge.bin-blue {
+      background: var(--bin-blue-bg);
+      color: var(--bin-blue-ink);
+      border: 1px solid var(--bin-blue-border);
+    }
+    .bin-badge.bin-green {
+      background: var(--bin-green-bg);
+      color: var(--bin-green-ink);
+      border: 1px solid var(--bin-green-border);
+    }
+    .bin-badge.bin-red {
+      background: var(--bin-red-bg);
+      color: var(--bin-red-ink);
+      border: 1px solid var(--bin-red-border);
+    }
+
+    .material-line {
+      font-size: 0.9rem;
+      margin: 0 0 8px;
+      color: var(--ink-muted);
+    }
+
+    .steps-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin: 6px 0 4px;
+    }
+
+    .steps-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.9rem;
+    }
+
+    .steps-list li {
+      margin-bottom: 3px;
+    }
+
+    /* ฟอร์มเพิ่มชิ้นส่วนเองเมื่อไม่พบในฐานข้อมูล */
+    .custom-part-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 480px) {
+      .custom-part-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin: 10px 0 4px;
+    }
+
+    /* หน้าคู่มือวัสดุ */
+    .bin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .bin-summary-box {
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+    }
+
+    .bin-summary-box strong {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 2px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    /* หน้าอ้างอิง */
+    .ref-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ref-item:last-child {
+      border-bottom: none;
+    }
+
+    .ref-item h3 {
+      margin: 0 0 4px;
+      font-size: 0.96rem;
+    }
+
+    .ref-item a {
+      color: var(--primary);
+      font-size: 0.85rem;
+      word-break: break-all;
+    }
+
+    /* แถบนำทางด้านล่าง */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 4px;
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    .nav-btn .nav-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .hidden-file-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-mark" aria-hidden="true">♻️</div>
+      <div>
+        <h1>แยกถูกถัง</h1>
+        <p>สแกนบาร์โค้ด แยกชิ้นส่วน ล้างถูกวิธี ทิ้งถูกสีถัง</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== หน้า 1: สแกนบาร์โค้ด ==================== -->
+    <section id="view-scan" class="view active" aria-label="สแกนบาร์โค้ด">
+      <div class="card">
+        <h2 class="section-title">1. สแกนหรือพิมพ์เลขบาร์โค้ด</h2>
+
+        <div id="status-alert" class="alert" role="status" aria-live="polite"></div>
+
+        <div class="btn-row">
+          <button id="btn-camera-toggle" type="button" class="btn btn-primary">
+            📷 เปิดกล้องสแกน
+          </button>
+          <button id="btn-pick-image" type="button" class="btn btn-secondary">
+            🖼️ เลือกรูปจากเครื่อง
+          </button>
+        </div>
+
+        <input id="file-input" class="hidden-file-input" type="file" accept="image/*" />
+
+        <div id="camera-box">
+          <div id="reader"></div>
+        </div>
+
+        <form id="manual-form" class="manual-form">
+          <input
+            id="barcode-input"
+            class="input"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            placeholder="พิมพ์เลขบาร์โค้ด เช่น 8851959158364"
+            aria-label="เลขบาร์โค้ด"
+          />
+          <button type="submit" class="btn btn-accent">ค้นหา</button>
+        </form>
+
+        <div style="margin-top: 12px;">
+          <div class="muted">ลองกดทดสอบสินค้าในไทย (ฐานข้อมูลตัวอย่าง):</div>
+          <div id="sample-chips" class="chip-list"></div>
+        </div>
+      </div>
+
+      <!-- พื้นที่แสดงผลลัพธ์สินค้า -->
+      <div id="result-container"></div>
+
+      <!-- พื้นที่ฟอร์มบันทึกชิ้นส่วนเอง (แสดงเมื่อไม่พบข้อมูลบรรจุภัณฑ์) -->
+      <div id="custom-form-container"></div>
+    </section>
+
+    <!-- ==================== หน้า 2: คู่มือวัสดุ ==================== -->
+    <section id="view-guide" class="view" aria-label="คู่มือวัสดุและสีถังขยะ">
+      <div class="card">
+        <h2 class="section-title">สีถังขยะ 4 ประเภทตามแนวทางประเทศไทย</h2>
+        <div class="bin-grid">
+          <div class="bin-summary-box" style="background: var(--bin-yellow-bg); color: var(--bin-yellow-ink); border: 1px solid var(--bin-yellow-border);">
+            <strong>ถังสีเหลือง (รีไซเคิล)</strong>
+            ขวด PET, HDPE, กระป๋อง, แก้ว, กระดาษ, กล่อง UHT ที่ล้างสะอาด
+          </div>
+          <div class="bin-summary-box" style="background: var(--bin-blue-bg); color: var(--bin-blue-ink); border: 1px solid var(--bin-blue-border);">
+            <strong>ถังสีน้ำเงิน (ขยะทั่วไป)</strong>
+            ซองขนมหลายชั้น, หลอด, ฉลากฟิล์มหด, พลาสติกเปื้อนอาหาร
+          </div>
+          <div class="bin-summary-box" style="background: var(--bin-green-bg); color: var(--bin-green-ink); border: 1px solid var(--bin-green-border);">
+            <strong>ถังสีเขียว (ขยะเปียก)</strong>
+            เศษอาหาร, เปลือกผลไม้, ใบไม้ ที่ย่อยสลายทำปุ๋ยได้
+          </div>
+          <div class="bin-summary-box" style="background: var(--bin-red-bg); color: var(--bin-red-ink); border: 1px solid var(--bin-red-border);">
+            <strong>ถังสีแดง/ส้ม (อันตราย)</strong>
+            ถ่านไฟฉาย, หลอดไฟ, กระป๋องสเปรย์, ขวดสารเคมี
+          </div>
+        </div>
+
+        <h2 class="section-title" style="margin-top: 14px;">คู่มือวัสดุบรรจุภัณฑ์</h2>
+        <div id="guide-filters" class="filter-bar">
+          <button type="button" class="filter-btn active" data-bin="ALL">ทั้งหมด</button>
+          <button type="button" class="filter-btn" data-bin="yellow">ถังสีเหลือง</button>
+          <button type="button" class="filter-btn" data-bin="blue">ถังสีน้ำเงิน</button>
+          <button type="button" class="filter-btn" data-bin="green">ถังสีเขียว</button>
+          <button type="button" class="filter-btn" data-bin="red">ถังสีแดง/ส้ม</button>
+        </div>
+
+        <div id="guide-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== หน้า 3: แหล่งอ้างอิง ==================== -->
+    <section id="view-refs" class="view" aria-label="แหล่งอ้างอิง">
+      <div class="card">
+        <h2 class="section-title">แหล่งอ้างอิงกฎการคัดแยกขยะ (ประเทศไทย)</h2>
+        <p class="muted">
+          แนวทางการแบ่งประเภทขยะ 4 สี และการเตรียมบรรจุภัณฑ์ในเว็บแอปนี้อ้างอิงจากเอกสารเผยแพร่ของหน่วยงานภาครัฐไทย
+          โดยแต่ละโรงเรียนหรือเทศบาลอาจมีจุดรับกล่อง UHT หรือพลาสติกกำพร้าเพิ่มเติมตามบริบทพื้นที่
+        </p>
+
+        <div class="ref-item">
+          <h3>1. กรมควบคุมมลพิษ (สคพ.2) — คู่มือสำหรับองค์กรปกครองส่วนท้องถิ่น “การจัดการขยะมูลฝอยชุมชนอย่างครบวงจร”</h3>
+          <a href="https://epo02.pcd.go.th/th/view/?file=oJM3MRkjoF5aZaD4nGA4A3NjoGy3ARjkoGuaZaDmnGM4ZKN5oGO3BRjloGSaZaDjnGW4YKNkoGS3Z0jkoGqaBUD0nGS4BUNloGA3AxjkoGyaZUD4nGW4ZKNloGO3ZxjgoJIaoUEcnJM4Y3OyoJk3nHkzoF9aqKEcnGO4AKNkoF93MRkuoJ9aoUEjnKI4YjWewEb3QWewEb3Q&n=%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%AA%E0%B8%B3%E0%B8%AB%E0%B8%A3%E0%B8%B1%E0%B8%9A%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%81%E0%B8%A3%E0%B8%9B%E0%B8%81%E0%B8%84%E0%B8%A3%E0%B8%AD%E0%B8%87%E0%B8%AA%E0%B9%88%E0%B8%A7%E0%B8%99%E0%B8%97%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%96%E0%B8%B4%E0%B9%88%E0%B8%99%20%E0%B8%81%E0%B8%B2%E0%B8%A3&t=GTMgq2qxqS9cMUug" target="_blank" rel="noopener noreferrer">
+            เปิดเอกสารจากเว็บไซต์กรมควบคุมมลพิษ (epo02.pcd.go.th)
+          </a>
+        </div>
+
+        <div class="ref-item">
+          <h3>2. กรมควบคุมมลพิษ (สคพ.16) — การคัดแยกขยะมูลฝอยและของเสียอันตราย (แบ่งขยะ 4 ประเภทและสัญลักษณ์พลาสติก 7 ชนิด)</h3>
+          <a href="https://epo16.pcd.go.th/th/view/?file=oJM3MRkjoF5aAKD0nGE4Z3N4oGI3ZRj1oGyaZ3D1nGq4ZKN3oGO3ZHjmoGIaZaDjnGW4YKN2oGW3ARjmoGqaAKDjnGI4BKNmoGI3A0jkoGqaZUDknGA4AKNloGO3ZxjgoJIaoUEcnJM4Y3OyoJk3nHkzoF9aqKEcnGI4ZaNloF93MRkuoJ9aoUEjnKI4YjWewEb3QWewEb3Q&n=20160429_qnpxskvd&t=GTMgq2qxqS9cMUug" target="_blank" rel="noopener noreferrer">
+            เปิดเอกสารจากเว็บไซต์กรมควบคุมมลพิษ (epo16.pcd.go.th)
+          </a>
+        </div>
+
+        <div class="ref-item">
+          <h3>3. กรมการเปลี่ยนแปลงสภาพภูมิอากาศและสิ่งแวดล้อม — Save โลกด้วยวิถี 3Rs : Reduce Reuse Recycle</h3>
+          <a href="https://www.dcce.go.th/3686/" target="_blank" rel="noopener noreferrer">
+            https://www.dcce.go.th/3686/
+          </a>
+        </div>
+
+        <div class="ref-item">
+          <h3>4. ศูนย์ข้อมูลกรมการเปลี่ยนแปลงสภาพภูมิอากาศและสิ่งแวดล้อม — คู่มือประเทศไทยไร้ขยะ (PDF)</h3>
+          <a href="https://datacenter.dcce.go.th/media/images/7/7E/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%97%E0%B8%A8%E0%B9%84%E0%B8%97%E0%B8%A2%E0%B9%84%E0%B8%A3%E0%B9%89%E0%B8%82%E0%B8%A2%E0%B8%B0.pdf" target="_blank" rel="noopener noreferrer">
+            เปิดคู่มือประเทศไทยไร้ขยะ (datacenter.dcce.go.th)
+          </a>
+        </div>
+
+        <div class="ref-item">
+          <h3>5. Open Food Facts — ฐานข้อมูลบาร์โค้ดอาหารและเครื่องดื่มแบบเปิด (API v2)</h3>
+          <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">
+            https://world.openfoodfacts.org/
+          </a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">จัดการข้อมูลที่ผู้ใช้บันทึกเองในเครื่อง</h2>
+        <p class="muted">สินค้าที่คุณเพิ่มชิ้นส่วนเองจะถูกเก็บใน localStorage ของเบราว์เซอร์นี้เท่านั้น</p>
+        <div id="saved-products-list" class="muted"></div>
+        <button id="btn-clear-saved" type="button" class="btn btn-danger-outline btn-small" style="margin-top: 10px;">
+          ล้างข้อมูลที่บันทึกเองทั้งหมด
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- แถบนำทางด้านล่าง -->
+  <nav class="bottom-nav" aria-label="เมนูหลัก">
+    <button type="button" class="nav-btn active" data-view="view-scan">
+      <span class="nav-icon" aria-hidden="true">📷</span>
+      <span>สแกน</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="view-guide">
+      <span class="nav-icon" aria-hidden="true">📘</span>
+      <span>คู่มือวัสดุ</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="view-refs">
+      <span class="nav-icon" aria-hidden="true">🏛️</span>
+      <span>อ้างอิง</span>
+    </button>
+  </nav>
+
+  <script>
+    "use strict";
+
+    /* =========================================================================
+       ส่วนที่ 1: ฐานข้อมูลวัสดุ (MATERIALS)
+       นักเรียนสามารถแก้ไขข้อความ หรือเพิ่มวัสดุใหม่ในออบเจกต์นี้ได้ง่าย
+       ค่า binColor ที่รองรับ: "yellow" (รีไซเคิล), "blue" (ทั่วไป), "green" (เปียก), "red" (อันตราย)
+       ========================================================================= */
+    const MATERIALS = {
+      PET: {
+        name: "พลาสติกใส PET (Polyethylene Terephthalate)",
+        symbol: "♳ เบอร์ 1 (PET)",
+        binColor: "yellow",
+        binLabel: "ถังสีเหลือง — ขยะรีไซเคิล",
+        steps: [
+          "เทน้ำหรือเครื่องดื่มที่เหลือออกให้หมด",
+          "กลั้วน้ำเปล่า 1–2 ครั้งเพื่อลดคราบหวานและกลิ่น",
+          "บีบขวดให้แบนเพื่อประหยัดพื้นที่ในถัง",
+          "ทิ้งลงถังสีเหลือง (แยกฝาและฉลากก่อนทิ้ง)"
+        ]
+      },
+      HDPE: {
+        name: "พลาสติกขุ่น HDPE (High-Density Polyethylene)",
+        symbol: "♴ เบอร์ 2 (HDPE)",
+        binColor: "yellow",
+        binLabel: "ถังสีเหลือง — ขยะรีไซเคิล",
+        steps: [
+          "เทของเหลวหรือคราบนมออกให้หมด",
+          "ล้างน้ำเปล่าด้านในให้สะอาดและคว่ำให้สะเด็ดน้ำ",
+          "ทิ้งลงถังสีเหลือง (หากเป็นฝาขวดควรรวบรวมใส่ถุงใสแยกไว้)"
+        ]
+      },
+      PP: {
+        name: "พลาสติก PP (Polypropylene)",
+        symbol: "♷ เบอร์ 5 (PP)",
+        binColor: "yellow",
+        binLabel: "ถังสีเหลือง — ขยะรีไซเคิล",
+        steps: [
+          "ล้างคราบเครื่องดื่มหรืออาหารออกให้สะอาด",
+          "ผึ่งหรือคว่ำให้แห้ง",
+          "ทิ้งลงถังสีเหลือง (หากเป็นชิ้นเล็กมาก เช่น ฝา ให้รวมใส่ภาชนะ)"
+        ]
+      },
+      SHRINK_LABEL: {
+        name: "ฉลากฟิล์มพลาสติกหด (PVC / OPS / PETG)",
+        symbol: "ไม่มี / เบอร์ 3 หรือ 7",
+        binColor: "blue",
+        binLabel: "ถังสีน้ำเงิน — ขยะทั่วไป",
+        steps: [
+          "ฉีกหรือดึงฉลากออกจากตัวขวดให้เรียบร้อย",
+          "ทิ้งฉลากลงถังสีน้ำเงิน (มักมีหมึกพิมพ์และปนเปื้อนกระบวนการหลอมขวด PET)"
+        ]
+      },
+      UHT_CARTON: {
+        name: "กล่องเครื่องดื่มยูเอชที (กระดาษ + พลาสติก + ฟอยล์)",
+        symbol: "กล่อง UHT (C/PAP)",
+        binColor: "yellow",
+        binLabel: "ถังสีเหลือง — ขยะรีไซเคิล (หรือจุดรับกล่อง UHT)",
+        steps: [
+          "แกะมุมกล่อง ตัดเปิดด้านบนแล้วเทนม/น้ำออกให้หมด",
+          "ล้างน้ำเปล่าด้านในให้สะอาดไม่ให้บูดเน่า",
+          "พับกล่องให้แบนและผึ่งให้แห้ง",
+          "ทิ้งลงถังสีเหลือง หรือส่งจุดรับรีไซเคิลกล่องเครื่องดื่ม"
+        ]
+      },
+      ALUMINUM: {
+        name: "กระป๋องอะลูมิเนียม",
+        symbol: "ALU (อะลูมิเนียม)",
+        binColor: "yellow",
+        binLabel: "ถังสีเหลือง — ขยะรีไซเคิล",
+        steps: [
+          "เทเครื่องดื่มที่เหลือออกให้หมด",
+          "กลั้วน้ำเปล่า 1 ครั้งแล้วคว่ำให้สะเด็ดน้ำ",
+          "บีบกระป๋องให้แบนเพื่อลดปริมาตร",
+          "ทิ้งลงถังสีเหลือง"
+        ]
+      },
+      METAL_CAN: {
+        name: "กระป๋องโลหะ (เหล็ก / อะลูมิเนียม)",
+        symbol: "FE / ALU (โลหะ)",
+        binColor: "yellow",
+        binLabel: "ถังสีเหลือง — ขยะรีไซเคิล",
+        steps: [
+          "เทเครื่องดื่มที่เหลือออกให้หมด",
+          "กลั้วน้ำเปล่าด้านในและเทออกให้สะอาด",
+          "ทิ้งลงถังสีเหลือง (ระวังขอบคมหากมีการเปิดฝา)"
+        ]
+      },
+      GLASS: {
+        name: "ขวดแก้ว",
+        symbol: "GL (แก้ว)",
+        binColor: "yellow",
+        binLabel: "ถังสีเหลือง — ขยะรีไซเคิล",
+        steps: [
+          "เทของเหลวออกและล้างด้านในให้สะอาด",
+          "แยกฝาโลหะหรือฝาพลาสติกออก",
+          "วางลงถังสีเหลืองอย่างระมัดระวังไม่ให้แตก"
+        ]
+      },
+      MULTILAYER_FOIL: {
+        name: "ซองพลาสติกเคลือบฟอยล์หลายชั้น (ซองขนม/ซองบะหมี่)",
+        symbol: "♹ เบอร์ 7 (OTHER / หลายชั้น)",
+        binColor: "blue",
+        binLabel: "ถังสีน้ำเงิน — ขยะทั่วไป",
+        steps: [
+          "เคาะเศษขนมหรือผงปรุงรสออกให้หมด",
+          "พับซองให้เล็กเพื่อลดพื้นที่",
+          "ทิ้งลงถังสีน้ำเงิน (ไม่สามารถรีไซเคิลแบบพลาสติกทั่วไปได้ หรือรวบรวมส่งโครงการทำเชื้อเพลิง RDF หากโรงเรียนมีจุดรับ)"
+        ]
+      },
+      STRAW_FORK: {
+        name: "ช้อนส้อมพลาสติกชิ้นเล็ก",
+        symbol: "พลาสติกชิ้นเล็ก",
+        binColor: "blue",
+        binLabel: "ถังสีน้ำเงิน — ขยะทั่วไป",
+        steps: ["เคาะเศษอาหารออก", "ทิ้งลงถังสีน้ำเงิน"]
+      },
+      NOODLE_CUP: {
+        name: "ถ้วยบะหมี่กึ่งสำเร็จรูป (เปื้อนอาหาร)",
+        symbol: "ดูสัญลักษณ์ที่ก้นถ้วย",
+        binColor: "blue",
+        binLabel: "ถังสีน้ำเงิน — ขยะทั่วไป",
+        steps: [
+          "เทน้ำซุปและเศษอาหารออกให้หมด (เศษอาหารลงถังสีเขียว)",
+          "ถอดฝาและส้อมออก",
+          "ทิ้งถ้วยลงถังสีน้ำเงิน"
+        ]
+      },
+      FOIL_LID: {
+        name: "ฝาปิดแบบฟิล์ม/ฟอยล์บาง (ปากขวด/ถ้วย)",
+        symbol: "ฟอยล์บาง / ผสมพลาสติก",
+        binColor: "blue",
+        binLabel: "ถังสีน้ำเงิน — ขยะทั่วไป",
+        steps: [
+          "ดึงฝาออกจากปากขวดหรือปากถ้วยให้หมด",
+          "เช็ดหรือล้างคราบอาหารออกเพื่อลดกลิ่น",
+          "ทิ้งลงถังสีน้ำเงิน (ชิ้นเล็กและบางเกินกว่าระบบคัดแยกทั่วไป)"
+        ]
+      },
+      STRAW: {
+        name: "หลอดพลาสติกและซองหุ้มหลอด",
+        symbol: "พลาสติกชิ้นเล็ก (PP/PE)",
+        binColor: "blue",
+        binLabel: "ถังสีน้ำเงิน — ขยะทั่วไป",
+        steps: [
+          "ดึงหลอดออกจากกล่องเครื่องดื่ม",
+          "ทิ้งหลอดและซองพลาสติกหุ้มหลอดลงถังสีน้ำเงิน (ชิ้นเล็กเกินไปสำหรับเครื่องคัดแยก)"
+        ]
+      },
+      PAPER: {
+        name: "กระดาษและกล่องกระดาษสะอาด",
+        symbol: "PAP (กระดาษ)",
+        binColor: "yellow",
+        binLabel: "ถังสีเหลือง — ขยะรีไซเคิล",
+        steps: [
+          "ตรวจสอบว่าไม่เปื้อนน้ำมันหรือเศษอาหาร",
+          "แกะเทปกาวหรือพลาสติกเคลือบออกถ้าทำได้",
+          "พับให้แบนแล้วทิ้งลงถังสีเหลือง"
+        ]
+      },
+      ORGANIC: {
+        name: "เศษอาหาร / อินทรีย์วัตถุที่เหลือ",
+        symbol: "ขยะอินทรีย์",
+        binColor: "green",
+        binLabel: "ถังสีเขียว — ขยะเปียก/อินทรีย์",
+        steps: [
+          "แยกเศษอาหารออกจากบรรจุภัณฑ์ก่อนทิ้ง",
+          "ทิ้งลงถังสีเขียวเพื่อนำไปหมักปุ๋ยหรือจัดการขยะอินทรีย์"
+        ]
+      },
+      HAZARDOUS: {
+        name: "บรรจุภัณฑ์สารเคมี / กระป๋องสเปรย์ / ถ่านไฟฉาย",
+        symbol: "สัญลักษณ์วัตถุอันตราย",
+        binColor: "red",
+        binLabel: "ถังสีแดง/ส้ม — ขยะอันตราย",
+        steps: [
+          "ห้ามเจาะ ทุบ หรือเผาภาชนะ",
+          "ปิดฝาให้สนิทหรือใส่ถุงแยกให้ชัดเจน",
+          "นำไปทิ้งที่ถังสีแดง/ส้ม หรือจุดรับขยะอันตรายชุมชน"
+        ]
+      }
+    };
+
+    /* =========================================================================
+       ส่วนที่ 2: ฐานข้อมูลสินค้าตัวอย่างในไทย (PRODUCTS)
+       บาร์โค้ด 10 รายการด้านล่างมีอยู่จริงบน Open Food Facts แต่รายการชิ้นส่วน/วัสดุเป็นการประเมินจากรูปสินค้า ต้องตรวจกับของจริง
+       นักเรียนสามารถเพิ่มสินค้าใหม่ได้โดยคัดลอกรูปแบบ 1 บล็อกแล้วเปลี่ยนเลขบาร์โค้ด
+       ========================================================================= */
+    const PRODUCTS = {
+      "8851959158364": {
+        name: "สไปรท์ สูตรมีน้ำตาล (Sprite) 450 มล.",
+        brand: "Sprite",
+        sourceUrl: "https://world.openfoodfacts.org/product/8851959158364",
+        parts: [
+          { partName: "ตัวขวดเครื่องดื่ม", materialKey: "PET" },
+          { partName: "ฝาขวดพลาสติก", materialKey: "HDPE" },
+          { partName: "ฉลากหุ้มขวด", materialKey: "SHRINK_LABEL" }
+        ]
+      },
+      "8858998583485": {
+        name: "เป๊ปซี่ (Pepsi) 345 มล.",
+        brand: "Pepsi",
+        sourceUrl: "https://world.openfoodfacts.org/product/8858998583485",
+        parts: [
+          { partName: "ตัวขวดเครื่องดื่ม", materialKey: "PET" },
+          { partName: "ฝาขวดพลาสติก", materialKey: "HDPE" },
+          { partName: "ฉลากหุ้มขวด", materialKey: "SHRINK_LABEL" }
+        ]
+      },
+      "8850188804165": {
+        name: "โฟร์โมสต์ โปรตีนพลัส กลิ่นวานิลลา 180 มล.",
+        brand: "Foremost",
+        sourceUrl: "https://world.openfoodfacts.org/product/8850188804165",
+        parts: [
+          { partName: "กล่องนมยูเอชที", materialKey: "UHT_CARTON" },
+          { partName: "หลอดดูดและซองหุ้มหลอด (ถ้ามี)", materialKey: "STRAW" }
+        ]
+      },
+      "8850188271103": {
+        name: "นมพร่องมันเนย โฟร์โมสต์ (Low Fat Milk) 1 ลิตร",
+        brand: "Foremost",
+        sourceUrl: "https://world.openfoodfacts.org/product/8850188271103",
+        parts: [
+          { partName: "กล่องนมยูเอชที 1 ลิตร", materialKey: "UHT_CARTON" },
+          { partName: "ฝาเกลียวพลาสติก (ถ้ามี)", materialKey: "HDPE" }
+        ]
+      },
+      "8854698002042": {
+        name: "น้ำชาเขียว โออิชิ รสต้นตำรับ 180 มล.",
+        brand: "Oishi",
+        sourceUrl: "https://world.openfoodfacts.org/product/8854698002042",
+        parts: [
+          { partName: "กล่องเครื่องดื่มยูเอชที", materialKey: "UHT_CARTON" },
+          { partName: "หลอดดูดและซองหุ้มหลอด (ถ้ามี)", materialKey: "STRAW" }
+        ]
+      },
+      "8851717908910": {
+        name: "ดัชมิลล์ โยเกิร์ตพร้อมดื่ม 160 มล.",
+        brand: "Dutch Mill",
+        sourceUrl: "https://world.openfoodfacts.org/product/8851717908910",
+        parts: [
+          { partName: "ตัวขวดพลาสติกสีขุ่น", materialKey: "HDPE" },
+          { partName: "ฝาฟอยล์ปิดปากขวด", materialKey: "FOIL_LID" },
+          { partName: "ฉลากฟิล์มหดรอบขวด", materialKey: "SHRINK_LABEL" }
+        ]
+      },
+      "8850250008361": {
+        name: "เบอร์ดี้ บาริสต้า เอสเปรสโซช็อต 150 มล.",
+        brand: "Birdy",
+        sourceUrl: "https://world.openfoodfacts.org/product/8850250008361",
+        parts: [
+          { partName: "ตัวกระป๋องกาแฟ", materialKey: "METAL_CAN" }
+        ]
+      },
+      "8851123240918": {
+        name: "M-150 เครื่องดื่มผสมกาเฟอีนอัดก๊าซ รสออริจินอล 245 มล.",
+        brand: "M-150",
+        sourceUrl: "https://world.openfoodfacts.org/product/8851123240918",
+        parts: [
+          { partName: "ตัวกระป๋องเครื่องดื่ม", materialKey: "ALUMINUM" }
+        ]
+      },
+      "8850999001913": {
+        name: "สาหร่ายมาชิตะ รสสไปซี่ 27 ก.",
+        brand: "Singha / Mashita",
+        sourceUrl: "https://world.openfoodfacts.org/product/8850999001913",
+        parts: [
+          { partName: "ซองขนมเคลือบฟอยล์", materialKey: "MULTILAYER_FOIL" }
+        ]
+      },
+      "8850987144998": {
+        name: "มาม่า บะหมี่ถ้วยกึ่งสำเร็จรูป รสสไปซี่ชีส 63 ก.",
+        brand: "Mama",
+        sourceUrl: "https://world.openfoodfacts.org/product/8850987144998",
+        parts: [
+          { partName: "ถ้วยบะหมี่", materialKey: "NOODLE_CUP" },
+          { partName: "ฝาปิดถ้วย", materialKey: "FOIL_LID" },
+          { partName: "ส้อมพลาสติก (ถ้ามี)", materialKey: "STRAW_FORK" },
+          { partName: "ซองเครื่องปรุงและซองน้ำมัน", materialKey: "MULTILAYER_FOIL" }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       ส่วนที่ 3: การจัดการ localStorage (ข้อมูลที่ผู้ใช้เพิ่มเอง)
+       ========================================================================= */
+    const STORAGE_KEY = "yaekthukthang_user_products_v1";
+
+    function loadUserProducts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function saveUserProduct(barcode, productObj) {
+      const all = loadUserProducts();
+      all[barcode] = productObj;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function deleteUserProduct(barcode) {
+      const all = loadUserProducts();
+      delete all[barcode];
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+      } catch (err) {
+        // ข้ามหากพื้นที่จัดเก็บไม่อนุญาต
+      }
+    }
+
+    /* =========================================================================
+       ส่วนที่ 4: ฟังก์ชันช่วยสร้าง DOM อย่างปลอดภัย (ใช้ textContent เท่านั้น)
+       ========================================================================= */
+    function clearElement(el) {
+      while (el.firstChild) {
+        el.removeChild(el.firstChild);
+      }
+    }
+
+    function createEl(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined && text !== null) el.textContent = String(text);
+      return el;
+    }
+
+    function isSafeHttpUrl(url) {
+      try {
+        const u = new URL(url);
+        return u.protocol === "https:" || u.protocol === "http:";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function showAlert(message, type) {
+      const alertBox = document.getElementById("status-alert");
+      alertBox.className = "alert show " + (type || "info");
+      alertBox.textContent = message;
+    }
+
+    function hideAlert() {
+      const alertBox = document.getElementById("status-alert");
+      alertBox.className = "alert";
+      alertBox.textContent = "";
+    }
+
+    /* =========================================================================
+       ส่วนที่ 5: แสดงผลลัพธ์สินค้าและการ์ดแยกชิ้นส่วน
+       ========================================================================= */
+    function buildPartCard(partName, materialKey) {
+      const mat = MATERIALS[materialKey] || MATERIALS.MULTILAYER_FOIL;
+      const card = createEl("div", "part-card bin-" + mat.binColor);
+
+      const top = createEl("div", "part-top");
+      top.appendChild(createEl("h3", "part-title", partName));
+      top.appendChild(createEl("span", "symbol-badge", mat.symbol));
+      card.appendChild(top);
+
+      card.appendChild(createEl("div", "bin-badge bin-" + mat.binColor, "🗑️ " + mat.binLabel));
+      card.appendChild(createEl("p", "material-line", "วัสดุ: " + mat.name));
+
+      card.appendChild(createEl("div", "steps-title", "วิธีแยกและเตรียมก่อนทิ้ง:"));
+      const ol = createEl("ol", "steps-list");
+      mat.steps.forEach(function (stepText) {
+        ol.appendChild(createEl("li", "", stepText));
+      });
+      card.appendChild(ol);
+
+      return card;
+    }
+
+    function renderProductResult(barcode, product, sourceLabel, isUserSaved) {
+      const container = document.getElementById("result-container");
+      const customContainer = document.getElementById("custom-form-container");
+      clearElement(container);
+      clearElement(customContainer);
+
+      const wrapper = createEl("div", "card");
+
+      const header = createEl("div", "product-header");
+      header.appendChild(createEl("h2", "product-name", product.name || "ไม่ระบุชื่อสินค้า"));
+
+      const metaRow = createEl("div", "meta-row");
+      metaRow.appendChild(createEl("span", "pill", "บาร์โค้ด: " + barcode));
+      metaRow.appendChild(createEl("span", "pill", sourceLabel));
+      if (product.brand) {
+        metaRow.appendChild(createEl("span", "pill", "แบรนด์: " + product.brand));
+      }
+      header.appendChild(metaRow);
+
+      if (product.sourceUrl && isSafeHttpUrl(product.sourceUrl)) {
+        const link = createEl("a", "ref-link", "ดูข้อมูลอ้างอิงบาร์โค้ดบน Open Food Facts ↗");
+        link.href = product.sourceUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        header.appendChild(link);
+      }
+
+      wrapper.appendChild(header);
+
+      const parts = Array.isArray(product.parts) ? product.parts : [];
+      if (parts.length > 0) {
+        wrapper.appendChild(createEl("div", "section-title", "แยกทิ้งทีละชิ้นส่วน (" + parts.length + " ชิ้น)"));
+        parts.forEach(function (part) {
+          wrapper.appendChild(buildPartCard(part.partName, part.materialKey));
+        });
+      }
+
+      // ปุ่มให้ผู้ใช้แก้ไข/ปรับชิ้นส่วนเองได้เสมอหากบรรจุภัณฑ์จริงต่างจากที่คาดไว้
+      const actionBar = createEl("div", "");
+      actionBar.style.display = "flex";
+      actionBar.style.flexWrap = "wrap";
+      actionBar.style.gap = "8px";
+      actionBar.style.marginTop = "8px";
+
+      const editBtn = createEl("button", "btn btn-secondary btn-small", "✏️ แก้ไข/กำหนดชิ้นส่วนเอง");
+      editBtn.type = "button";
+      editBtn.addEventListener("click", function () {
+        renderCustomPackagingForm(barcode, product.name, product.sourceUrl || "", parts);
+      });
+      actionBar.appendChild(editBtn);
+
+      if (isUserSaved) {
+        const delBtn = createEl("button", "btn btn-danger-outline btn-small", "ลบข้อมูลที่บันทึกเอง");
+        delBtn.type = "button";
+        delBtn.addEventListener("click", function () {
+          deleteUserProduct(barcode);
+          showAlert("ลบข้อมูลที่บันทึกเองสำหรับบาร์โค้ด " + barcode + " แล้ว", "info");
+          clearElement(container);
+          renderSavedProductsList();
+        });
+        actionBar.appendChild(delBtn);
+      }
+
+      wrapper.appendChild(actionBar);
+      container.appendChild(wrapper);
+      wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    /* =========================================================================
+       ส่วนที่ 6: ฟอร์มเลือกชิ้นส่วนบรรจุภัณฑ์เอง (บันทึกใน localStorage)
+       ========================================================================= */
+    function renderCustomPackagingForm(barcode, prefillName, sourceUrl, existingParts) {
+      const customContainer = document.getElementById("custom-form-container");
+      clearElement(customContainer);
+
+      const card = createEl("div", "card");
+      card.appendChild(createEl("h2", "section-title", "เลือกชิ้นส่วนบรรจุภัณฑ์ด้วยตนเอง"));
+      card.appendChild(
+        createEl(
+          "p",
+          "muted",
+          "ยังไม่พบรายละเอียดชิ้นส่วนของบาร์โค้ด " + barcode + " คุณสามารถเลือกวัสดุของแต่ละชิ้นส่วนแล้วบันทึกไว้ใช้ครั้งถัดไปได้"
+        )
+      );
+
+      const form = createEl("form", "");
+
+      const nameLabel = createEl("label", "form-label", "ชื่อสินค้า");
+      nameLabel.htmlFor = "custom-product-name";
+      form.appendChild(nameLabel);
+
+      const nameInput = createEl("input", "input");
+      nameInput.id = "custom-product-name";
+      nameInput.type = "text";
+      nameInput.required = true;
+      nameInput.placeholder = "เช่น น้ำดื่ม 600 มล. หรือ ขนมกรอบ";
+      nameInput.value = prefillName || "";
+      form.appendChild(nameInput);
+
+      form.appendChild(createEl("label", "form-label", "ชิ้นส่วนและวัสดุ (เพิ่มได้หลายชิ้น)"));
+
+      const rowsBox = createEl("div", "");
+      form.appendChild(rowsBox);
+
+      function addPartRow(defaultPartName, defaultMatKey) {
+        const row = createEl("div", "custom-part-row");
+
+        const partInput = createEl("input", "input");
+        partInput.type = "text";
+        partInput.required = true;
+        partInput.placeholder = "ชื่อชิ้นส่วน เช่น ขวด, ฝา, ซอง";
+        partInput.value = defaultPartName || "";
+
+        const matSelect = createEl("select", "input");
+        Object.keys(MATERIALS).forEach(function (key) {
+          const opt = createEl("option", "", MATERIALS[key].symbol + " — " + MATERIALS[key].name);
+          opt.value = key;
+          if (key === defaultMatKey) opt.selected = true;
+          matSelect.appendChild(opt);
+        });
+
+        const removeBtn = createEl("button", "btn btn-danger-outline btn-small", "ลบ");
+        removeBtn.type = "button";
+        removeBtn.addEventListener("click", function () {
+          if (rowsBox.children.length > 1) {
+            rowsBox.removeChild(row);
+          }
+        });
+
+        row.appendChild(partInput);
+        row.appendChild(matSelect);
+        row.appendChild(removeBtn);
+        rowsBox.appendChild(row);
+      }
+
+      if (Array.isArray(existingParts) && existingParts.length > 0) {
+        existingParts.forEach(function (p) {
+          addPartRow(p.partName, p.materialKey);
+        });
+      } else {
+        addPartRow("ตัวบรรจุภัณฑ์หลัก", "PET");
+      }
+
+      const addRowBtn = createEl("button", "btn btn-secondary btn-small", "+ เพิ่มชิ้นส่วน (เช่น ฝา / ฉลาก / หลอด)");
+      addRowBtn.type = "button";
+      addRowBtn.style.marginBottom = "12px";
+      addRowBtn.addEventListener("click", function () {
+        addPartRow("", "HDPE");
+      });
+      form.appendChild(addRowBtn);
+
+      const submitBtn = createEl("button", "btn btn-primary", "💾 บันทึกและดูวิธีคัดแยก");
+      submitBtn.type = "submit";
+      form.appendChild(submitBtn);
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const nameVal = nameInput.value.trim();
+        if (!nameVal) return;
+
+        const chosenParts = [];
+        Array.from(rowsBox.children).forEach(function (row) {
+          const pName = row.querySelector("input").value.trim();
+          const mKey = row.querySelector("select").value;
+          if (pName && MATERIALS[mKey]) {
+            chosenParts.push({ partName: pName, materialKey: mKey });
+          }
+        });
+
+        if (chosenParts.length === 0) return;
+
+        const newProduct = {
+          name: nameVal,
+          brand: "",
+          sourceUrl: isSafeHttpUrl(sourceUrl) ? sourceUrl : "",
+          parts: chosenParts
+        };
+
+        const ok = saveUserProduct(barcode, newProduct);
+        if (ok) {
+          showAlert("บันทึกข้อมูลบรรจุภัณฑ์ลงในเครื่องเรียบร้อยแล้ว", "success");
+        } else {
+          showAlert("แสดงผลแล้ว แต่ไม่สามารถบันทึกลง localStorage ของเบราว์เซอร์ได้", "info");
+        }
+        renderProductResult(barcode, newProduct, "บันทึกโดยผู้ใช้ (ในเครื่อง)", true);
+        renderSavedProductsList();
+      });
+
+      card.appendChild(form);
+      customContainer.appendChild(card);
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    /* =========================================================================
+       ส่วนที่ 7: ดึงข้อมูลจาก Open Food Facts API v2 และแปลงข้อมูลบรรจุภัณฑ์
+       ========================================================================= */
+    function mapPackagingTagsToParts(offProduct) {
+      const parts = [];
+      const seen = new Set();
+
+      function pushUnique(partName, materialKey) {
+        const id = partName + "::" + materialKey;
+        if (!seen.has(id)) {
+          seen.add(id);
+          parts.push({ partName: partName, materialKey: materialKey });
+        }
+      }
+
+      // 1) ตรวจสอบจากอาร์เรย์ packagings แบบมีโครงสร้าง (ถ้ามี)
+      if (Array.isArray(offProduct.packagings) && offProduct.packagings.length > 0) {
+        offProduct.packagings.forEach(function (pkg) {
+          const matText = String(pkg.material || "").toLowerCase();
+          const shapeText = String(pkg.shape || "").toLowerCase();
+          const combined = matText + " " + shapeText;
+
+          if (combined.includes("pet")) {
+            pushUnique(shapeText.includes("cap") ? "ฝาพลาสติก" : "ขวดพลาสติก PET", "PET");
+          } else if (combined.includes("hdpe")) {
+            pushUnique(shapeText.includes("cap") ? "ฝาขวด HDPE" : "ขวดพลาสติก HDPE", "HDPE");
+          } else if (combined.includes("pp") || combined.includes("polypropylene")) {
+            pushUnique("ชิ้นส่วนพลาสติก PP", "PP");
+          } else if (combined.includes("tetra") || combined.includes("brick") || combined.includes("carton")) {
+            pushUnique("กล่องเครื่องดื่ม", "UHT_CARTON");
+          } else if (combined.includes("alum")) {
+            pushUnique("กระป๋องอะลูมิเนียม", "ALUMINUM");
+          } else if (combined.includes("steel") || combined.includes("metal") || combined.includes("can")) {
+            pushUnique("กระป๋องโลหะ", "METAL_CAN");
+          } else if (combined.includes("glass")) {
+            pushUnique("ขวดแก้ว", "GLASS");
+          } else if (combined.includes("paper") || combined.includes("cardboard")) {
+            pushUnique("กล่อง/กระดาษ", "PAPER");
+          } else if (combined.includes("pouch") || combined.includes("film") || combined.includes("foil")) {
+            pushUnique("ซองพลาสติก/ฟอยล์", "MULTILAYER_FOIL");
+          }
+        });
+      }
+
+      // 2) หากยังไม่มี ลองตรวจจาก packaging_tags / packaging
+      if (parts.length === 0) {
+        const tagStr = [
+          Array.isArray(offProduct.packaging_tags) ? offProduct.packaging_tags.join(" ") : "",
+          String(offProduct.packaging || "")
+        ].join(" ").toLowerCase();
+
+        if (tagStr.includes("tetra") || tagStr.includes("carton")) {
+          pushUnique("กล่องเครื่องดื่มยูเอชที", "UHT_CARTON");
+        } else if (tagStr.includes("glass")) {
+          pushUnique("ขวดแก้ว", "GLASS");
+        } else if (tagStr.includes("alum")) {
+          pushUnique("กระป๋องอะลูมิเนียม", "ALUMINUM");
+        } else if (tagStr.includes("can")) {
+          pushUnique("กระป๋องโลหะ", "METAL_CAN");
+        } else if (tagStr.includes("pet")) {
+          pushUnique("ตัวขวดพลาสติก PET", "PET");
+          pushUnique("ฝาขวดพลาสติก", "HDPE");
+        } else if (tagStr.includes("hdpe")) {
+          pushUnique("ขวดพลาสติก HDPE", "HDPE");
+        } else if (tagStr.includes("paper") || tagStr.includes("cardboard")) {
+          pushUnique("บรรจุภัณฑ์กระดาษ", "PAPER");
+        }
+      }
+
+      return parts;
+    }
+
+    async function lookupBarcode(rawCode) {
+      const barcode = String(rawCode || "").replace(/\D/g, "").trim();
+      if (barcode.length < 8 || barcode.length > 14) {
+        showAlert("กรุณากรอกเลขบาร์โค้ดที่เป็นตัวเลข 8–14 หลัก (เช่น EAN-8, UPC, EAN-13)", "error");
+        return;
+      }
+
+      document.getElementById("barcode-input").value = barcode;
+      hideAlert();
+
+      // ลำดับที่ 1: ตรวจข้อมูลที่ผู้ใช้บันทึกเองใน localStorage
+      const userProducts = loadUserProducts();
+      if (userProducts[barcode]) {
+        renderProductResult(barcode, userProducts[barcode], "บันทึกโดยผู้ใช้ (ในเครื่อง)", true);
+        return;
+      }
+
+      // ลำดับที่ 2: ตรวจฐานข้อมูลตัวอย่าง PRODUCTS ในไฟล์นี้
+      if (PRODUCTS[barcode]) {
+        renderProductResult(barcode, PRODUCTS[barcode], "ฐานข้อมูลตัวอย่างในแอป (วัสดุประเมินเบื้องต้น โปรดเทียบกับของจริง)", false);
+        return;
+      }
+
+      // ลำดับที่ 3: ค้นหาจาก Open Food Facts API v2
+      showAlert("ไม่พบในฐานข้อมูลในเครื่อง กำลังค้นหาบาร์โค้ด " + barcode + " จาก Open Food Facts...", "info");
+      clearElement(document.getElementById("result-container"));
+      clearElement(document.getElementById("custom-form-container"));
+
+      const apiUrl = "https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(barcode) + ".json";
+      const pageUrl = "https://world.openfoodfacts.org/product/" + encodeURIComponent(barcode);
+
+      try {
+        const res = await fetch(apiUrl);
+        // Open Food Facts ตอบ 404 เมื่อไม่พบสินค้า จึงไม่ถือว่าเชื่อมต่อล้มเหลว
+        if (!res.ok && res.status !== 404) {
+          throw new Error("HTTP " + res.status);
+        }
+        const data = await res.json();
+
+        if (data && data.status === 1 && data.product) {
+          const p = data.product;
+          const productName =
+            p.product_name_th ||
+            p.product_name ||
+            p.generic_name_th ||
+            p.generic_name ||
+            "สินค้าหมายเลข " + barcode;
+          const brand = p.brands || "";
+          const mappedParts = mapPackagingTagsToParts(p);
+
+          if (mappedParts.length > 0) {
+            showAlert("พบข้อมูลจาก Open Food Facts (โปรดตรวจเทียบกับบรรจุภัณฑ์จริงอีกครั้ง)", "success");
+            renderProductResult(
+              barcode,
+              {
+                name: productName,
+                brand: brand,
+                sourceUrl: pageUrl,
+                parts: mappedParts
+              },
+              "Open Food Facts API",
+              false
+            );
+          } else {
+            showAlert(
+              "พบชื่อสินค้า \"" + productName + "\" ใน Open Food Facts แต่ยังไม่มีข้อมูลชนิดบรรจุภัณฑ์ กรุณาเลือกชิ้นส่วนเองด้านล่าง",
+              "info"
+            );
+            renderCustomPackagingForm(barcode, productName, pageUrl, []);
+          }
+        } else {
+          showAlert("ไม่พบบาร์โค้ด " + barcode + " ใน Open Food Facts กรุณาเลือกชิ้นส่วนบรรจุภัณฑ์เองด้านล่าง", "info");
+          renderCustomPackagingForm(barcode, "", "", []);
+        }
+      } catch (err) {
+        showAlert(
+          "ไม่สามารถเชื่อมต่อ Open Food Facts ได้ในขณะนี้ (อาจไม่มีอินเทอร์เน็ต) แต่คุณสามารถเลือกชิ้นส่วนบรรจุภัณฑ์เองและบันทึกในเครื่องได้",
+          "error"
+        );
+        renderCustomPackagingForm(barcode, "", "", []);
+      }
+    }
+
+    /* =========================================================================
+       ส่วนที่ 8: ระบบสแกนบาร์โค้ดด้วยกล้องและรูปภาพ (html5-qrcode)
+       ========================================================================= */
+    let html5QrCode = null;
+    let isCameraRunning = false;
+    let lastScannedCode = "";
+    let lastScannedTime = 0;
+
+    function getScannerInstance() {
+      if (typeof Html5Qrcode === "undefined") {
+        showAlert(
+          "ไม่สามารถโหลดไลบรารีสแกนบาร์โค้ดได้ (อาจไม่มีอินเทอร์เน็ต) กรุณาพิมพ์เลขบาร์โค้ดด้วยตนเองแทน",
+          "error"
+        );
+        return null;
+      }
+      if (!html5QrCode) {
+        const formats = [];
+        if (typeof Html5QrcodeSupportedFormats !== "undefined") {
+          formats.push(
+            Html5QrcodeSupportedFormats.EAN_13,
+            Html5QrcodeSupportedFormats.EAN_8,
+            Html5QrcodeSupportedFormats.UPC_A,
+            Html5QrcodeSupportedFormats.UPC_E
+          );
+        }
+        html5QrCode = new Html5Qrcode("reader", {
+          formatsToSupport: formats.length ? formats : undefined,
+          verbose: false
+        });
+      }
+      return html5QrCode;
+    }
+
+    async function stopCamera() {
+      const cameraBox = document.getElementById("camera-box");
+      const btn = document.getElementById("btn-camera-toggle");
+      if (html5QrCode && isCameraRunning) {
+        try {
+          await html5QrCode.stop();
+        } catch (err) {
+          // ข้ามข้อผิดพลาดหากกล้องหยุดอยู่แล้ว
+        }
+      }
+      isCameraRunning = false;
+      cameraBox.style.display = "none";
+      btn.textContent = "📷 เปิดกล้องสแกน";
+    }
+
+    async function startCamera() {
+      hideAlert();
+
+      if (!window.isSecureContext) {
+        showAlert(
+          "เปิดกล้องไม่ได้: เบราว์เซอร์อนุญาตให้ใช้กล้องเฉพาะบนเว็บที่ปลอดภัย (HTTPS) เช่น GitHub Pages หรือ localhost เท่านั้น กรุณาพิมพ์เลขบาร์โค้ดหรือเลือกรูปแทน",
+          "error"
+        );
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showAlert(
+          "อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับการเปิดกล้องบนเว็บ กรุณาใช้ปุ่มเลือกรูปหรือพิมพ์เลขบาร์โค้ดแทน",
+          "error"
+        );
+        return;
+      }
+
+      const scanner = getScannerInstance();
+      if (!scanner) return;
+
+      const cameraBox = document.getElementById("camera-box");
+      const btn = document.getElementById("btn-camera-toggle");
+      cameraBox.style.display = "block";
+      btn.textContent = "⏹️ ปิดกล้อง";
+
+      try {
+        await scanner.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: { width: 260, height: 140 },
+            aspectRatio: 1.5
+          },
+          function onScanSuccess(decodedText) {
+            const now = Date.now();
+            if (decodedText === lastScannedCode && now - lastScannedTime < 2500) {
+              return;
+            }
+            lastScannedCode = decodedText;
+            lastScannedTime = now;
+            stopCamera();
+            lookupBarcode(decodedText);
+          },
+          function onScanFailure() {
+            // ข้ามเฟรมที่ยังอ่านบาร์โค้ดไม่ชัด
+          }
+        );
+        isCameraRunning = true;
+      } catch (err) {
+        await stopCamera();
+        const errText = String(err || "");
+        if (errText.includes("NotAllowedError") || errText.includes("Permission")) {
+          showAlert(
+            "เปิดกล้องไม่ได้เพราะยังไม่ได้อนุญาตสิทธิ์กล้อง กรุณากดอนุญาตสิทธิ์กล้องในตั้งค่าเบราว์เซอร์ (Android Chrome / iPad Safari) แล้วลองใหม่ หรือพิมพ์เลขบาร์โค้ดแทน",
+            "error"
+          );
+        } else if (errText.includes("NotFoundError")) {
+          showAlert("ไม่พบกล้องบนอุปกรณ์นี้ กรุณาใช้การเลือกรูปจากเครื่องหรือพิมพ์เลขบาร์โค้ดแทน", "error");
+        } else {
+          showAlert(
+            "ไม่สามารถเปิดกล้องได้ในขณะนี้ (อาจมีแอปอื่นใช้กล้องอยู่ หรือเบราว์เซอร์จำกัดสิทธิ์) กรุณาเลือกรูปจากเครื่องหรือพิมพ์เลขบาร์โค้ดแทน",
+            "error"
+          );
+        }
+      }
+    }
+
+    async function handleImageFile(file) {
+      if (!file) return;
+      hideAlert();
+      await stopCamera();
+
+      const scanner = getScannerInstance();
+      if (!scanner) return;
+
+      showAlert("กำลังอ่านบาร์โค้ดจากรูปภาพ...", "info");
+      try {
+        const decodedText = await scanner.scanFile(file, false);
+        lookupBarcode(decodedText);
+      } catch (err) {
+        showAlert(
+          "อ่านบาร์โค้ดจากรูปไม่สำเร็จ แนะนำให้ถ่ายใกล้ ๆ ให้เห็นเส้นบาร์โค้ดชัดเจนในแนวนอน หรือพิมพ์เลขบาร์โค้ดด้านล่างแทน",
+          "error"
+        );
+      }
+    }
+
+    /* =========================================================================
+       ส่วนที่ 9: หน้าคู่มือวัสดุ และหน้าจัดการข้อมูลที่บันทึกเอง
+       ========================================================================= */
+    function renderGuide(binFilter) {
+      const list = document.getElementById("guide-list");
+      clearElement(list);
+
+      Object.keys(MATERIALS).forEach(function (key) {
+        const mat = MATERIALS[key];
+        if (binFilter !== "ALL" && mat.binColor !== binFilter) return;
+        list.appendChild(buildPartCard(mat.name, key));
+      });
+    }
+
+    function renderSampleChips() {
+      const container = document.getElementById("sample-chips");
+      clearElement(container);
+
+      Object.keys(PRODUCTS).forEach(function (code) {
+        const p = PRODUCTS[code];
+        const shortName = p.name.length > 26 ? p.name.slice(0, 26) + "…" : p.name;
+        const chip = createEl("button", "chip", shortName);
+        chip.type = "button";
+        chip.addEventListener("click", function () {
+          stopCamera();
+          lookupBarcode(code);
+        });
+        container.appendChild(chip);
+      });
+    }
+
+    function renderSavedProductsList() {
+      const box = document.getElementById("saved-products-list");
+      clearElement(box);
+      const saved = loadUserProducts();
+      const codes = Object.keys(saved);
+
+      if (codes.length === 0) {
+        box.textContent = "ยังไม่มีสินค้าที่คุณบันทึกเองในเครื่อง";
+        return;
+      }
+
+      const ul = createEl("ul", "steps-list");
+      codes.forEach(function (code) {
+        const li = createEl("li", "", saved[code].name + " (" + code + ")");
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+
+    /* =========================================================================
+       ส่วนที่ 10: การสลับหน้าและผูกอีเวนต์เมื่อเปิดเว็บ
+       ========================================================================= */
+    function switchView(viewId) {
+      if (viewId !== "view-scan") {
+        stopCamera();
+      }
+      document.querySelectorAll(".view").forEach(function (v) {
+        v.classList.toggle("active", v.id === viewId);
+      });
+      document.querySelectorAll(".nav-btn").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-view") === viewId);
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      renderSampleChips();
+      renderGuide("ALL");
+      renderSavedProductsList();
+
+      // แถบเมนูด้านล่าง
+      document.querySelectorAll(".nav-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          switchView(btn.getAttribute("data-view"));
+        });
+      });
+
+      // ปุ่มเปิด/ปิดกล้อง
+      document.getElementById("btn-camera-toggle").addEventListener("click", function () {
+        if (isCameraRunning) {
+          stopCamera();
+        } else {
+          startCamera();
+        }
+      });
+
+      // ปุ่มเลือกรูปจากเครื่อง
+      const fileInput = document.getElementById("file-input");
+      document.getElementById("btn-pick-image").addEventListener("click", function () {
+        fileInput.value = "";
+        fileInput.click();
+      });
+      fileInput.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleImageFile(file);
+      });
+
+      // ฟอร์มพิมพ์เลขบาร์โค้ดเอง
+      document.getElementById("manual-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        stopCamera();
+        const val = document.getElementById("barcode-input").value;
+        lookupBarcode(val);
+      });
+
+      // ตัวกรองสีถังขยะในหน้าคู่มือวัสดุ
+      document.querySelectorAll("#guide-filters .filter-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#guide-filters .filter-btn").forEach(function (b) {
+            b.classList.remove("active");
+          });
+          btn.classList.add("active");
+          renderGuide(btn.getAttribute("data-bin"));
+        });
+      });
+
+      // ปุ่มล้างข้อมูล localStorage
+      document.getElementById("btn-clear-saved").addEventListener("click", function () {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // ข้ามหากลบไม่ได้
+        }
+        renderSavedProductsList();
+        showAlert("ล้างข้อมูลสินค้าที่ผู้ใช้บันทึกเองทั้งหมดแล้ว", "info");
+      });
+    });
+  </script>
+</body>
+</html>
