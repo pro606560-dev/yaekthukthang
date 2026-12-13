@@ -5,106 +5,170 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>แยกถูกถัง — คัดแยกขยะด้วยบาร์โค้ด</title>
   <meta name="description" content="เว็บแอปคัดแยกขยะด้วยบาร์โค้ด แยกชิ้นส่วนบรรจุภัณฑ์ พร้อมวิธีล้างและสีถังขยะตามแนวทางประเทศไทย" />
-  <meta name="theme-color" content="#14534B" />
+  <meta name="theme-color" content="#ECEFEB" />
+
+  <!-- ฟอนต์ Anuphan จาก Google Fonts (ถ้าโหลดไม่ได้ จะใช้ฟอนต์ภาษาไทยที่มีในเครื่องแทนอัตโนมัติ) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&amp;display=swap" />
+  <link rel="preconnect" href="https://images.openfoodfacts.org" />
 
   <!-- ไลบรารีสแกนบาร์โค้ด html5-qrcode (ระบุเวอร์ชันชัดเจนจาก jsDelivr CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
 
   <style>
+    /* =========================================================================
+       โทนสีและขนาดหลักของแอป
+       หลักการ: สีถังขยะ 4 สีใช้บอก "ความหมาย" เท่านั้น ปุ่มทั่วไปใช้สีหมึกเข้ม
+       ========================================================================= */
     :root {
-      --bg: #F6F5F0;
+      --page: #ECEFEB;
       --surface: #FFFFFF;
-      --surface-soft: #EEF2EF;
-      --ink: #1C2624;
-      --ink-muted: #546360;
-      --primary: #14534B;
-      --primary-hover: #0F403A;
-      --accent: #D97736;
-      --border: #DCE3DF;
-      --danger: #C53030;
-      --radius: 16px;
-      --shadow: 0 4px 16px rgba(20, 40, 36, 0.07);
+      --surface-2: #F4F6F3;
+      --line: #D5DBD6;
+      --ink: #17211D;
+      --ink-2: #4C5A54;
+      --ink-3: #66736D;
+      --danger: #B42318;
+      --danger-tint: #FDECEA;
+      --shadow-float: 0 14px 32px -14px rgba(23, 33, 29, 0.45), 0 2px 6px rgba(23, 33, 29, 0.08);
+      --font: "Anuphan", "Noto Sans Thai", "Sukhumvit Set", "Thonburi", "Leelawadee UI", "Tahoma", system-ui, sans-serif;
 
-      /* สีถังขยะมาตรฐานไทย */
-      --bin-yellow-bg: #FEF9C3;
-      --bin-yellow-border: #EAB308;
-      --bin-yellow-ink: #854D0E;
+      /* สีถังขยะมาตรฐานไทย: สีถัง / สีเข้ม (ฝาถัง) / สีอ่อน (พื้นป้าย) / สีตัวอักษรบนพื้นอ่อน */
+      --green: #1F9D55;
+      --green-dark: #146C3A;
+      --green-tint: #E2F2E7;
+      --green-ink: #0F5A2E;
 
-      --bin-blue-bg: #DBEAFE;
-      --bin-blue-border: #2563EB;
-      --bin-blue-ink: #1E40AF;
+      --yellow: #F4C21B;
+      --yellow-dark: #B88A00;
+      --yellow-tint: #FFF3C9;
+      --yellow-ink: #5E4500;
 
-      --bin-green-bg: #DCFCE7;
-      --bin-green-border: #16A34A;
-      --bin-green-ink: #166534;
+      --blue: #2463C8;
+      --blue-dark: #183F86;
+      --blue-tint: #E3EBFA;
+      --blue-ink: #173F86;
 
-      --bin-red-bg: #FEE2E2;
-      --bin-red-border: #DC2626;
-      --bin-red-ink: #991B1B;
+      --red: #D7392A;
+      --red-dark: #962216;
+      --red-tint: #FCE7E4;
+      --red-ink: #8E2015;
+    }
+
+    /* คลาสสีถัง: ทุกส่วนที่ต้องใช้สีถังจะอ่านค่าจากตัวแปร --c ชุดนี้ */
+    .bin-green { --c: var(--green); --c-dark: var(--green-dark); --c-tint: var(--green-tint); --c-ink: var(--green-ink); --c-on: #FFFFFF; }
+    .bin-yellow { --c: var(--yellow); --c-dark: var(--yellow-dark); --c-tint: var(--yellow-tint); --c-ink: var(--yellow-ink); --c-on: #2E2400; }
+    .bin-blue { --c: var(--blue); --c-dark: var(--blue-dark); --c-tint: var(--blue-tint); --c-ink: var(--blue-ink); --c-on: #FFFFFF; }
+    .bin-red { --c: var(--red); --c-dark: var(--red-dark); --c-tint: var(--red-tint); --c-ink: var(--red-ink); --c-on: #FFFFFF; }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
     }
 
     * {
-      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Sarabun", "Noto Sans Thai", "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.6;
       color: var(--ink);
-      line-height: 1.55;
-      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      background: var(--page);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      --toast-bottom: 88px;
     }
 
-    /* ส่วนหัวแอป */
-    .app-header {
-      background: linear-gradient(135deg, #14534B 0%, #1E6B60 100%);
-      color: #FFFFFF;
-      padding: 18px 16px 20px;
-      border-bottom-left-radius: 22px;
-      border-bottom-right-radius: 22px;
-      box-shadow: var(--shadow);
+    body.sheet-open,
+    body.camera-open {
+      overflow: hidden;
     }
 
-    .header-inner {
-      max-width: 640px;
+    body.sheet-open { --toast-bottom: 84px; }
+    body.camera-open { --toast-bottom: 96px; }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .on-dark:focus-visible,
+    .on-dark :focus-visible {
+      outline-color: #FFFFFF;
+    }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    /* ไอคอน SVG ชุดเดียวทั้งแอป (วาดด้วยเส้น) */
+    .icon {
+      width: 1.25em;
+      height: 1.25em;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ---------- แถบชื่อแอปด้านบน ---------- */
+    .topbar {
+      max-width: 600px;
       margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 0;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand-mark {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.16);
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      width: 46px;
+      height: 26px;
+      flex: none;
     }
 
-    .app-header h1 {
-      margin: 0;
-      font-size: 1.25rem;
+    .brand-name {
+      font-size: 18px;
       font-weight: 700;
-      letter-spacing: 0.2px;
+      line-height: 1.2;
     }
 
-    .app-header p {
-      margin: 2px 0 0;
-      font-size: 0.85rem;
-      color: rgba(255, 255, 255, 0.88);
-    }
-
-    /* พื้นที่เนื้อหาหลัก */
+    /* ---------- พื้นที่เนื้อหาหลัก ---------- */
     main {
-      max-width: 640px;
+      max-width: 600px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 4px 16px 24px;
     }
 
     .view {
@@ -115,607 +179,1740 @@
       display: block;
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
+    .view-title {
+      margin: 18px 0 6px;
+      font-size: 30px;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    .view-lead {
+      margin: 0 0 20px;
+      color: var(--ink-2);
+      max-width: 34em;
     }
 
     .section-title {
-      margin: 0 0 10px;
-      font-size: 1.05rem;
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.4;
       font-weight: 700;
-      color: var(--primary);
+    }
+
+    .section-note {
+      margin: 2px 0 14px;
+      font-size: 14px;
+      color: var(--ink-2);
     }
 
     .muted {
-      color: var(--ink-muted);
-      font-size: 0.88rem;
+      color: var(--ink-2);
+      font-size: 14.5px;
     }
 
-    /* ปุ่ม */
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
+    /* ---------- ปุ่ม ---------- */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid transparent;
-      font-size: 0.95rem;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 1.5px solid transparent;
+      font-size: 16px;
       font-weight: 600;
-      font-family: inherit;
+      line-height: 1.3;
       cursor: pointer;
-      transition: transform 0.08s ease, background-color 0.15s ease;
+      text-decoration: none;
+      transition: background-color 0.15s ease, transform 0.08s ease;
     }
 
     .btn:active {
       transform: scale(0.98);
     }
 
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
     .btn-primary {
-      background: var(--primary);
+      background: var(--ink);
       color: #FFFFFF;
     }
 
     .btn-primary:hover {
-      background: var(--primary-hover);
+      background: #2B3833;
     }
 
     .btn-secondary {
-      background: var(--surface-soft);
-      color: var(--primary);
-      border-color: var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
     }
 
-    .btn-accent {
-      background: var(--accent);
-      color: #FFFFFF;
+    .btn-secondary:hover {
+      border-color: #AEB8B2;
     }
 
-    .btn-danger-outline {
-      background: #FFF5F5;
+    .btn-danger {
+      background: var(--danger-tint);
       color: var(--danger);
-      border-color: #FEB2B2;
+      border-color: #F3C3BD;
     }
 
     .btn-small {
-      width: auto;
-      padding: 7px 12px;
-      font-size: 0.84rem;
-      border-radius: 10px;
-    }
-
-    /* กล้องสแกน */
-    #camera-box {
-      display: none;
-      margin-bottom: 12px;
-      background: #0F1716;
-      border-radius: 14px;
-      overflow: hidden;
-      padding: 8px;
-    }
-
-    #reader {
-      width: 100%;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    #reader video {
-      width: 100% !important;
-      border-radius: 10px;
-      object-fit: cover;
-    }
-
-    /* กล่องแจ้งเตือนสถานะ */
-    .alert {
-      display: none;
-      padding: 12px 14px;
+      min-height: 42px;
+      padding: 8px 14px;
+      font-size: 15px;
       border-radius: 12px;
-      font-size: 0.9rem;
-      margin-bottom: 12px;
-      border-left: 4px solid var(--primary);
-      background: var(--surface-soft);
     }
 
-    .alert.show {
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .icon-btn .icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    .icon-btn.on-dark {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: transparent;
+      color: #FFFFFF;
+    }
+
+    .text-link {
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .text-link .icon {
+      width: 1.05em;
+      height: 1.05em;
+      margin-left: 4px;
+      vertical-align: -0.15em;
+    }
+
+    /* ---------- หน้าแรก: ช่องมองกล้อง (ปุ่มหลัก) ---------- */
+    .scan-hero {
+      position: relative;
       display: block;
+      width: 100%;
+      padding: 24px 20px 20px;
+      border: 0;
+      border-radius: 28px;
+      background: var(--ink);
+      color: #FFFFFF;
+      text-align: center;
+      cursor: pointer;
+      overflow: hidden;
     }
 
-    .alert.error {
-      background: #FEF2F2;
-      border-left-color: var(--danger);
-      color: #7F1D1D;
+    .scan-hero:focus-visible {
+      outline-offset: 3px;
     }
 
-    .alert.info {
-      background: #EFF6FF;
-      border-left-color: #2563EB;
-      color: #1E3A8A;
+    .finder {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: min(100%, 270px);
+      aspect-ratio: 27 / 13;
+      margin: 0 auto 20px;
     }
 
-    .alert.success {
-      background: #F0FDF4;
-      border-left-color: #16A34A;
-      color: #14532D;
+    .finder-corner {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border: 0 solid #FFFFFF;
     }
 
-    /* ช่องพิมพ์เลขบาร์โค้ด */
-    .manual-form {
+    .finder-corner.tl { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 12px; }
+    .finder-corner.tr { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 12px; }
+    .finder-corner.bl { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 12px; }
+    .finder-corner.br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 12px; }
+
+    .hero-barcode {
+      width: 66%;
+      height: auto;
+      fill: rgba(255, 255, 255, 0.92);
+    }
+
+    .hero-barcode text {
+      font-family: var(--font);
+      font-size: 12px;
+      letter-spacing: 2.5px;
+      fill: rgba(255, 255, 255, 0.8);
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 50%;
+      height: 2px;
+      border-radius: 2px;
+      background: #FFFFFF;
+      box-shadow: 0 0 14px 3px rgba(255, 255, 255, 0.45);
+      animation: sweep 2.8s ease-in-out 3;
+    }
+
+    @keyframes sweep {
+      0%, 100% { transform: translateY(-40px); }
+      50% { transform: translateY(40px); }
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.3;
+      transition: background-color 0.15s ease;
+    }
+
+    .scan-hero:hover .hero-cta {
+      background: #E4EAE6;
+    }
+
+    .scan-hero:active .hero-cta {
+      transform: scale(0.98);
+    }
+
+    .hero-sub {
+      display: block;
+      margin-top: 12px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    /* ---------- ช่องพิมพ์เลขบาร์โค้ด และปุ่มเลือกรูป ---------- */
+    .alt-block {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .input-row {
       display: flex;
       gap: 8px;
-      margin-top: 8px;
     }
 
     .input {
       width: 100%;
-      padding: 11px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 1rem;
-      font-family: inherit;
-      background: #FFFFFF;
-      color: var(--ink);
-    }
-
-    .input:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-
-    .manual-form .btn {
-      width: auto;
-      white-space: nowrap;
-      padding: 11px 18px;
-    }
-
-    /* ชิปสินค้าตัวอย่างสำหรับกดทดสอบ */
-    .chip-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .chip {
-      border: 1px solid var(--border);
-      background: #FAFBF9;
-      color: var(--ink);
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-family: inherit;
-      cursor: pointer;
-    }
-
-    .chip:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    /* ผลลัพธ์สินค้า */
-    .product-header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-    }
-
-    .product-name {
-      margin: 0 0 6px;
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-
-    .meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      font-size: 0.82rem;
-    }
-
-    .pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--surface-soft);
-      color: var(--primary);
-      font-weight: 600;
-    }
-
-    .ref-link {
-      display: inline-block;
-      margin-top: 8px;
-      font-size: 0.84rem;
-      color: var(--primary);
-      text-decoration: underline;
-      word-break: break-all;
-    }
-
-    /* การ์ดแยกชิ้นส่วน */
-    .part-card {
-      border: 1px solid var(--border);
+      min-height: 52px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--line);
       border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      background: #FCFDFC;
-      border-left: 6px solid var(--primary);
-    }
-
-    .part-card.bin-yellow { border-left-color: var(--bin-yellow-border); }
-    .part-card.bin-blue { border-left-color: var(--bin-blue-border); }
-    .part-card.bin-green { border-left-color: var(--bin-green-border); }
-    .part-card.bin-red { border-left-color: var(--bin-red-border); }
-
-    .part-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .part-title {
-      margin: 0;
-      font-size: 1.02rem;
-      font-weight: 700;
-    }
-
-    .symbol-badge {
-      background: #EEF2EF;
-      color: var(--ink);
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .bin-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .bin-badge.bin-yellow {
-      background: var(--bin-yellow-bg);
-      color: var(--bin-yellow-ink);
-      border: 1px solid var(--bin-yellow-border);
-    }
-    .bin-badge.bin-blue {
-      background: var(--bin-blue-bg);
-      color: var(--bin-blue-ink);
-      border: 1px solid var(--bin-blue-border);
-    }
-    .bin-badge.bin-green {
-      background: var(--bin-green-bg);
-      color: var(--bin-green-ink);
-      border: 1px solid var(--bin-green-border);
-    }
-    .bin-badge.bin-red {
-      background: var(--bin-red-bg);
-      color: var(--bin-red-ink);
-      border: 1px solid var(--bin-red-border);
-    }
-
-    .material-line {
-      font-size: 0.9rem;
-      margin: 0 0 8px;
-      color: var(--ink-muted);
-    }
-
-    .steps-title {
-      font-size: 0.88rem;
-      font-weight: 700;
-      margin: 6px 0 4px;
-    }
-
-    .steps-list {
-      margin: 0;
-      padding-left: 20px;
-      font-size: 0.9rem;
-    }
-
-    .steps-list li {
-      margin-bottom: 3px;
-    }
-
-    /* ฟอร์มเพิ่มชิ้นส่วนเองเมื่อไม่พบในฐานข้อมูล */
-    .custom-part-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 6px;
-      margin-bottom: 8px;
-      align-items: center;
-    }
-
-    @media (max-width: 480px) {
-      .custom-part-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .form-label {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin: 10px 0 4px;
-    }
-
-    /* หน้าคู่มือวัสดุ */
-    .bin-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .bin-summary-box {
-      padding: 10px;
-      border-radius: 12px;
-      font-size: 0.84rem;
-    }
-
-    .bin-summary-box strong {
-      display: block;
-      font-size: 0.92rem;
-      margin-bottom: 2px;
-    }
-
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .filter-btn {
-      border: 1px solid var(--border);
       background: var(--surface);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-family: inherit;
-      cursor: pointer;
+      color: var(--ink);
+      font-size: 16px;
     }
 
-    .filter-btn.active {
-      background: var(--primary);
-      color: #FFFFFF;
-      border-color: var(--primary);
+    .input::placeholder {
+      color: #7C8882;
     }
 
-    /* หน้าอ้างอิง */
-    .ref-item {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
+    .input:focus-visible {
+      outline: none;
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(23, 33, 29, 0.2);
     }
 
-    .ref-item:last-child {
-      border-bottom: none;
+    .input-code {
+      font-size: 17px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
     }
 
-    .ref-item h3 {
-      margin: 0 0 4px;
-      font-size: 0.96rem;
+    select.input {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 40px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317211D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 20px;
+      text-overflow: ellipsis;
     }
 
-    .ref-item a {
-      color: var(--primary);
-      font-size: 0.85rem;
-      word-break: break-all;
-    }
-
-    /* แถบนำทางด้านล่าง */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #FFFFFF;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-      z-index: 50;
-      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
-    }
-
-    .nav-btn {
-      background: none;
-      border: none;
-      font-family: inherit;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      padding: 6px 4px;
-      color: var(--ink-muted);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      border-radius: 10px;
-    }
-
-    .nav-btn .nav-icon {
-      font-size: 1.25rem;
-      line-height: 1;
-    }
-
-    .nav-btn.active {
-      color: var(--primary);
-      background: var(--surface-soft);
+    .btn-search {
+      flex: none;
+      min-height: 52px;
+      padding: 0 18px;
     }
 
     .hidden-file-input {
       display: none;
     }
+
+    /* ---------- สินค้าตัวอย่างพร้อมรูป ---------- */
+    .samples {
+      margin-top: 32px;
+    }
+
+    .sample-grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .sample-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .sample-tile {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      padding: 8px 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .sample-tile:hover {
+      border-color: #AEB8B2;
+    }
+
+    .photo-frame {
+      display: grid;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr); /* ให้รูปสูงไม่เกินกรอบ */
+      place-items: center;
+      overflow: hidden;
+      background: var(--surface-2);
+      color: #9AA5A0;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain; /* แสดงสินค้าเต็มชิ้น ไม่ตัดขอบ */
+      background: #FFFFFF;
+    }
+
+    .photo-frame .icon {
+      width: 40%;
+      height: 40%;
+      stroke-width: 1.5;
+    }
+
+    .sample-photo {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+    }
+
+    .sample-name {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin: 10px 4px 10px;
+      font-size: 14.5px;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    .sample-bins {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin: auto 4px 0;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    .pip {
+      width: 11px;
+      height: 11px;
+      flex: none;
+      border-radius: 3px;
+      background: var(--c);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+    }
+
+    .sample-count {
+      margin-left: 4px;
+    }
+
+    /* ---------- แถบเมนูด้านล่าง ---------- */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--line);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+      .bottom-nav {
+        background: rgba(255, 255, 255, 0.85);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+      }
+    }
+
+    .nav-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-height: 56px;
+      padding: 4px 2px;
+      border: 0;
+      border-radius: 14px;
+      background: none;
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .nav-pill {
+      display: grid;
+      place-items: center;
+      width: 60px;
+      height: 32px;
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .nav-btn .icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    .nav-btn.active {
+      color: var(--ink);
+    }
+
+    .nav-btn.active .nav-pill {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    /* ---------- ข้อความแจ้งสถานะ (ลอยอยู่เหนือทุกหน้า) ---------- */
+    .alert {
+      position: fixed;
+      z-index: 90;
+      left: 12px;
+      right: 12px;
+      bottom: calc(var(--toast-bottom) + env(safe-area-inset-bottom));
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 6px 12px 14px;
+      border-radius: 16px;
+      background: var(--ink);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-float);
+      font-size: 15px;
+      line-height: 1.55;
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+    }
+
+    .alert.show {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .alert-icon {
+      margin-top: 2px;
+      color: #B9CCFF;
+    }
+
+    .alert.success .alert-icon { color: #7FD8A2; }
+    .alert.error .alert-icon { color: #FF9A8C; }
+
+    .alert-text {
+      flex: 1;
+      min-width: 0;
+      padding-top: 1px;
+    }
+
+    .alert-close {
+      width: 36px;
+      height: 36px;
+      margin-top: -6px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .alert-close .icon {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ---------- หน้าผลลัพธ์ (เปิดซ้อนเต็มจอ) ---------- */
+    .sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      background: var(--page);
+    }
+
+    .sheet.is-entering {
+      animation: sheet-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes sheet-in {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: none; opacity: 1; }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px max(12px, calc((100% - 640px) / 2 + 16px));
+      border-bottom: 1px solid var(--line);
+      background: var(--page);
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .sheet-body {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .sheet-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 18px 16px 36px;
+    }
+
+    .sheet-footer {
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .sheet-footer-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progress {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .progress-text {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .progress-track {
+      height: 6px;
+      margin-top: 6px;
+      border-radius: 99px;
+      background: #DFE5E1;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: 99px;
+      background: var(--ink);
+      transition: width 0.3s ease;
+    }
+
+    /* ส่วนหัวสินค้า */
+    .product-head {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+
+    .product-photo {
+      width: 92px;
+      height: 92px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .product-name {
+      margin: 0 0 6px;
+      font-size: 21px;
+      line-height: 1.4;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .product-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 14px;
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+
+    .product-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      overflow-wrap: anywhere;
+    }
+
+    .product-meta .icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    .source-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 0 0 18px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px dashed #B7C1BB;
+      color: var(--ink-2);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .source-note .icon {
+      margin-top: 2px;
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ภาพถังขยะ 4 ใบ: จุดเด่นของแอป */
+    .bins-panel {
+      margin-bottom: 24px;
+      padding: 16px 10px 16px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--surface);
+    }
+
+    .bins {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .bin {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .bin-tokens {
+      display: flex;
+      flex-wrap: wrap-reverse;
+      justify-content: center;
+      align-content: flex-start;
+      gap: 3px;
+      width: 58px;
+      height: 28px;
+      margin-bottom: 5px;
+    }
+
+    .token {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      background: var(--c-dark);
+      transition: transform 0.45s cubic-bezier(0.55, 0, 0.8, 0.3), opacity 0.45s ease;
+    }
+
+    .bins-panel.is-fresh .token {
+      animation: token-in 0.45s cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
+      animation-delay: calc(var(--i, 0) * 80ms + 160ms);
+    }
+
+    @keyframes token-in {
+      from { transform: translateY(-18px); opacity: 0; }
+    }
+
+    .token.is-done {
+      transform: translateY(38px) scale(0.4);
+      opacity: 0;
+    }
+
+    .bin-figure {
+      position: relative;
+      width: 60px;
+    }
+
+    .bin-art {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .bin-art .lid { fill: var(--c-dark); transform-box: view-box; transform-origin: 3px 17px; transition: transform 0.28s ease; }
+    .bin-art .body { fill: var(--c); }
+    .bin-art .band { fill: var(--c-dark); opacity: 0.35; }
+    .bin-art .wheel { fill: var(--ink); }
+
+    .bin.is-gulping .bin-art .lid {
+      transform: rotate(-28deg);
+    }
+
+    .bin-count {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: 30%;
+      bottom: 10%;
+      display: grid;
+      place-items: center;
+      color: var(--c-on);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bin-check {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #FFFFFF;
+      border: 2px solid var(--surface);
+    }
+
+    .bin-check .icon {
+      width: 14px;
+      height: 14px;
+      stroke-width: 3;
+    }
+
+    .bin-name {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .bin-kind {
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--ink-2);
+    }
+
+    .bin.is-empty {
+      --c: #E1E6E2;
+      --c-dark: #C9D1CC;
+      --c-on: #66736D;
+    }
+
+    .bin.is-empty .bin-art .wheel { fill: #B5BFB9; }
+    .bin.is-empty .bin-name,
+    .bin.is-empty .bin-kind { color: var(--ink-3); font-weight: 500; }
+
+    .bins-summary {
+      text-wrap: balance;
+      margin: 14px 6px 0;
+      font-size: 15px;
+      text-align: center;
+      line-height: 1.55;
+    }
+
+    /* การ์ดแยกชิ้นส่วน */
+    .parts-head {
+      margin: 0 0 12px;
+    }
+
+    .part-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .part-card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+    }
+
+    .part-top {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .part-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .bin-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 6px;
+      padding: 3px 12px 3px 9px;
+      border-radius: 999px;
+      background: var(--c-tint);
+      color: var(--c-ink);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .bin-chip::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      flex: none;
+      border-radius: 3px;
+      background: var(--c);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+    }
+
+    .part-body {
+      margin-top: 14px;
+    }
+
+    .part-facts {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 14px;
+      margin: 0 0 14px;
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+
+    .part-facts dt {
+      color: var(--ink-2);
+    }
+
+    .part-facts dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .steps-title {
+      margin: 0 0 8px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .steps-list {
+      list-style: none;
+      counter-reset: step;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .steps-list li {
+      counter-increment: step;
+      display: grid;
+      grid-template-columns: 26px 1fr;
+      gap: 10px;
+      font-size: 15.5px;
+      line-height: 1.55;
+    }
+
+    .steps-list li::before {
+      content: counter(step);
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .done-toggle {
+      width: 100%;
+      margin-top: 14px;
+      background: var(--surface);
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    .done-toggle:hover {
+      border-color: #AEB8B2;
+    }
+
+    .done-toggle[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .part-card.is-done {
+      background: var(--surface-2);
+    }
+
+    .part-card.is-done .part-title {
+      color: var(--ink-2);
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .result-link {
+      margin-top: 18px;
+      font-size: 14.5px;
+    }
+
+    /* สถานะกำลังค้นหา */
+    .loading-state .skeleton {
+      background: #DDE3DF;
+      border-radius: 12px;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      50% { opacity: 0.5; }
+    }
+
+    .skeleton-head {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .skeleton-photo { height: 92px; border-radius: 20px !important; }
+    .skeleton-line { height: 16px; margin: 8px 0 12px; }
+    .skeleton-line.short { width: 55%; }
+    .skeleton-bins { height: 170px; border-radius: 24px !important; }
+
+    .loading-text {
+      margin: 16px 0 0;
+      text-align: center;
+      color: var(--ink-2);
+      font-size: 15px;
+    }
+
+    /* ---------- ฟอร์มกำหนดชิ้นส่วนเอง ---------- */
+    .form-title {
+      margin: 0 0 6px;
+      font-size: 21px;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+
+    .form-intro {
+      margin: 0 0 18px;
+      color: var(--ink-2);
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .form-label {
+      display: block;
+      margin: 18px 0 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .part-rows {
+      display: grid;
+      gap: 10px;
+    }
+
+    .custom-part-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 12px 12px 10px 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .custom-part-row::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      background: var(--c);
+    }
+
+    .custom-part-row select {
+      grid-column: 1 / -1;
+    }
+
+    .row-bin-hint {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--c-ink);
+    }
+
+    .row-remove {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      color: var(--danger);
+    }
+
+    .row-remove:disabled {
+      color: #A9B3AE;
+      cursor: not-allowed;
+    }
+
+    @media (min-width: 560px) {
+      .custom-part-row {
+        grid-template-columns: 1fr 1.3fr auto;
+      }
+
+      .custom-part-row select {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .row-remove {
+        grid-column: 3;
+        grid-row: 1;
+      }
+    }
+
+    .btn-add-row {
+      width: 100%;
+      margin-top: 10px;
+      border-style: dashed;
+      background: transparent;
+    }
+
+    .form-actions {
+      display: grid;
+      gap: 8px;
+      margin-top: 22px;
+    }
+
+    /* ---------- หน้าคู่มือวัสดุ ---------- */
+    .bin-overview {
+      list-style: none;
+      margin: 0 0 28px;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .bin-tile {
+      padding: 14px 14px 16px;
+      border-radius: 20px;
+      background: var(--c-tint);
+    }
+
+    .bin-tile-art {
+      width: 34px;
+      margin-bottom: 10px;
+    }
+
+    .bin-tile-name {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: var(--c-ink);
+    }
+
+    .bin-tile-kind {
+      margin: 0 0 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--c-ink);
+    }
+
+    .bin-tile-examples {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .filter-bar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      gap: 8px;
+      margin: 10px -16px 12px;
+      padding: 8px 16px;
+      overflow-x: auto;
+      background: var(--page);
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-btn {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 16px;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      font-size: 14.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .filter-btn .pip {
+      width: 12px;
+      height: 12px;
+    }
+
+    .filter-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .guide-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .guide-item {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+    }
+
+    .guide-item summary {
+      display: grid;
+      grid-template-columns: 30px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      min-height: 64px;
+      padding: 12px 14px;
+      list-style: none;
+      cursor: pointer;
+      border-radius: 18px;
+    }
+
+    .guide-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .guide-name {
+      display: block;
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .guide-sub {
+      display: block;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+
+    .guide-chevron {
+      color: var(--ink-2);
+      transition: transform 0.2s ease;
+    }
+
+    .guide-item[open] .guide-chevron {
+      transform: rotate(180deg);
+    }
+
+    .guide-body {
+      padding: 0 16px 16px;
+    }
+
+    .guide-body .bin-chip {
+      margin: 0 0 14px;
+    }
+
+    .empty-note {
+      margin: 0;
+      padding: 16px;
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+      color: var(--ink-2);
+      text-align: center;
+    }
+
+    /* ---------- หน้าแหล่งอ้างอิง ---------- */
+    .ref-list {
+      list-style: none;
+      margin: 0 0 28px;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .ref-item {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+    }
+
+    .ref-num {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .ref-org {
+      display: block;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+
+    .ref-item h3 {
+      margin: 2px 0 8px;
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .ref-item .text-link {
+      font-size: 14px;
+    }
+
+    .panel {
+      margin: 12px 0 28px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+    }
+
+    .panel p {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+
+    .panel p:last-child {
+      margin-bottom: 0;
+    }
+
+    .panel a {
+      color: var(--ink);
+      font-weight: 600;
+      text-underline-offset: 3px;
+    }
+
+    .saved-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .saved-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 52px;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface-2);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .saved-name {
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .saved-code {
+      flex: none;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #btn-clear-saved {
+      margin-top: 14px;
+    }
+
+    /* ---------- หน้าจอกล้องเต็มจอ ---------- */
+    .camera-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      padding: calc(10px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+      background: var(--ink);
+      color: #FFFFFF;
+      transition: opacity 0.18s ease;
+    }
+
+    /* กำลังปิดกล้อง: มองไม่เห็นและกดผ่านได้ แต่ยังไม่ถอดวิดีโอออกจนกว่ากล้องจะหยุดจริง */
+    .camera-overlay.is-closing {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .camera-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+    }
+
+    .camera-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .camera-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .camera-hint {
+      max-width: 22em;
+      margin: 0;
+      text-align: center;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .camera-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      max-width: 560px;
+      min-height: 220px;
+      max-height: calc(100vh - 250px);
+      max-height: calc(100dvh - 250px);
+      border-radius: 22px;
+      overflow: hidden;
+      background: #000000;
+    }
+
+    #reader {
+      flex: none;
+      width: 100%;
+    }
+
+    #reader video {
+      display: block;
+      width: 100% !important;
+      object-fit: cover;
+    }
+
+    .camera-starting {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 15px;
+    }
+
+    .camera-formats {
+      margin: 0;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.7);
+      text-align: center;
+    }
+
+    .camera-bottom {
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-on-dark {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .btn-on-dark:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* หน้าจอกว้าง (iPad) */
+    @media (min-width: 700px) {
+      .view-title {
+        font-size: 34px;
+      }
+
+      .bins-panel {
+        padding: 20px 24px;
+      }
+
+      .bin-figure {
+        width: 72px;
+      }
+
+      .bin-tokens {
+        width: 70px;
+      }
+
+      .bin-overview {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    /* ลดการเคลื่อนไหวสำหรับผู้ใช้ที่ตั้งค่าไว้ในเครื่อง */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 <body>
 
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand-mark" aria-hidden="true">♻️</div>
-      <div>
-        <h1>แยกถูกถัง</h1>
-        <p>สแกนบาร์โค้ด แยกชิ้นส่วน ล้างถูกวิธี ทิ้งถูกสีถัง</p>
-      </div>
-    </div>
+  <!-- ชุดไอคอน SVG ทั้งหมดของแอป (เรียกใช้ด้วย <use href="#i-ชื่อ">) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v13M12 7c-1.5-1.6-3.9-2.5-8-2.5v13c4.1 0 6.5.9 8 2.5 1.5-1.6 3.9-2.5 8-2.5v-13c-4.1 0-6.5.9-8 2.5z"/></symbol>
+    <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M3 20h18M5 17V10M9.5 17V10M14.5 17V10M19 17V10M3.5 8 12 3.5 20.5 8z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7.5h3l1.8-2.5h6.4L17 7.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 15.5-4.5-4.5L7 20"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.9 2.9 18a2 2 0 0 0 1.7 3h14.8a2 2 0 0 0 1.7-3L13.7 4.9a2 2 0 0 0-3.4 0z"/><path d="M12 10v4M12 17.3v.2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14 7 3 3"/></symbol>
+    <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M4 6v12M7.5 6v12M11 6v12M13.5 6v12M17 6v12M20 6v12"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l9 9-8 8z"/><path d="M7.5 7.5v.1"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24"><rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.1M10 10h.1M13.5 10h.1M17 10h.1M7.5 14h9"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <!-- โลโก้: ถังขยะ 4 สีตามแนวทางประเทศไทย -->
+    <svg class="brand-mark" viewBox="0 0 54 30" aria-hidden="true" focusable="false">
+      <g fill="#146C3A"><rect x="1" y="3" width="11" height="3" rx="1"/></g><path d="M2 7.5h9l-.9 20.5H2.9z" fill="#1F9D55"/>
+      <g fill="#B88A00"><rect x="15" y="3" width="11" height="3" rx="1"/></g><path d="M16 7.5h9l-.9 20.5h-7.2z" fill="#F4C21B"/>
+      <g fill="#183F86"><rect x="29" y="3" width="11" height="3" rx="1"/></g><path d="M30 7.5h9l-.9 20.5h-7.2z" fill="#2463C8"/>
+      <g fill="#962216"><rect x="43" y="3" width="11" height="3" rx="1"/></g><path d="M44 7.5h9l-.9 20.5h-7.2z" fill="#D7392A"/>
+    </svg>
+    <span class="brand-name">แยกถูกถัง</span>
   </header>
 
-  <main>
+  <main id="app-main">
     <!-- ==================== หน้า 1: สแกนบาร์โค้ด ==================== -->
-    <section id="view-scan" class="view active" aria-label="สแกนบาร์โค้ด">
-      <div class="card">
-        <h2 class="section-title">1. สแกนหรือพิมพ์เลขบาร์โค้ด</h2>
+    <section id="view-scan" class="view active" aria-labelledby="scan-title">
+      <h1 id="scan-title" class="view-title">ทิ้งชิ้นไหน ลงถังไหน</h1>
+      <p class="view-lead">สแกนบาร์โค้ดบนบรรจุภัณฑ์ แล้วดูวิธีแยกทุกชิ้นส่วน พร้อมสีถังที่ต้องทิ้ง</p>
 
-        <div id="status-alert" class="alert" role="status" aria-live="polite"></div>
+      <!-- ปุ่มหลัก: เปิดกล้องสแกน (ทั้งกล่องกดได้) -->
+      <button id="btn-camera-toggle" type="button" class="scan-hero">
+        <span class="finder" aria-hidden="true">
+          <span class="finder-corner tl"></span>
+          <span class="finder-corner tr"></span>
+          <span class="finder-corner bl"></span>
+          <span class="finder-corner br"></span>
+          <svg class="hero-barcode" viewBox="0 0 190 80" focusable="false">
+            <path d="M0 0h2v68h-2zM4 0h2v68h-2zM8 0h4v60h-4zM14 0h6v60h-6zM22 0h6v60h-6zM32 0h2v60h-2zM38 0h4v60h-4zM46 0h2v60h-2zM52 0h2v60h-2zM56 0h6v60h-6zM64 0h6v60h-6zM74 0h2v60h-2zM82 0h2v60h-2zM86 0h4v60h-4zM92 0h2v68h-2zM96 0h2v68h-2zM100 0h4v60h-4zM108 0h4v60h-4zM114 0h2v60h-2zM120 0h6v60h-6zM128 0h2v60h-2zM134 0h2v60h-2zM142 0h2v60h-2zM152 0h2v60h-2zM156 0h2v60h-2zM160 0h2v60h-2zM170 0h2v60h-2zM174 0h6v60h-6zM184 0h2v68h-2zM188 0h2v68h-2z"/>
+            <text x="95" y="78" text-anchor="middle">8851959158364</text>
+          </svg>
+          <span class="scan-line"></span>
+        </span>
+        <span class="hero-cta">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>
+          เปิดกล้องสแกน
+        </span>
+        <span class="hero-sub">เล็งกล้องไปที่บาร์โค้ดบนบรรจุภัณฑ์</span>
+      </button>
 
-        <div class="btn-row">
-          <button id="btn-camera-toggle" type="button" class="btn btn-primary">
-            📷 เปิดกล้องสแกน
-          </button>
-          <button id="btn-pick-image" type="button" class="btn btn-secondary">
-            🖼️ เลือกรูปจากเครื่อง
-          </button>
-        </div>
-
-        <input id="file-input" class="hidden-file-input" type="file" accept="image/*" />
-
-        <div id="camera-box">
-          <div id="reader"></div>
-        </div>
-
+      <div class="alt-block">
         <form id="manual-form" class="manual-form">
-          <input
-            id="barcode-input"
-            class="input"
-            type="text"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            placeholder="พิมพ์เลขบาร์โค้ด เช่น 8851959158364"
-            aria-label="เลขบาร์โค้ด"
-          />
-          <button type="submit" class="btn btn-accent">ค้นหา</button>
+          <label for="barcode-input" class="field-label">หรือพิมพ์ตัวเลขใต้บาร์โค้ด</label>
+          <div class="input-row">
+            <input
+              id="barcode-input"
+              class="input input-code"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              autocomplete="off"
+              placeholder="เช่น 8851959158364"
+            />
+            <button type="submit" class="btn btn-primary btn-search">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+              ค้นหา
+            </button>
+          </div>
         </form>
 
-        <div style="margin-top: 12px;">
-          <div class="muted">ลองกดทดสอบสินค้าในไทย (ฐานข้อมูลตัวอย่าง):</div>
-          <div id="sample-chips" class="chip-list"></div>
-        </div>
+        <button id="btn-pick-image" type="button" class="btn btn-secondary btn-block">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-image"/></svg>
+          สแกนจากรูปในเครื่อง
+        </button>
+        <input id="file-input" class="hidden-file-input" type="file" accept="image/*" />
       </div>
 
-      <!-- พื้นที่แสดงผลลัพธ์สินค้า -->
-      <div id="result-container"></div>
-
-      <!-- พื้นที่ฟอร์มบันทึกชิ้นส่วนเอง (แสดงเมื่อไม่พบข้อมูลบรรจุภัณฑ์) -->
-      <div id="custom-form-container"></div>
+      <section class="samples" aria-labelledby="samples-title">
+        <h2 id="samples-title" class="section-title">ลองกับสินค้าตัวอย่าง</h2>
+        <p class="section-note">สินค้าที่วางขายในไทย รายการวัสดุเป็นการประเมินเบื้องต้นจากรูปสินค้า ยังไม่ได้ตรวจกับของจริง</p>
+        <ul id="sample-grid" class="sample-grid"></ul>
+      </section>
     </section>
 
     <!-- ==================== หน้า 2: คู่มือวัสดุ ==================== -->
-    <section id="view-guide" class="view" aria-label="คู่มือวัสดุและสีถังขยะ">
-      <div class="card">
-        <h2 class="section-title">สีถังขยะ 4 ประเภทตามแนวทางประเทศไทย</h2>
-        <div class="bin-grid">
-          <div class="bin-summary-box" style="background: var(--bin-yellow-bg); color: var(--bin-yellow-ink); border: 1px solid var(--bin-yellow-border);">
-            <strong>ถังสีเหลือง (รีไซเคิล)</strong>
-            ขวด PET, HDPE, กระป๋อง, แก้ว, กระดาษ, กล่อง UHT ที่ล้างสะอาด
-          </div>
-          <div class="bin-summary-box" style="background: var(--bin-blue-bg); color: var(--bin-blue-ink); border: 1px solid var(--bin-blue-border);">
-            <strong>ถังสีน้ำเงิน (ขยะทั่วไป)</strong>
-            ซองขนมหลายชั้น, หลอด, ฉลากฟิล์มหด, พลาสติกเปื้อนอาหาร
-          </div>
-          <div class="bin-summary-box" style="background: var(--bin-green-bg); color: var(--bin-green-ink); border: 1px solid var(--bin-green-border);">
-            <strong>ถังสีเขียว (ขยะเปียก)</strong>
-            เศษอาหาร, เปลือกผลไม้, ใบไม้ ที่ย่อยสลายทำปุ๋ยได้
-          </div>
-          <div class="bin-summary-box" style="background: var(--bin-red-bg); color: var(--bin-red-ink); border: 1px solid var(--bin-red-border);">
-            <strong>ถังสีแดง/ส้ม (อันตราย)</strong>
-            ถ่านไฟฉาย, หลอดไฟ, กระป๋องสเปรย์, ขวดสารเคมี
-          </div>
-        </div>
+    <section id="view-guide" class="view" aria-labelledby="guide-title">
+      <h1 id="guide-title" class="view-title">คู่มือวัสดุ</h1>
+      <p class="view-lead">สีถังขยะ 4 ประเภทตามแนวทางประเทศไทย และวิธีเตรียมบรรจุภัณฑ์แต่ละชนิดก่อนทิ้ง</p>
 
-        <h2 class="section-title" style="margin-top: 14px;">คู่มือวัสดุบรรจุภัณฑ์</h2>
-        <div id="guide-filters" class="filter-bar">
-          <button type="button" class="filter-btn active" data-bin="ALL">ทั้งหมด</button>
-          <button type="button" class="filter-btn" data-bin="yellow">ถังสีเหลือง</button>
-          <button type="button" class="filter-btn" data-bin="blue">ถังสีน้ำเงิน</button>
-          <button type="button" class="filter-btn" data-bin="green">ถังสีเขียว</button>
-          <button type="button" class="filter-btn" data-bin="red">ถังสีแดง/ส้ม</button>
-        </div>
+      <!-- กล่องสรุปถัง 4 สี (สร้างจากข้อมูล BINS ในส่วนสคริปต์) -->
+      <ul id="bin-overview" class="bin-overview"></ul>
 
-        <div id="guide-list"></div>
+      <h2 class="section-title">วัสดุบรรจุภัณฑ์</h2>
+      <div id="guide-filters" class="filter-bar" role="group" aria-label="กรองวัสดุตามสีถัง">
+        <button type="button" class="filter-btn active" data-bin="ALL" aria-pressed="true">ทั้งหมด</button>
+        <button type="button" class="filter-btn" data-bin="green" aria-pressed="false"><span class="pip bin-green" aria-hidden="true"></span>ถังสีเขียว</button>
+        <button type="button" class="filter-btn" data-bin="yellow" aria-pressed="false"><span class="pip bin-yellow" aria-hidden="true"></span>ถังสีเหลือง</button>
+        <button type="button" class="filter-btn" data-bin="blue" aria-pressed="false"><span class="pip bin-blue" aria-hidden="true"></span>ถังสีน้ำเงิน</button>
+        <button type="button" class="filter-btn" data-bin="red" aria-pressed="false"><span class="pip bin-red" aria-hidden="true"></span>ถังสีแดง/ส้ม</button>
       </div>
+
+      <ul id="guide-list" class="guide-list"></ul>
     </section>
 
     <!-- ==================== หน้า 3: แหล่งอ้างอิง ==================== -->
-    <section id="view-refs" class="view" aria-label="แหล่งอ้างอิง">
-      <div class="card">
-        <h2 class="section-title">แหล่งอ้างอิงกฎการคัดแยกขยะ (ประเทศไทย)</h2>
-        <p class="muted">
-          แนวทางการแบ่งประเภทขยะ 4 สี และการเตรียมบรรจุภัณฑ์ในเว็บแอปนี้อ้างอิงจากเอกสารเผยแพร่ของหน่วยงานภาครัฐไทย
-          โดยแต่ละโรงเรียนหรือเทศบาลอาจมีจุดรับกล่อง UHT หรือพลาสติกกำพร้าเพิ่มเติมตามบริบทพื้นที่
+    <section id="view-refs" class="view" aria-labelledby="refs-title">
+      <h1 id="refs-title" class="view-title">แหล่งอ้างอิง</h1>
+      <p class="view-lead">
+        แนวทางแบ่งขยะ 4 สีและการเตรียมบรรจุภัณฑ์ในแอปนี้ อ้างอิงจากเอกสารเผยแพร่ของหน่วยงานภาครัฐไทย
+        โดยแต่ละโรงเรียนหรือเทศบาลอาจมีจุดรับกล่อง UHT หรือพลาสติกกำพร้าเพิ่มเติมตามบริบทพื้นที่
+      </p>
+
+      <ol class="ref-list">
+        <li class="ref-item">
+          <span class="ref-num" aria-hidden="true">1</span>
+          <div>
+            <span class="ref-org">กรมควบคุมมลพิษ (สคพ.2)</span>
+            <h3>คู่มือสำหรับองค์กรปกครองส่วนท้องถิ่น “การจัดการขยะมูลฝอยชุมชนอย่างครบวงจร”</h3>
+            <a class="text-link" href="https://epo02.pcd.go.th/th/view/?file=oJM3MRkjoF5aZaD4nGA4A3NjoGy3ARjkoGuaZaDmnGM4ZKN5oGO3BRjloGSaZaDjnGW4YKNkoGS3Z0jkoGqaBUD0nGS4BUNloGA3AxjkoGyaZUD4nGW4ZKNloGO3ZxjgoJIaoUEcnJM4Y3OyoJk3nHkzoF9aqKEcnGO4AKNkoF93MRkuoJ9aoUEjnKI4YjWewEb3QWewEb3Q&n=%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%AA%E0%B8%B3%E0%B8%AB%E0%B8%A3%E0%B8%B1%E0%B8%9A%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%81%E0%B8%A3%E0%B8%9B%E0%B8%81%E0%B8%84%E0%B8%A3%E0%B8%AD%E0%B8%87%E0%B8%AA%E0%B9%88%E0%B8%A7%E0%B8%99%E0%B8%97%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%96%E0%B8%B4%E0%B9%88%E0%B8%99%20%E0%B8%81%E0%B8%B2%E0%B8%A3&t=GTMgq2qxqS9cMUug" target="_blank" rel="noopener noreferrer">
+              เปิดเอกสารจากเว็บไซต์กรมควบคุมมลพิษ (epo02.pcd.go.th)<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>
+            </a>
+          </div>
+        </li>
+
+        <li class="ref-item">
+          <span class="ref-num" aria-hidden="true">2</span>
+          <div>
+            <span class="ref-org">กรมควบคุมมลพิษ (สคพ.16)</span>
+            <h3>การคัดแยกขยะมูลฝอยและของเสียอันตราย (แบ่งขยะ 4 ประเภทและสัญลักษณ์พลาสติก 7 ชนิด)</h3>
+            <a class="text-link" href="https://epo16.pcd.go.th/th/view/?file=oJM3MRkjoF5aAKD0nGE4Z3N4oGI3ZRj1oGyaZ3D1nGq4ZKN3oGO3ZHjmoGIaZaDjnGW4YKN2oGW3ARjmoGqaAKDjnGI4BKNmoGI3A0jkoGqaZUDknGA4AKNloGO3ZxjgoJIaoUEcnJM4Y3OyoJk3nHkzoF9aqKEcnGI4ZaNloF93MRkuoJ9aoUEjnKI4YjWewEb3QWewEb3Q&n=20160429_qnpxskvd&t=GTMgq2qxqS9cMUug" target="_blank" rel="noopener noreferrer">
+              เปิดเอกสารจากเว็บไซต์กรมควบคุมมลพิษ (epo16.pcd.go.th)<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>
+            </a>
+          </div>
+        </li>
+
+        <li class="ref-item">
+          <span class="ref-num" aria-hidden="true">3</span>
+          <div>
+            <span class="ref-org">กรมการเปลี่ยนแปลงสภาพภูมิอากาศและสิ่งแวดล้อม</span>
+            <h3>Save โลกด้วยวิถี 3Rs : Reduce Reuse Recycle</h3>
+            <a class="text-link" href="https://www.dcce.go.th/3686/" target="_blank" rel="noopener noreferrer">
+              https://www.dcce.go.th/3686/<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>
+            </a>
+          </div>
+        </li>
+
+        <li class="ref-item">
+          <span class="ref-num" aria-hidden="true">4</span>
+          <div>
+            <span class="ref-org">ศูนย์ข้อมูลกรมการเปลี่ยนแปลงสภาพภูมิอากาศและสิ่งแวดล้อม</span>
+            <h3>คู่มือประเทศไทยไร้ขยะ (PDF)</h3>
+            <a class="text-link" href="https://datacenter.dcce.go.th/media/images/7/7E/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%97%E0%B8%A8%E0%B9%84%E0%B8%97%E0%B8%A2%E0%B9%84%E0%B8%A3%E0%B9%89%E0%B8%82%E0%B8%A2%E0%B8%B0.pdf" target="_blank" rel="noopener noreferrer">
+              เปิดคู่มือประเทศไทยไร้ขยะ (datacenter.dcce.go.th)<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>
+            </a>
+          </div>
+        </li>
+
+        <li class="ref-item">
+          <span class="ref-num" aria-hidden="true">5</span>
+          <div>
+            <span class="ref-org">Open Food Facts</span>
+            <h3>ฐานข้อมูลบาร์โค้ดอาหารและเครื่องดื่มแบบเปิด (API v2)</h3>
+            <a class="text-link" href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">
+              https://world.openfoodfacts.org/<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>
+            </a>
+          </div>
+        </li>
+      </ol>
+
+      <h2 class="section-title">ที่มาของรูปสินค้าและเครื่องมือ</h2>
+      <div class="panel">
+        <p>
+          รูปสินค้าในแอปมาจาก <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a>
+          ถ่ายและอัปโหลดโดยผู้ร่วมให้ข้อมูลของโครงการ เผยแพร่ภายใต้สัญญาอนุญาต
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.th" target="_blank" rel="noopener noreferrer">ครีเอทีฟคอมมอนส์ แสดงที่มา-อนุญาตแบบเดียวกัน 3.0 (CC BY-SA 3.0)</a>
+          ดูชื่อผู้ถ่ายของแต่ละรูปได้ที่หน้าสินค้านั้นบน Open Food Facts ส่วนฉลากและโลโก้บนบรรจุภัณฑ์เป็นของเจ้าของแบรนด์
         </p>
-
-        <div class="ref-item">
-          <h3>1. กรมควบคุมมลพิษ (สคพ.2) — คู่มือสำหรับองค์กรปกครองส่วนท้องถิ่น “การจัดการขยะมูลฝอยชุมชนอย่างครบวงจร”</h3>
-          <a href="https://epo02.pcd.go.th/th/view/?file=oJM3MRkjoF5aZaD4nGA4A3NjoGy3ARjkoGuaZaDmnGM4ZKN5oGO3BRjloGSaZaDjnGW4YKNkoGS3Z0jkoGqaBUD0nGS4BUNloGA3AxjkoGyaZUD4nGW4ZKNloGO3ZxjgoJIaoUEcnJM4Y3OyoJk3nHkzoF9aqKEcnGO4AKNkoF93MRkuoJ9aoUEjnKI4YjWewEb3QWewEb3Q&n=%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%AA%E0%B8%B3%E0%B8%AB%E0%B8%A3%E0%B8%B1%E0%B8%9A%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%81%E0%B8%A3%E0%B8%9B%E0%B8%81%E0%B8%84%E0%B8%A3%E0%B8%AD%E0%B8%87%E0%B8%AA%E0%B9%88%E0%B8%A7%E0%B8%99%E0%B8%97%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%96%E0%B8%B4%E0%B9%88%E0%B8%99%20%E0%B8%81%E0%B8%B2%E0%B8%A3&t=GTMgq2qxqS9cMUug" target="_blank" rel="noopener noreferrer">
-            เปิดเอกสารจากเว็บไซต์กรมควบคุมมลพิษ (epo02.pcd.go.th)
-          </a>
-        </div>
-
-        <div class="ref-item">
-          <h3>2. กรมควบคุมมลพิษ (สคพ.16) — การคัดแยกขยะมูลฝอยและของเสียอันตราย (แบ่งขยะ 4 ประเภทและสัญลักษณ์พลาสติก 7 ชนิด)</h3>
-          <a href="https://epo16.pcd.go.th/th/view/?file=oJM3MRkjoF5aAKD0nGE4Z3N4oGI3ZRj1oGyaZ3D1nGq4ZKN3oGO3ZHjmoGIaZaDjnGW4YKN2oGW3ARjmoGqaAKDjnGI4BKNmoGI3A0jkoGqaZUDknGA4AKNloGO3ZxjgoJIaoUEcnJM4Y3OyoJk3nHkzoF9aqKEcnGI4ZaNloF93MRkuoJ9aoUEjnKI4YjWewEb3QWewEb3Q&n=20160429_qnpxskvd&t=GTMgq2qxqS9cMUug" target="_blank" rel="noopener noreferrer">
-            เปิดเอกสารจากเว็บไซต์กรมควบคุมมลพิษ (epo16.pcd.go.th)
-          </a>
-        </div>
-
-        <div class="ref-item">
-          <h3>3. กรมการเปลี่ยนแปลงสภาพภูมิอากาศและสิ่งแวดล้อม — Save โลกด้วยวิถี 3Rs : Reduce Reuse Recycle</h3>
-          <a href="https://www.dcce.go.th/3686/" target="_blank" rel="noopener noreferrer">
-            https://www.dcce.go.th/3686/
-          </a>
-        </div>
-
-        <div class="ref-item">
-          <h3>4. ศูนย์ข้อมูลกรมการเปลี่ยนแปลงสภาพภูมิอากาศและสิ่งแวดล้อม — คู่มือประเทศไทยไร้ขยะ (PDF)</h3>
-          <a href="https://datacenter.dcce.go.th/media/images/7/7E/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%97%E0%B8%A8%E0%B9%84%E0%B8%97%E0%B8%A2%E0%B9%84%E0%B8%A3%E0%B9%89%E0%B8%82%E0%B8%A2%E0%B8%B0.pdf" target="_blank" rel="noopener noreferrer">
-            เปิดคู่มือประเทศไทยไร้ขยะ (datacenter.dcce.go.th)
-          </a>
-        </div>
-
-        <div class="ref-item">
-          <h3>5. Open Food Facts — ฐานข้อมูลบาร์โค้ดอาหารและเครื่องดื่มแบบเปิด (API v2)</h3>
-          <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">
-            https://world.openfoodfacts.org/
-          </a>
-        </div>
+        <p>ฟอนต์ Anuphan ออกแบบโดย Cadson Demak (SIL Open Font License) และไลบรารีสแกนบาร์โค้ด html5-qrcode (Apache License 2.0)</p>
       </div>
 
-      <div class="card">
-        <h2 class="section-title">จัดการข้อมูลที่ผู้ใช้บันทึกเองในเครื่อง</h2>
-        <p class="muted">สินค้าที่คุณเพิ่มชิ้นส่วนเองจะถูกเก็บใน localStorage ของเบราว์เซอร์นี้เท่านั้น</p>
-        <div id="saved-products-list" class="muted"></div>
-        <button id="btn-clear-saved" type="button" class="btn btn-danger-outline btn-small" style="margin-top: 10px;">
+      <h2 class="section-title">ข้อมูลที่บันทึกในเครื่องนี้</h2>
+      <div class="panel">
+        <p class="muted">สินค้าที่คุณกำหนดชิ้นส่วนเองจะเก็บใน localStorage ของเบราว์เซอร์นี้เท่านั้น แตะชื่อสินค้าเพื่อเปิดดูอีกครั้ง</p>
+        <div id="saved-products-list"></div>
+        <button id="btn-clear-saved" type="button" class="btn btn-danger btn-small">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>
           ล้างข้อมูลที่บันทึกเองทั้งหมด
         </button>
       </div>
@@ -724,22 +1921,123 @@
 
   <!-- แถบนำทางด้านล่าง -->
   <nav class="bottom-nav" aria-label="เมนูหลัก">
-    <button type="button" class="nav-btn active" data-view="view-scan">
-      <span class="nav-icon" aria-hidden="true">📷</span>
-      <span>สแกน</span>
-    </button>
-    <button type="button" class="nav-btn" data-view="view-guide">
-      <span class="nav-icon" aria-hidden="true">📘</span>
-      <span>คู่มือวัสดุ</span>
-    </button>
-    <button type="button" class="nav-btn" data-view="view-refs">
-      <span class="nav-icon" aria-hidden="true">🏛️</span>
-      <span>อ้างอิง</span>
-    </button>
+    <div class="nav-inner">
+      <button type="button" class="nav-btn active" data-view="view-scan" aria-current="page">
+        <span class="nav-pill"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg></span>
+        <span>สแกน</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="view-guide">
+        <span class="nav-pill"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"/></svg></span>
+        <span>คู่มือวัสดุ</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="view-refs">
+        <span class="nav-pill"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-landmark"/></svg></span>
+        <span>อ้างอิง</span>
+      </button>
+    </div>
   </nav>
+
+  <!-- ==================== หน้าผลลัพธ์ (เปิดซ้อนเต็มจอ ปุ่มย้อนกลับของมือถือจะปิดหน้านี้) ==================== -->
+  <div id="result-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <div class="sheet-header">
+      <button id="sheet-back" type="button" class="icon-btn" aria-label="กลับ">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-back"/></svg>
+      </button>
+      <p id="sheet-title" class="sheet-title">วิธีแยกทิ้ง</p>
+    </div>
+
+    <div id="sheet-body" class="sheet-body">
+      <div class="sheet-inner">
+        <!-- พื้นที่แสดงผลลัพธ์สินค้า -->
+        <div id="result-container"></div>
+        <!-- พื้นที่ฟอร์มบันทึกชิ้นส่วนเอง (แสดงเมื่อไม่พบข้อมูลบรรจุภัณฑ์) -->
+        <div id="custom-form-container"></div>
+      </div>
+    </div>
+
+    <div id="sheet-footer" class="sheet-footer">
+      <div class="sheet-footer-inner">
+        <div class="progress">
+          <p id="progress-text" class="progress-text" aria-live="polite"></p>
+          <div class="progress-track" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div>
+        </div>
+        <button id="btn-scan-next" type="button" class="btn btn-primary">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scan"/></svg>
+          สแกนสินค้าถัดไป
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== หน้าจอกล้องเต็มจอ ==================== -->
+  <div id="camera-overlay" class="camera-overlay on-dark" role="dialog" aria-modal="true" aria-labelledby="camera-title" hidden>
+    <div class="camera-top">
+      <button id="btn-camera-close" type="button" class="icon-btn on-dark" aria-label="ปิดกล้อง">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>
+      </button>
+      <h2 id="camera-title" class="camera-title">สแกนบาร์โค้ด</h2>
+    </div>
+    <div class="camera-stage">
+      <p class="camera-hint">เล็งบาร์โค้ดให้อยู่ในกรอบ ถือนิ่ง ๆ ในที่มีแสงพอ</p>
+      <div id="camera-box" class="camera-box">
+        <div id="reader"></div>
+        <p id="camera-starting" class="camera-starting">กำลังเปิดกล้อง…</p>
+      </div>
+      <p class="camera-formats">อ่านได้ทั้งบาร์โค้ด EAN-13, EAN-8 และ UPC</p>
+    </div>
+    <div class="camera-bottom">
+      <button id="btn-camera-type" type="button" class="btn btn-on-dark">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-keyboard"/></svg>
+        พิมพ์ตัวเลขแทน
+      </button>
+    </div>
+  </div>
+
+  <!-- ข้อความแจ้งสถานะ: ลอยอยู่ด้านล่าง มองเห็นได้ทุกหน้า -->
+  <div id="status-alert" class="alert" role="status" aria-live="polite">
+    <svg class="icon alert-icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>
+    <span id="status-text" class="alert-text"></span>
+    <button id="status-close" type="button" class="alert-close" aria-label="ปิดข้อความ">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>
+    </button>
+  </div>
 
   <script>
     "use strict";
+
+    /* =========================================================================
+       ส่วนที่ 0: ข้อมูลถังขยะ 4 สี (BINS)
+       ใช้วาดรูปถัง สรุปจำนวนชิ้น และกล่องสรุปในหน้าคู่มือวัสดุ
+       ลำดับใน BIN_ORDER คือลำดับที่แสดงบนหน้าจอ
+       ========================================================================= */
+    const BINS = {
+      green: {
+        name: "ถังสีเขียว",
+        short: "เขียว",
+        kind: "ขยะเปียก",
+        examples: "เศษอาหาร, เปลือกผลไม้, ใบไม้ ที่ย่อยสลายทำปุ๋ยได้"
+      },
+      yellow: {
+        name: "ถังสีเหลือง",
+        short: "เหลือง",
+        kind: "รีไซเคิล",
+        examples: "ขวด PET, HDPE, กระป๋อง, แก้ว, กระดาษ, กล่อง UHT ที่ล้างสะอาด"
+      },
+      blue: {
+        name: "ถังสีน้ำเงิน",
+        short: "น้ำเงิน",
+        kind: "ขยะทั่วไป",
+        examples: "ซองขนมหลายชั้น, หลอด, ฉลากฟิล์มหด, พลาสติกเปื้อนอาหาร"
+      },
+      red: {
+        name: "ถังสีแดง/ส้ม",
+        short: "แดง/ส้ม",
+        kind: "อันตราย",
+        examples: "ถ่านไฟฉาย, หลอดไฟ, กระป๋องสเปรย์, ขวดสารเคมี"
+      }
+    };
+
+    const BIN_ORDER = ["green", "yellow", "blue", "red"];
 
     /* =========================================================================
        ส่วนที่ 1: ฐานข้อมูลวัสดุ (MATERIALS)
@@ -925,12 +2223,15 @@
        ส่วนที่ 2: ฐานข้อมูลสินค้าตัวอย่างในไทย (PRODUCTS)
        บาร์โค้ด 10 รายการด้านล่างมีอยู่จริงบน Open Food Facts แต่รายการชิ้นส่วน/วัสดุเป็นการประเมินจากรูปสินค้า ต้องตรวจกับของจริง
        นักเรียนสามารถเพิ่มสินค้าใหม่ได้โดยคัดลอกรูปแบบ 1 บล็อกแล้วเปลี่ยนเลขบาร์โค้ด
+       image = ลิงก์รูปสินค้าจาก Open Food Facts (ต้องขึ้นต้นด้วย https://images.openfoodfacts.org/ เท่านั้น
+               ถ้าไม่มีรูปให้ใส่ "" แอปจะแสดงไอคอนกล่องแทน) รูปเผยแพร่แบบ CC BY-SA 3.0
        ========================================================================= */
     const PRODUCTS = {
       "8851959158364": {
         name: "สไปรท์ สูตรมีน้ำตาล (Sprite) 450 มล.",
         brand: "Sprite",
         sourceUrl: "https://world.openfoodfacts.org/product/8851959158364",
+        image: "https://images.openfoodfacts.org/images/products/885/195/915/8364/front_en.4.400.jpg",
         parts: [
           { partName: "ตัวขวดเครื่องดื่ม", materialKey: "PET" },
           { partName: "ฝาขวดพลาสติก", materialKey: "HDPE" },
@@ -941,6 +2242,7 @@
         name: "เป๊ปซี่ (Pepsi) 345 มล.",
         brand: "Pepsi",
         sourceUrl: "https://world.openfoodfacts.org/product/8858998583485",
+        image: "https://images.openfoodfacts.org/images/products/885/899/858/3485/front_th.13.400.jpg",
         parts: [
           { partName: "ตัวขวดเครื่องดื่ม", materialKey: "PET" },
           { partName: "ฝาขวดพลาสติก", materialKey: "HDPE" },
@@ -951,6 +2253,7 @@
         name: "โฟร์โมสต์ โปรตีนพลัส กลิ่นวานิลลา 180 มล.",
         brand: "Foremost",
         sourceUrl: "https://world.openfoodfacts.org/product/8850188804165",
+        image: "https://images.openfoodfacts.org/images/products/885/018/880/4165/front_th.4.400.jpg",
         parts: [
           { partName: "กล่องนมยูเอชที", materialKey: "UHT_CARTON" },
           { partName: "หลอดดูดและซองหุ้มหลอด (ถ้ามี)", materialKey: "STRAW" }
@@ -960,6 +2263,7 @@
         name: "นมพร่องมันเนย โฟร์โมสต์ (Low Fat Milk) 1 ลิตร",
         brand: "Foremost",
         sourceUrl: "https://world.openfoodfacts.org/product/8850188271103",
+        image: "https://images.openfoodfacts.org/images/products/885/018/827/1103/front_en.22.400.jpg",
         parts: [
           { partName: "กล่องนมยูเอชที 1 ลิตร", materialKey: "UHT_CARTON" },
           { partName: "ฝาเกลียวพลาสติก (ถ้ามี)", materialKey: "HDPE" }
@@ -969,6 +2273,7 @@
         name: "น้ำชาเขียว โออิชิ รสต้นตำรับ 180 มล.",
         brand: "Oishi",
         sourceUrl: "https://world.openfoodfacts.org/product/8854698002042",
+        image: "https://images.openfoodfacts.org/images/products/885/469/800/2042/front_th.8.400.jpg",
         parts: [
           { partName: "กล่องเครื่องดื่มยูเอชที", materialKey: "UHT_CARTON" },
           { partName: "หลอดดูดและซองหุ้มหลอด (ถ้ามี)", materialKey: "STRAW" }
@@ -978,6 +2283,7 @@
         name: "ดัชมิลล์ โยเกิร์ตพร้อมดื่ม 160 มล.",
         brand: "Dutch Mill",
         sourceUrl: "https://world.openfoodfacts.org/product/8851717908910",
+        image: "https://images.openfoodfacts.org/images/products/885/171/790/8910/front_th.7.400.jpg",
         parts: [
           { partName: "ตัวขวดพลาสติกสีขุ่น", materialKey: "HDPE" },
           { partName: "ฝาฟอยล์ปิดปากขวด", materialKey: "FOIL_LID" },
@@ -988,6 +2294,7 @@
         name: "เบอร์ดี้ บาริสต้า เอสเปรสโซช็อต 150 มล.",
         brand: "Birdy",
         sourceUrl: "https://world.openfoodfacts.org/product/8850250008361",
+        image: "https://images.openfoodfacts.org/images/products/885/025/000/8361/front_th.4.400.jpg",
         parts: [
           { partName: "ตัวกระป๋องกาแฟ", materialKey: "METAL_CAN" }
         ]
@@ -996,6 +2303,7 @@
         name: "M-150 เครื่องดื่มผสมกาเฟอีนอัดก๊าซ รสออริจินอล 245 มล.",
         brand: "M-150",
         sourceUrl: "https://world.openfoodfacts.org/product/8851123240918",
+        image: "https://images.openfoodfacts.org/images/products/885/112/324/0918/front_th.3.400.jpg",
         parts: [
           { partName: "ตัวกระป๋องเครื่องดื่ม", materialKey: "ALUMINUM" }
         ]
@@ -1004,6 +2312,7 @@
         name: "สาหร่ายมาชิตะ รสสไปซี่ 27 ก.",
         brand: "Singha / Mashita",
         sourceUrl: "https://world.openfoodfacts.org/product/8850999001913",
+        image: "https://images.openfoodfacts.org/images/products/885/099/900/1913/front_th.3.400.jpg",
         parts: [
           { partName: "ซองขนมเคลือบฟอยล์", materialKey: "MULTILAYER_FOIL" }
         ]
@@ -1012,6 +2321,7 @@
         name: "มาม่า บะหมี่ถ้วยกึ่งสำเร็จรูป รสสไปซี่ชีส 63 ก.",
         brand: "Mama",
         sourceUrl: "https://world.openfoodfacts.org/product/8850987144998",
+        image: "https://images.openfoodfacts.org/images/products/885/098/714/4998/front_th.4.400.jpg",
         parts: [
           { partName: "ถ้วยบะหมี่", materialKey: "NOODLE_CUP" },
           { partName: "ฝาปิดถ้วย", materialKey: "FOIL_LID" },
@@ -1074,6 +2384,41 @@
       return el;
     }
 
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    function createSvgEl(tag, attrs) {
+      const el = document.createElementNS(SVG_NS, tag);
+      Object.keys(attrs || {}).forEach(function (key) {
+        el.setAttribute(key, String(attrs[key]));
+      });
+      return el;
+    }
+
+    // สร้างไอคอนจากชุดไอคอนด้านบนของไฟล์ เช่น createIcon("camera")
+    function createIcon(name, className) {
+      const svg = createSvgEl("svg", {
+        class: "icon" + (className ? " " + className : ""),
+        "aria-hidden": "true",
+        focusable: "false"
+      });
+      svg.appendChild(createSvgEl("use", { href: "#i-" + name }));
+      return svg;
+    }
+
+    // วาดรูปถังขยะ 1 ใบ (สีมาจากคลาส bin-xxx ของกล่องที่ครอบอยู่)
+    function createBinArt() {
+      const svg = createSvgEl("svg", { class: "bin-art", viewBox: "0 0 64 84", "aria-hidden": "true", focusable: "false" });
+      const lid = createSvgEl("g", { class: "lid" });
+      lid.appendChild(createSvgEl("rect", { x: 24, y: 2, width: 16, height: 6, rx: 2 }));
+      lid.appendChild(createSvgEl("rect", { x: 3, y: 7, width: 58, height: 10, rx: 3 }));
+      svg.appendChild(lid);
+      svg.appendChild(createSvgEl("path", { class: "body", d: "M7 19h50l-4.2 55.5a4 4 0 0 1-4 3.5H15.2a4 4 0 0 1-4-3.5z" }));
+      svg.appendChild(createSvgEl("rect", { class: "band", x: 7, y: 19, width: 50, height: 5 }));
+      svg.appendChild(createSvgEl("circle", { class: "wheel", cx: 17, cy: 79.5, r: 4 }));
+      svg.appendChild(createSvgEl("circle", { class: "wheel", cx: 47, cy: 79.5, r: 4 }));
+      return svg;
+    }
+
     function isSafeHttpUrl(url) {
       try {
         const u = new URL(url);
@@ -1083,125 +2428,506 @@
       }
     }
 
-    function showAlert(message, type) {
+    // อนุญาตเฉพาะรูปจาก https://images.openfoodfacts.org เท่านั้น
+    function safeImageUrl(url) {
+      try {
+        const u = new URL(url);
+        if (u.protocol === "https:" && u.hostname === "images.openfoodfacts.org") return u.href;
+      } catch (e) {
+        // ลิงก์ไม่ถูกต้อง
+      }
+      return "";
+    }
+
+    // กรอบรูปสินค้า: ถ้าไม่มีรูปหรือโหลดไม่ได้ จะแสดงไอคอนกล่องแทน
+    function createProductPhoto(imageUrl, altText, className) {
+      const frame = createEl("span", "photo-frame " + (className || ""));
+      function showFallback() {
+        clearElement(frame);
+        frame.appendChild(createIcon("package"));
+      }
+      const safeUrl = safeImageUrl(imageUrl);
+      if (!safeUrl) {
+        showFallback();
+        return frame;
+      }
+      const img = document.createElement("img");
+      img.alt = altText || "";
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      img.addEventListener("error", showFallback, { once: true });
+      img.src = safeUrl;
+      frame.appendChild(img);
+      return frame;
+    }
+
+    function getMaterial(materialKey) {
+      return MATERIALS[materialKey] || MATERIALS.MULTILAYER_FOIL;
+    }
+
+    // คืนค่าสีถังของวัสดุ (ถ้าพิมพ์สีผิด จะถือเป็นถังสีน้ำเงิน)
+    function getBinKey(mat) {
+      return BINS[mat.binColor] ? mat.binColor : "blue";
+    }
+
+    function countBins(parts) {
+      const counts = { green: 0, yellow: 0, blue: 0, red: 0 };
+      parts.forEach(function (part) {
+        counts[getBinKey(getMaterial(part.materialKey))] += 1;
+      });
+      return counts;
+    }
+
+    /* ---------- ข้อความแจ้งสถานะ ---------- */
+    let alertTimer = null;
+
+    // type: "info" | "success" | "error"   autoHideMs: 0 = แสดงค้างไว้จนกว่าจะปิด
+    function showAlert(message, type, autoHideMs) {
       const alertBox = document.getElementById("status-alert");
-      alertBox.className = "alert show " + (type || "info");
-      alertBox.textContent = message;
+      const kind = type || "info";
+      alertBox.className = "alert show " + kind;
+      const iconName = kind === "error" ? "alert" : kind === "success" ? "check" : "info";
+      alertBox.querySelector(".alert-icon use").setAttribute("href", "#i-" + iconName);
+      document.getElementById("status-text").textContent = message;
+
+      clearTimeout(alertTimer);
+      let ms = autoHideMs;
+      if (ms === undefined) ms = kind === "error" ? 0 : kind === "success" ? 5000 : 8000;
+      if (ms > 0) alertTimer = setTimeout(hideAlert, ms);
     }
 
     function hideAlert() {
+      clearTimeout(alertTimer);
       const alertBox = document.getElementById("status-alert");
       alertBox.className = "alert";
-      alertBox.textContent = "";
+      document.getElementById("status-text").textContent = "";
     }
 
     /* =========================================================================
-       ส่วนที่ 5: แสดงผลลัพธ์สินค้าและการ์ดแยกชิ้นส่วน
+       ส่วนที่ 5: หน้าซ้อน (ผลลัพธ์ / กล้อง) กับปุ่มย้อนกลับของมือถือ
+       เปิดหน้าซ้อน = เพิ่มประวัติ 1 ขั้น ดังนั้นปัดย้อนกลับบน Android จะปิดหน้าซ้อนแทนการออกจากเว็บ
        ========================================================================= */
-    function buildPartCard(partName, materialKey) {
-      const mat = MATERIALS[materialKey] || MATERIALS.MULTILAYER_FOIL;
-      const card = createEl("div", "part-card bin-" + mat.binColor);
+    let openLayer = null; // ชั้นที่เปิดอยู่: "result", "camera" หรือ null
+    let waitingForBack = false; // กำลังรอเบราว์เซอร์ย้อนประวัติหลังกดปุ่มปิดในแอป
+    let queuedLayer = null; // ชั้นที่ขอเปิดระหว่างรอย้อนประวัติ
 
-      const top = createEl("div", "part-top");
-      top.appendChild(createEl("h3", "part-title", partName));
-      top.appendChild(createEl("span", "symbol-badge", mat.symbol));
-      card.appendChild(top);
+    function enterLayer(name) {
+      if (openLayer === name) return;
+      const previous = openLayer;
+      openLayer = name;
+      if (previous) hideLayerUi(previous);
+      if (waitingForBack) {
+        queuedLayer = name;
+        return;
+      }
+      try {
+        if (previous) {
+          history.replaceState({ layer: name }, "");
+        } else {
+          history.pushState({ layer: name }, "");
+        }
+      } catch (e) {
+        // บางเบราว์เซอร์ไม่อนุญาต ก็ยังใช้ปุ่มปิดในแอปได้ตามปกติ
+      }
+    }
 
-      card.appendChild(createEl("div", "bin-badge bin-" + mat.binColor, "🗑️ " + mat.binLabel));
-      card.appendChild(createEl("p", "material-line", "วัสดุ: " + mat.name));
+    function leaveLayer() {
+      if (!openLayer) return;
+      const name = openLayer;
+      openLayer = null;
+      hideLayerUi(name);
+      if (queuedLayer) {
+        queuedLayer = null; // ยังไม่ได้เพิ่มประวัติให้ชั้นนี้ จึงไม่ต้องย้อน
+        return;
+      }
+      if (!waitingForBack && history.state && history.state.layer) {
+        waitingForBack = true;
+        history.back();
+      }
+    }
 
-      card.appendChild(createEl("div", "steps-title", "วิธีแยกและเตรียมก่อนทิ้ง:"));
+    function hideLayerUi(name) {
+      if (name === "camera") hideCameraUi();
+      if (name === "result") hideResultSheetUi();
+    }
+
+    window.addEventListener("popstate", function () {
+      if (waitingForBack) {
+        waitingForBack = false;
+        if (queuedLayer) {
+          history.pushState({ layer: queuedLayer }, "");
+          queuedLayer = null;
+        }
+        return;
+      }
+      // ผู้ใช้กดย้อนกลับของเบราว์เซอร์/มือถือ: ปิดหน้าซ้อนที่เปิดอยู่
+      if (openLayer) {
+        const name = openLayer;
+        openLayer = null;
+        hideLayerUi(name);
+      }
+    });
+
+    // ปิดการกดเนื้อหาด้านหลังขณะมีหน้าซ้อน
+    function setBackgroundInert(isInert) {
+      [document.querySelector(".topbar"), document.getElementById("app-main"), document.querySelector(".bottom-nav")].forEach(function (el) {
+        if (el) el.inert = isInert;
+      });
+    }
+
+    let focusBeforeSheet = null;
+
+    function openResultSheet() {
+      const sheet = document.getElementById("result-sheet");
+      if (sheet.hidden) {
+        enterLayer("result"); // ถ้าหน้ากล้องเปิดอยู่ จะถูกปิดและแทนที่ด้วยหน้านี้
+        focusBeforeSheet = document.activeElement;
+        sheet.hidden = false;
+        sheet.classList.remove("is-entering");
+        void sheet.offsetWidth; // เริ่มแอนิเมชันใหม่
+        sheet.classList.add("is-entering");
+        document.body.classList.add("sheet-open");
+        setBackgroundInert(true);
+        document.getElementById("sheet-back").focus({ preventScroll: true });
+      }
+      document.getElementById("sheet-body").scrollTop = 0;
+    }
+
+    function closeResultSheet() {
+      if (openLayer === "result") leaveLayer();
+    }
+
+    function hideResultSheetUi() {
+      const sheet = document.getElementById("result-sheet");
+      sheet.hidden = true;
+      document.body.classList.remove("sheet-open");
+      setBackgroundInert(false);
+      clearElement(document.getElementById("result-container"));
+      clearElement(document.getElementById("custom-form-container"));
+      currentResult = null;
+      currentLookupId += 1; // ยกเลิกการค้นหาที่ยังค้างอยู่
+      restoreFocus(focusBeforeSheet);
+      focusBeforeSheet = null;
+    }
+
+    function restoreFocus(el) {
+      if (el && el.isConnected && typeof el.focus === "function" && el.offsetParent !== null) {
+        el.focus({ preventScroll: true });
+      }
+    }
+
+    // mode: "loading" | "result" | "form"
+    function setSheetMode(mode, title) {
+      document.getElementById("sheet-title").textContent = title;
+      document.getElementById("sheet-footer").hidden = mode !== "result";
+    }
+
+    /* =========================================================================
+       ส่วนที่ 6: แสดงผลลัพธ์สินค้า ภาพถัง 4 ใบ และการ์ดแยกชิ้นส่วน
+       ========================================================================= */
+    let currentResult = null; // ผลลัพธ์ที่แสดงอยู่ (ใช้ตอนกดยกเลิกในฟอร์มแก้ไข)
+    let doneState = []; // ชิ้นไหนผู้ใช้ทิ้งแล้วบ้าง (true/false)
+    let currentLookupId = 0;
+
+    function buildBinsSummary(counts, total) {
+      const pieces = BIN_ORDER.filter(function (key) {
+        return counts[key] > 0;
+      }).map(function (key) {
+        return BINS[key].name + " " + counts[key] + "\u00A0ชิ้น"; // \u00A0 = เว้นวรรคที่ไม่ตัดบรรทัด
+      });
+      let joined = pieces[0] || "";
+      if (pieces.length > 1) {
+        joined = pieces.slice(0, -1).join(" ") + " และ" + pieces[pieces.length - 1];
+      }
+      return "แยกได้ " + total + "\u00A0ชิ้น ลง" + joined;
+    }
+
+    // ภาพถังขยะ 4 ใบ: ตัวเลขบนถัง = จำนวนชิ้นของสินค้านี้ที่ต้องทิ้งลงถังนั้น
+    // สี่เหลี่ยมเล็กเหนือถัง = ชิ้นที่ยังไม่ได้ทิ้ง (กด "ทิ้งชิ้นนี้แล้ว" แล้วจะหล่นลงถัง)
+    function buildBinsPanel(parts) {
+      const counts = countBins(parts);
+      const panel = createEl("section", "bins-panel is-fresh");
+      panel.setAttribute("aria-label", "จำนวนชิ้นส่วนในแต่ละถัง");
+
+      const list = createEl("ol", "bins");
+      list.setAttribute("aria-hidden", "true"); // ผู้ใช้โปรแกรมอ่านหน้าจอจะได้ยินประโยคสรุปด้านล่างแทน
+      let tokenIndex = 0;
+
+      BIN_ORDER.forEach(function (binKey) {
+        const item = createEl("li", "bin bin-" + binKey + (counts[binKey] === 0 ? " is-empty" : ""));
+
+        const tokens = createEl("div", "bin-tokens");
+        parts.forEach(function (part, i) {
+          if (getBinKey(getMaterial(part.materialKey)) !== binKey) return;
+          const token = createEl("span", "token");
+          token.setAttribute("data-part", String(i));
+          token.style.setProperty("--i", String(tokenIndex));
+          tokenIndex += 1;
+          tokens.appendChild(token);
+        });
+        item.appendChild(tokens);
+
+        const figure = createEl("div", "bin-figure");
+        figure.appendChild(createBinArt());
+        figure.appendChild(createEl("span", "bin-count", counts[binKey]));
+        const check = createEl("span", "bin-check");
+        check.appendChild(createIcon("check"));
+        check.hidden = true;
+        figure.appendChild(check);
+        item.appendChild(figure);
+
+        item.appendChild(createEl("span", "bin-name", BINS[binKey].short));
+        item.appendChild(createEl("span", "bin-kind", BINS[binKey].kind));
+        list.appendChild(item);
+      });
+
+      panel.appendChild(list);
+      panel.appendChild(createEl("p", "bins-summary", buildBinsSummary(counts, parts.length)));
+      return panel;
+    }
+
+    function buildStepsList(steps) {
       const ol = createEl("ol", "steps-list");
-      mat.steps.forEach(function (stepText) {
+      (Array.isArray(steps) ? steps : []).forEach(function (stepText) {
         ol.appendChild(createEl("li", "", stepText));
       });
-      card.appendChild(ol);
+      return ol;
+    }
+
+    // การ์ดชิ้นส่วน 1 ชิ้น: ชื่อ สีถัง วัสดุ วิธีเตรียม และปุ่ม "ทิ้งชิ้นนี้แล้ว"
+    function buildPartCard(partName, materialKey, onToggle) {
+      const mat = getMaterial(materialKey);
+      const binKey = getBinKey(mat);
+      const card = createEl("article", "part-card bin-" + binKey);
+
+      const top = createEl("div", "part-top");
+      const mini = createEl("div", "part-mini-bin");
+      mini.appendChild(createBinArt());
+      top.appendChild(mini);
+      const heading = createEl("div", "");
+      heading.appendChild(createEl("h4", "part-title", partName));
+      heading.appendChild(createEl("span", "bin-chip", mat.binLabel));
+      top.appendChild(heading);
+      card.appendChild(top);
+
+      const body = createEl("div", "part-body");
+      const facts = createEl("dl", "part-facts");
+      facts.appendChild(createEl("dt", "", "วัสดุ"));
+      facts.appendChild(createEl("dd", "", mat.name));
+      facts.appendChild(createEl("dt", "", "สัญลักษณ์"));
+      facts.appendChild(createEl("dd", "", mat.symbol));
+      body.appendChild(facts);
+      body.appendChild(createEl("p", "steps-title", "วิธีแยกและเตรียมก่อนทิ้ง"));
+      body.appendChild(buildStepsList(mat.steps));
+      card.appendChild(body);
+
+      if (typeof onToggle === "function") {
+        const toggle = createEl("button", "btn done-toggle");
+        toggle.type = "button";
+        toggle.setAttribute("aria-pressed", "false");
+        toggle.appendChild(createIcon("circle"));
+        toggle.appendChild(createEl("span", "", "ทิ้งชิ้นนี้แล้ว"));
+        toggle.addEventListener("click", function () {
+          const isDone = toggle.getAttribute("aria-pressed") !== "true";
+          toggle.setAttribute("aria-pressed", String(isDone));
+          toggle.querySelector("use").setAttribute("href", isDone ? "#i-check" : "#i-circle");
+          card.classList.toggle("is-done", isDone);
+          toggle.querySelector("span").textContent = isDone ? "ทิ้งแล้ว (แตะเพื่อยกเลิก)" : "ทิ้งชิ้นนี้แล้ว";
+          body.hidden = isDone;
+          onToggle(isDone);
+        });
+        card.appendChild(toggle);
+      }
 
       return card;
     }
 
-    function renderProductResult(barcode, product, sourceLabel, isUserSaved) {
+    function markPartDone(index, isDone) {
+      doneState[index] = isDone;
+      const token = document.querySelector('#result-container .token[data-part="' + index + '"]');
+      if (token) {
+        token.classList.toggle("is-done", isDone);
+        const bin = token.closest(".bin");
+        if (isDone) {
+          bin.classList.add("is-gulping");
+          setTimeout(function () {
+            bin.classList.remove("is-gulping");
+          }, 520);
+        }
+        const total = bin.querySelectorAll(".token").length;
+        const done = bin.querySelectorAll(".token.is-done").length;
+        bin.querySelector(".bin-check").hidden = done !== total;
+      }
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const total = doneState.length;
+      const done = doneState.filter(Boolean).length;
+      const text = document.getElementById("progress-text");
+      text.textContent = total > 0 && done === total ? "แยกครบทุกชิ้นแล้ว" : "ทิ้งแล้ว " + done + " จาก " + total + " ชิ้น";
+      document.getElementById("progress-fill").style.width = (total ? Math.round((done / total) * 100) : 0) + "%";
+    }
+
+    function buildSourceNote(sourceLabel, sourceKind) {
+      const note = createEl("p", "source-note");
+      const iconName = sourceKind === "user" ? "device" : sourceKind === "off" ? "globe" : "info";
+      note.appendChild(createIcon(iconName));
+      note.appendChild(createEl("span", "", "ที่มาของข้อมูล: " + sourceLabel));
+      return note;
+    }
+
+    // sourceKind: "sample" (ฐานข้อมูลตัวอย่าง), "off" (Open Food Facts), "user" (บันทึกเอง)
+    function renderProductResult(barcode, product, sourceLabel, isUserSaved, sourceKind) {
       const container = document.getElementById("result-container");
       const customContainer = document.getElementById("custom-form-container");
       clearElement(container);
       clearElement(customContainer);
+      currentResult = { barcode: barcode, product: product, sourceLabel: sourceLabel, isUserSaved: isUserSaved, sourceKind: sourceKind };
 
-      const wrapper = createEl("div", "card");
+      const productName = String(product.name || "ไม่ระบุชื่อสินค้า");
 
-      const header = createEl("div", "product-header");
-      header.appendChild(createEl("h2", "product-name", product.name || "ไม่ระบุชื่อสินค้า"));
-
-      const metaRow = createEl("div", "meta-row");
-      metaRow.appendChild(createEl("span", "pill", "บาร์โค้ด: " + barcode));
-      metaRow.appendChild(createEl("span", "pill", sourceLabel));
+      // ส่วนหัว: รูป ชื่อ แบรนด์ บาร์โค้ด
+      const head = createEl("div", "product-head");
+      head.appendChild(createProductPhoto(product.image, "รูปบรรจุภัณฑ์ของ " + productName, "product-photo"));
+      const headText = createEl("div", "");
+      const title = createEl("h2", "product-name", productName);
+      title.tabIndex = -1;
+      headText.appendChild(title);
+      const meta = createEl("p", "product-meta");
       if (product.brand) {
-        metaRow.appendChild(createEl("span", "pill", "แบรนด์: " + product.brand));
+        const brand = createEl("span", "");
+        brand.appendChild(createIcon("tag"));
+        brand.appendChild(createEl("span", "", "แบรนด์: " + product.brand));
+        meta.appendChild(brand);
       }
-      header.appendChild(metaRow);
+      const code = createEl("span", "");
+      code.appendChild(createIcon("barcode"));
+      code.appendChild(createEl("span", "", "บาร์โค้ด: " + barcode));
+      meta.appendChild(code);
+      headText.appendChild(meta);
+      head.appendChild(headText);
+      container.appendChild(head);
 
-      if (product.sourceUrl && isSafeHttpUrl(product.sourceUrl)) {
-        const link = createEl("a", "ref-link", "ดูข้อมูลอ้างอิงบาร์โค้ดบน Open Food Facts ↗");
-        link.href = product.sourceUrl;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        header.appendChild(link);
-      }
+      container.appendChild(buildSourceNote(sourceLabel, sourceKind));
 
-      wrapper.appendChild(header);
-
+      // ภาพถังและการ์ดทีละชิ้นส่วน
       const parts = Array.isArray(product.parts) ? product.parts : [];
+      doneState = parts.map(function () {
+        return false;
+      });
+
       if (parts.length > 0) {
-        wrapper.appendChild(createEl("div", "section-title", "แยกทิ้งทีละชิ้นส่วน (" + parts.length + " ชิ้น)"));
-        parts.forEach(function (part) {
-          wrapper.appendChild(buildPartCard(part.partName, part.materialKey));
+        container.appendChild(buildBinsPanel(parts));
+        const partsHead = createEl("div", "parts-head");
+        partsHead.appendChild(createEl("h3", "section-title", "แยกทิ้งทีละชิ้นส่วน (" + parts.length + " ชิ้น)"));
+        container.appendChild(partsHead);
+
+        const list = createEl("ol", "part-list");
+        parts.forEach(function (part, index) {
+          const li = createEl("li", "");
+          li.appendChild(
+            buildPartCard(part.partName, part.materialKey, function (isDone) {
+              markPartDone(index, isDone);
+            })
+          );
+          list.appendChild(li);
         });
+        container.appendChild(list);
       }
 
       // ปุ่มให้ผู้ใช้แก้ไข/ปรับชิ้นส่วนเองได้เสมอหากบรรจุภัณฑ์จริงต่างจากที่คาดไว้
-      const actionBar = createEl("div", "");
-      actionBar.style.display = "flex";
-      actionBar.style.flexWrap = "wrap";
-      actionBar.style.gap = "8px";
-      actionBar.style.marginTop = "8px";
-
-      const editBtn = createEl("button", "btn btn-secondary btn-small", "✏️ แก้ไข/กำหนดชิ้นส่วนเอง");
+      const actionBar = createEl("div", "result-actions");
+      const editBtn = createEl("button", "btn btn-secondary btn-small");
       editBtn.type = "button";
+      editBtn.appendChild(createIcon("pencil"));
+      editBtn.appendChild(createEl("span", "", "แก้ไข/กำหนดชิ้นส่วนเอง"));
       editBtn.addEventListener("click", function () {
-        renderCustomPackagingForm(barcode, product.name, product.sourceUrl || "", parts);
+        renderCustomPackagingForm(barcode, product.name, product.sourceUrl || "", parts, {
+          image: product.image || "",
+          isEdit: true
+        });
       });
       actionBar.appendChild(editBtn);
 
       if (isUserSaved) {
-        const delBtn = createEl("button", "btn btn-danger-outline btn-small", "ลบข้อมูลที่บันทึกเอง");
+        const delBtn = createEl("button", "btn btn-danger btn-small");
         delBtn.type = "button";
+        delBtn.appendChild(createIcon("trash"));
+        delBtn.appendChild(createEl("span", "", "ลบข้อมูลที่บันทึกเอง"));
         delBtn.addEventListener("click", function () {
           deleteUserProduct(barcode);
-          showAlert("ลบข้อมูลที่บันทึกเองสำหรับบาร์โค้ด " + barcode + " แล้ว", "info");
-          clearElement(container);
+          closeResultSheet();
           renderSavedProductsList();
+          showAlert("ลบข้อมูลที่บันทึกเองสำหรับบาร์โค้ด " + barcode + " แล้ว", "info");
         });
         actionBar.appendChild(delBtn);
       }
+      container.appendChild(actionBar);
 
-      wrapper.appendChild(actionBar);
-      container.appendChild(wrapper);
-      wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (product.sourceUrl && isSafeHttpUrl(product.sourceUrl)) {
+        const linkRow = createEl("p", "result-link");
+        const link = createEl("a", "text-link");
+        link.href = product.sourceUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.appendChild(createEl("span", "", "ดูข้อมูลอ้างอิงบาร์โค้ดบน Open Food Facts"));
+        link.appendChild(createIcon("external"));
+        linkRow.appendChild(link);
+        container.appendChild(linkRow);
+      }
+
+      setSheetMode("result", "วิธีแยกทิ้ง");
+      updateProgress();
+      openResultSheet();
+    }
+
+    function showSheetLoading(barcode) {
+      const container = document.getElementById("result-container");
+      clearElement(container);
+      clearElement(document.getElementById("custom-form-container"));
+
+      const box = createEl("div", "loading-state");
+      const head = createEl("div", "skeleton-head");
+      head.appendChild(createEl("div", "skeleton skeleton-photo"));
+      const lines = createEl("div", "");
+      lines.appendChild(createEl("div", "skeleton skeleton-line"));
+      lines.appendChild(createEl("div", "skeleton skeleton-line short"));
+      head.appendChild(lines);
+      box.appendChild(head);
+      box.appendChild(createEl("div", "skeleton skeleton-bins"));
+      const text = createEl("p", "loading-text", "กำลังค้นหาบาร์โค้ด " + barcode + " จาก Open Food Facts…");
+      text.setAttribute("role", "status");
+      box.appendChild(text);
+      container.appendChild(box);
+
+      setSheetMode("loading", "กำลังค้นหา");
+      openResultSheet();
     }
 
     /* =========================================================================
-       ส่วนที่ 6: ฟอร์มเลือกชิ้นส่วนบรรจุภัณฑ์เอง (บันทึกใน localStorage)
+       ส่วนที่ 7: ฟอร์มเลือกชิ้นส่วนบรรจุภัณฑ์เอง (บันทึกใน localStorage)
+       extra.image = รูปสินค้า (ถ้ามี), extra.isEdit = true เมื่อกดแก้ไขจากหน้าผลลัพธ์
        ========================================================================= */
-    function renderCustomPackagingForm(barcode, prefillName, sourceUrl, existingParts) {
+    function renderCustomPackagingForm(barcode, prefillName, sourceUrl, existingParts, extra) {
+      const options = extra || {};
+      const container = document.getElementById("result-container");
       const customContainer = document.getElementById("custom-form-container");
+      const resultToRestore = options.isEdit ? currentResult : null;
+      clearElement(container);
       clearElement(customContainer);
 
-      const card = createEl("div", "card");
-      card.appendChild(createEl("h2", "section-title", "เลือกชิ้นส่วนบรรจุภัณฑ์ด้วยตนเอง"));
-      card.appendChild(
+      const wrap = createEl("div", "");
+      const formTitle = createEl("h2", "form-title", options.isEdit ? "แก้ไขชิ้นส่วนบรรจุภัณฑ์" : "เลือกชิ้นส่วนบรรจุภัณฑ์ด้วยตนเอง");
+      formTitle.tabIndex = -1;
+      wrap.appendChild(formTitle);
+      wrap.appendChild(
         createEl(
           "p",
-          "muted",
-          "ยังไม่พบรายละเอียดชิ้นส่วนของบาร์โค้ด " + barcode + " คุณสามารถเลือกวัสดุของแต่ละชิ้นส่วนแล้วบันทึกไว้ใช้ครั้งถัดไปได้"
+          "form-intro",
+          options.isEdit
+            ? "ปรับชิ้นส่วนให้ตรงกับบรรจุภัณฑ์จริงของบาร์โค้ด " + barcode + " แล้วบันทึกไว้ใช้ในเครื่องนี้"
+            : "ยังไม่พบรายละเอียดชิ้นส่วนของบาร์โค้ด " + barcode + " คุณสามารถเลือกวัสดุของแต่ละชิ้นส่วนแล้วบันทึกไว้ใช้ครั้งถัดไปได้"
         )
       );
 
@@ -1209,6 +2935,7 @@
 
       const nameLabel = createEl("label", "form-label", "ชื่อสินค้า");
       nameLabel.htmlFor = "custom-product-name";
+      nameLabel.style.marginTop = "0";
       form.appendChild(nameLabel);
 
       const nameInput = createEl("input", "input");
@@ -1219,10 +2946,23 @@
       nameInput.value = prefillName || "";
       form.appendChild(nameInput);
 
-      form.appendChild(createEl("label", "form-label", "ชิ้นส่วนและวัสดุ (เพิ่มได้หลายชิ้น)"));
+      form.appendChild(createEl("p", "form-label", "ชิ้นส่วนและวัสดุ (เพิ่มได้หลายชิ้น)"));
 
-      const rowsBox = createEl("div", "");
+      const rowsBox = createEl("div", "part-rows");
       form.appendChild(rowsBox);
+
+      // อัปเดตลำดับชิ้นส่วนในป้ายกำกับ และห้ามลบเมื่อเหลือชิ้นเดียว
+      function refreshRows() {
+        const rows = Array.from(rowsBox.children);
+        rows.forEach(function (row, i) {
+          const n = i + 1;
+          row.querySelector("input").setAttribute("aria-label", "ชื่อชิ้นส่วนที่ " + n);
+          row.querySelector("select").setAttribute("aria-label", "วัสดุของชิ้นส่วนที่ " + n);
+          const removeBtn = row.querySelector(".row-remove");
+          removeBtn.setAttribute("aria-label", "ลบชิ้นส่วนที่ " + n);
+          removeBtn.disabled = rows.length <= 1;
+        });
+      }
 
       function addPartRow(defaultPartName, defaultMatKey) {
         const row = createEl("div", "custom-part-row");
@@ -1233,6 +2973,16 @@
         partInput.placeholder = "ชื่อชิ้นส่วน เช่น ขวด, ฝา, ซอง";
         partInput.value = defaultPartName || "";
 
+        const removeBtn = createEl("button", "icon-btn row-remove");
+        removeBtn.type = "button";
+        removeBtn.appendChild(createIcon("trash"));
+        removeBtn.addEventListener("click", function () {
+          if (rowsBox.children.length > 1) {
+            rowsBox.removeChild(row);
+            refreshRows();
+          }
+        });
+
         const matSelect = createEl("select", "input");
         Object.keys(MATERIALS).forEach(function (key) {
           const opt = createEl("option", "", MATERIALS[key].symbol + " — " + MATERIALS[key].name);
@@ -1241,18 +2991,23 @@
           matSelect.appendChild(opt);
         });
 
-        const removeBtn = createEl("button", "btn btn-danger-outline btn-small", "ลบ");
-        removeBtn.type = "button";
-        removeBtn.addEventListener("click", function () {
-          if (rowsBox.children.length > 1) {
-            rowsBox.removeChild(row);
-          }
-        });
+        // บอกสีถังทันทีเมื่อเลือกวัสดุ
+        const hint = createEl("p", "row-bin-hint");
+        function updateHint() {
+          const mat = getMaterial(matSelect.value);
+          row.className = "custom-part-row bin-" + getBinKey(mat);
+          hint.textContent = mat.binLabel;
+        }
+        matSelect.addEventListener("change", updateHint);
 
         row.appendChild(partInput);
-        row.appendChild(matSelect);
         row.appendChild(removeBtn);
+        row.appendChild(matSelect);
+        row.appendChild(hint);
         rowsBox.appendChild(row);
+        updateHint();
+        refreshRows();
+        return partInput;
       }
 
       if (Array.isArray(existingParts) && existingParts.length > 0) {
@@ -1263,17 +3018,39 @@
         addPartRow("ตัวบรรจุภัณฑ์หลัก", "PET");
       }
 
-      const addRowBtn = createEl("button", "btn btn-secondary btn-small", "+ เพิ่มชิ้นส่วน (เช่น ฝา / ฉลาก / หลอด)");
+      const addRowBtn = createEl("button", "btn btn-secondary btn-add-row");
       addRowBtn.type = "button";
-      addRowBtn.style.marginBottom = "12px";
+      addRowBtn.appendChild(createIcon("plus"));
+      addRowBtn.appendChild(createEl("span", "", "เพิ่มชิ้นส่วน (เช่น ฝา / ฉลาก / หลอด)"));
       addRowBtn.addEventListener("click", function () {
-        addPartRow("", "HDPE");
+        addPartRow("", "HDPE").focus();
       });
       form.appendChild(addRowBtn);
 
-      const submitBtn = createEl("button", "btn btn-primary", "💾 บันทึกและดูวิธีคัดแยก");
+      const actions = createEl("div", "form-actions");
+      const submitBtn = createEl("button", "btn btn-primary btn-block");
       submitBtn.type = "submit";
-      form.appendChild(submitBtn);
+      submitBtn.appendChild(createIcon("check"));
+      submitBtn.appendChild(createEl("span", "", "บันทึกและดูวิธีคัดแยก"));
+      actions.appendChild(submitBtn);
+
+      const cancelBtn = createEl("button", "btn btn-secondary btn-block", "ยกเลิก");
+      cancelBtn.type = "button";
+      cancelBtn.addEventListener("click", function () {
+        if (resultToRestore) {
+          renderProductResult(
+            resultToRestore.barcode,
+            resultToRestore.product,
+            resultToRestore.sourceLabel,
+            resultToRestore.isUserSaved,
+            resultToRestore.sourceKind
+          );
+        } else {
+          closeResultSheet();
+        }
+      });
+      actions.appendChild(cancelBtn);
+      form.appendChild(actions);
 
       form.addEventListener("submit", function (e) {
         e.preventDefault();
@@ -1295,26 +3072,28 @@
           name: nameVal,
           brand: "",
           sourceUrl: isSafeHttpUrl(sourceUrl) ? sourceUrl : "",
+          image: safeImageUrl(options.image),
           parts: chosenParts
         };
 
         const ok = saveUserProduct(barcode, newProduct);
+        renderProductResult(barcode, newProduct, "บันทึกโดยผู้ใช้ (ในเครื่อง)", true, "user");
+        renderSavedProductsList();
         if (ok) {
           showAlert("บันทึกข้อมูลบรรจุภัณฑ์ลงในเครื่องเรียบร้อยแล้ว", "success");
         } else {
           showAlert("แสดงผลแล้ว แต่ไม่สามารถบันทึกลง localStorage ของเบราว์เซอร์ได้", "info");
         }
-        renderProductResult(barcode, newProduct, "บันทึกโดยผู้ใช้ (ในเครื่อง)", true);
-        renderSavedProductsList();
       });
 
-      card.appendChild(form);
-      customContainer.appendChild(card);
-      card.scrollIntoView({ behavior: "smooth", block: "start" });
+      wrap.appendChild(form);
+      customContainer.appendChild(wrap);
+      setSheetMode("form", options.isEdit ? "แก้ไขชิ้นส่วน" : "กำหนดชิ้นส่วนเอง");
+      openResultSheet();
     }
 
     /* =========================================================================
-       ส่วนที่ 7: ดึงข้อมูลจาก Open Food Facts API v2 และแปลงข้อมูลบรรจุภัณฑ์
+       ส่วนที่ 8: ดึงข้อมูลจาก Open Food Facts API v2 และแปลงข้อมูลบรรจุภัณฑ์
        ========================================================================= */
     function mapPackagingTagsToParts(offProduct) {
       const parts = [];
@@ -1394,35 +3173,41 @@
 
       document.getElementById("barcode-input").value = barcode;
       hideAlert();
+      currentLookupId += 1;
+      const lookupId = currentLookupId;
 
       // ลำดับที่ 1: ตรวจข้อมูลที่ผู้ใช้บันทึกเองใน localStorage
       const userProducts = loadUserProducts();
       if (userProducts[barcode]) {
-        renderProductResult(barcode, userProducts[barcode], "บันทึกโดยผู้ใช้ (ในเครื่อง)", true);
+        renderProductResult(barcode, userProducts[barcode], "บันทึกโดยผู้ใช้ (ในเครื่อง)", true, "user");
         return;
       }
 
       // ลำดับที่ 2: ตรวจฐานข้อมูลตัวอย่าง PRODUCTS ในไฟล์นี้
       if (PRODUCTS[barcode]) {
-        renderProductResult(barcode, PRODUCTS[barcode], "ฐานข้อมูลตัวอย่างในแอป (วัสดุประเมินเบื้องต้น โปรดเทียบกับของจริง)", false);
+        renderProductResult(barcode, PRODUCTS[barcode], "ฐานข้อมูลตัวอย่างในแอป (วัสดุประเมินเบื้องต้น โปรดเทียบกับของจริง)", false, "sample");
         return;
       }
 
-      // ลำดับที่ 3: ค้นหาจาก Open Food Facts API v2
-      showAlert("ไม่พบในฐานข้อมูลในเครื่อง กำลังค้นหาบาร์โค้ด " + barcode + " จาก Open Food Facts...", "info");
-      clearElement(document.getElementById("result-container"));
-      clearElement(document.getElementById("custom-form-container"));
+      // ลำดับที่ 3: ค้นหาจาก Open Food Facts API v2 (แสดงหน้ากำลังค้นหาไว้ก่อน)
+      showSheetLoading(barcode);
 
-      const apiUrl = "https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(barcode) + ".json";
+      const fields = "product_name,product_name_th,generic_name,generic_name_th,brands,packagings,packaging_tags,packaging,image_front_url";
+      const apiUrl = "https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(barcode) + ".json?fields=" + fields;
       const pageUrl = "https://world.openfoodfacts.org/product/" + encodeURIComponent(barcode);
 
+      // หยุดรอเมื่อเกิน 15 วินาที (อินเทอร์เน็ตช้า/หลุด)
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
+
       try {
-        const res = await fetch(apiUrl);
+        const res = await fetch(apiUrl, controller ? { signal: controller.signal } : undefined);
         // Open Food Facts ตอบ 404 เมื่อไม่พบสินค้า จึงไม่ถือว่าเชื่อมต่อล้มเหลว
         if (!res.ok && res.status !== 404) {
           throw new Error("HTTP " + res.status);
         }
         const data = await res.json();
+        if (lookupId !== currentLookupId) return; // ผู้ใช้ปิดหน้าผลลัพธ์หรือค้นหาสินค้าอื่นไปแล้ว
 
         if (data && data.status === 1 && data.product) {
           const p = data.product;
@@ -1433,46 +3218,54 @@
             p.generic_name ||
             "สินค้าหมายเลข " + barcode;
           const brand = p.brands || "";
+          const imageUrl = safeImageUrl(p.image_front_url);
           const mappedParts = mapPackagingTagsToParts(p);
 
           if (mappedParts.length > 0) {
-            showAlert("พบข้อมูลจาก Open Food Facts (โปรดตรวจเทียบกับบรรจุภัณฑ์จริงอีกครั้ง)", "success");
             renderProductResult(
               barcode,
               {
                 name: productName,
                 brand: brand,
                 sourceUrl: pageUrl,
+                image: imageUrl,
                 parts: mappedParts
               },
               "Open Food Facts API",
-              false
+              false,
+              "off"
             );
+            showAlert("พบข้อมูลจาก Open Food Facts (โปรดตรวจเทียบกับบรรจุภัณฑ์จริงอีกครั้ง)", "success");
           } else {
+            renderCustomPackagingForm(barcode, productName, pageUrl, [], { image: imageUrl });
             showAlert(
-              "พบชื่อสินค้า \"" + productName + "\" ใน Open Food Facts แต่ยังไม่มีข้อมูลชนิดบรรจุภัณฑ์ กรุณาเลือกชิ้นส่วนเองด้านล่าง",
+              "พบชื่อสินค้า \"" + productName + "\" ใน Open Food Facts แต่ยังไม่มีข้อมูลชนิดบรรจุภัณฑ์ กรุณาเลือกชิ้นส่วนเองในหน้านี้",
               "info"
             );
-            renderCustomPackagingForm(barcode, productName, pageUrl, []);
           }
         } else {
-          showAlert("ไม่พบบาร์โค้ด " + barcode + " ใน Open Food Facts กรุณาเลือกชิ้นส่วนบรรจุภัณฑ์เองด้านล่าง", "info");
           renderCustomPackagingForm(barcode, "", "", []);
+          showAlert("ไม่พบบาร์โค้ด " + barcode + " ใน Open Food Facts กรุณาเลือกชิ้นส่วนบรรจุภัณฑ์เองในหน้านี้", "info");
         }
       } catch (err) {
+        if (lookupId !== currentLookupId) return;
+        renderCustomPackagingForm(barcode, "", "", []);
         showAlert(
           "ไม่สามารถเชื่อมต่อ Open Food Facts ได้ในขณะนี้ (อาจไม่มีอินเทอร์เน็ต) แต่คุณสามารถเลือกชิ้นส่วนบรรจุภัณฑ์เองและบันทึกในเครื่องได้",
           "error"
         );
-        renderCustomPackagingForm(barcode, "", "", []);
+      } finally {
+        if (timer) clearTimeout(timer);
       }
     }
 
     /* =========================================================================
-       ส่วนที่ 8: ระบบสแกนบาร์โค้ดด้วยกล้องและรูปภาพ (html5-qrcode)
+       ส่วนที่ 9: ระบบสแกนบาร์โค้ดด้วยกล้องและรูปภาพ (html5-qrcode)
        ========================================================================= */
     let html5QrCode = null;
-    let isCameraRunning = false;
+    let isCameraRunning = false; // true เมื่อกล้องกำลังสแกนอยู่จริง
+    let cameraWanted = false; // ผู้ใช้ต้องการให้กล้องเปิดอยู่หรือไม่ (เปลี่ยนทันทีที่กดเปิด/ปิด)
+    let cameraQueue = Promise.resolve(); // คำสั่งเปิด/ปิดกล้องทำทีละคำสั่งตามลำดับ ไม่ให้ชนกัน
     let lastScannedCode = "";
     let lastScannedTime = 0;
 
@@ -1502,22 +3295,119 @@
       return html5QrCode;
     }
 
-    async function stopCamera() {
-      const cameraBox = document.getElementById("camera-box");
-      const btn = document.getElementById("btn-camera-toggle");
-      if (html5QrCode && isCameraRunning) {
+    function queueCameraTask(task) {
+      cameraQueue = cameraQueue.then(task).catch(function () {
+        // ข้อผิดพลาดถูกจัดการในแต่ละคำสั่งแล้ว
+      });
+      return cameraQueue;
+    }
+
+    // รอให้กล้องพร้อมจริงก่อนสั่งปิด (ไลบรารีจะสร้าง canvas เมื่อวิดีโอเริ่มเล่น)
+    // ถ้าปิดเร็วเกินไป ไลบรารีจะค้างและเปิดกล้องใหม่ไม่ได้
+    function waitForScannerReady(maxMs) {
+      const reader = document.getElementById("reader");
+      const video = reader.querySelector("video");
+      if (!video || reader.querySelector("canvas")) return Promise.resolve();
+      return new Promise(function (resolve) {
+        function finish() {
+          clearTimeout(timer);
+          video.removeEventListener("playing", finish);
+          resolve();
+        }
+        const timer = setTimeout(finish, maxMs);
+        video.addEventListener("playing", finish);
+      });
+    }
+
+    // ทางสำรองเมื่อไลบรารีค้าง: ปิดสัญญาณกล้องเอง แล้วสร้างตัวสแกนใหม่ในครั้งถัดไป
+    function resetScanner() {
+      document.querySelectorAll("#reader video").forEach(function (video) {
+        if (video.srcObject && video.srcObject.getTracks) {
+          video.srcObject.getTracks().forEach(function (track) {
+            track.stop();
+          });
+        }
+      });
+      clearElement(document.getElementById("reader"));
+      html5QrCode = null;
+      isCameraRunning = false;
+    }
+
+    function stopCamera() {
+      cameraWanted = false;
+      return queueCameraTask(async function () {
+        if (!html5QrCode || !isCameraRunning) return;
+        await waitForScannerReady(2500);
         try {
           await html5QrCode.stop();
         } catch (err) {
-          // ข้ามข้อผิดพลาดหากกล้องหยุดอยู่แล้ว
+          resetScanner();
         }
-      }
-      isCameraRunning = false;
-      cameraBox.style.display = "none";
-      btn.textContent = "📷 เปิดกล้องสแกน";
+        isCameraRunning = false;
+      });
     }
 
-    async function startCamera() {
+    function startCamera() {
+      cameraWanted = true;
+      return queueCameraTask(async function () {
+        if (!cameraWanted || isCameraRunning) return; // ผู้ใช้ปิดไปแล้ว หรือกล้องเปิดอยู่แล้ว
+        const scanner = getScannerInstance();
+        if (!scanner) {
+          closeCameraOverlay();
+          return;
+        }
+
+        try {
+          await scanner.start(
+            { facingMode: "environment" },
+            {
+              fps: 10,
+              qrbox: { width: 260, height: 140 },
+              aspectRatio: 1.5
+            },
+            function onScanSuccess(decodedText) {
+              const now = Date.now();
+              if (decodedText === lastScannedCode && now - lastScannedTime < 2500) {
+                return;
+              }
+              lastScannedCode = decodedText;
+              lastScannedTime = now;
+              if (navigator.vibrate) navigator.vibrate(60); // สั่นสั้น ๆ บอกว่าอ่านได้แล้ว (Android)
+              stopCamera();
+              lookupBarcode(decodedText); // จะเปิดหน้าผลลัพธ์แทนที่หน้ากล้อง
+              if (openLayer === "camera") closeCameraOverlay();
+            },
+            function onScanFailure() {
+              // ข้ามเฟรมที่ยังอ่านบาร์โค้ดไม่ชัด
+            }
+          );
+          isCameraRunning = true;
+          // ถ้าผู้ใช้กดปิดระหว่างรอ คำสั่งปิดกล้องที่ต่อคิวไว้จะปิดให้ทันทีหลังจากนี้
+          if (cameraWanted) document.getElementById("camera-starting").hidden = true;
+        } catch (err) {
+          isCameraRunning = false;
+          if (!cameraWanted) return;
+          closeCameraOverlay();
+          const errText = String(err || "");
+          if (errText.includes("NotAllowedError") || errText.includes("Permission")) {
+            showAlert(
+              "เปิดกล้องไม่ได้เพราะยังไม่ได้อนุญาตสิทธิ์กล้อง กรุณากดอนุญาตสิทธิ์กล้องในตั้งค่าเบราว์เซอร์ (Android Chrome / iPad Safari) แล้วลองใหม่ หรือพิมพ์เลขบาร์โค้ดแทน",
+              "error"
+            );
+          } else if (errText.includes("NotFoundError")) {
+            showAlert("ไม่พบกล้องบนอุปกรณ์นี้ กรุณาใช้การเลือกรูปจากเครื่องหรือพิมพ์เลขบาร์โค้ดแทน", "error");
+          } else {
+            showAlert(
+              "ไม่สามารถเปิดกล้องได้ในขณะนี้ (อาจมีแอปอื่นใช้กล้องอยู่ หรือเบราว์เซอร์จำกัดสิทธิ์) กรุณาเลือกรูปจากเครื่องหรือพิมพ์เลขบาร์โค้ดแทน",
+              "error"
+            );
+          }
+        }
+      });
+    }
+
+    // เปิดหน้าจอกล้องเต็มจอ (ตรวจว่าเบราว์เซอร์รองรับก่อน)
+    function openCameraOverlay() {
       hideAlert();
 
       if (!window.isSecureContext) {
@@ -1536,54 +3426,39 @@
         return;
       }
 
-      const scanner = getScannerInstance();
-      if (!scanner) return;
+      if (!getScannerInstance()) return;
 
-      const cameraBox = document.getElementById("camera-box");
-      const btn = document.getElementById("btn-camera-toggle");
-      cameraBox.style.display = "block";
-      btn.textContent = "⏹️ ปิดกล้อง";
+      enterLayer("camera"); // ถ้าเปิดจากหน้าผลลัพธ์ จะปิดหน้าผลลัพธ์ให้ก่อน
+      const overlay = document.getElementById("camera-overlay");
+      overlay.hidden = false;
+      overlay.inert = false;
+      overlay.classList.remove("is-closing");
+      document.body.classList.add("camera-open");
+      setBackgroundInert(true);
+      document.getElementById("camera-starting").hidden = isCameraRunning;
+      document.getElementById("btn-camera-close").focus({ preventScroll: true });
+      startCamera();
+    }
 
-      try {
-        await scanner.start(
-          { facingMode: "environment" },
-          {
-            fps: 10,
-            qrbox: { width: 260, height: 140 },
-            aspectRatio: 1.5
-          },
-          function onScanSuccess(decodedText) {
-            const now = Date.now();
-            if (decodedText === lastScannedCode && now - lastScannedTime < 2500) {
-              return;
-            }
-            lastScannedCode = decodedText;
-            lastScannedTime = now;
-            stopCamera();
-            lookupBarcode(decodedText);
-          },
-          function onScanFailure() {
-            // ข้ามเฟรมที่ยังอ่านบาร์โค้ดไม่ชัด
-          }
-        );
-        isCameraRunning = true;
-      } catch (err) {
-        await stopCamera();
-        const errText = String(err || "");
-        if (errText.includes("NotAllowedError") || errText.includes("Permission")) {
-          showAlert(
-            "เปิดกล้องไม่ได้เพราะยังไม่ได้อนุญาตสิทธิ์กล้อง กรุณากดอนุญาตสิทธิ์กล้องในตั้งค่าเบราว์เซอร์ (Android Chrome / iPad Safari) แล้วลองใหม่ หรือพิมพ์เลขบาร์โค้ดแทน",
-            "error"
-          );
-        } else if (errText.includes("NotFoundError")) {
-          showAlert("ไม่พบกล้องบนอุปกรณ์นี้ กรุณาใช้การเลือกรูปจากเครื่องหรือพิมพ์เลขบาร์โค้ดแทน", "error");
-        } else {
-          showAlert(
-            "ไม่สามารถเปิดกล้องได้ในขณะนี้ (อาจมีแอปอื่นใช้กล้องอยู่ หรือเบราว์เซอร์จำกัดสิทธิ์) กรุณาเลือกรูปจากเครื่องหรือพิมพ์เลขบาร์โค้ดแทน",
-            "error"
-          );
+    function closeCameraOverlay() {
+      if (openLayer === "camera") leaveLayer();
+    }
+
+    function hideCameraUi() {
+      // ซ่อนให้มองไม่เห็นทันที แต่ยังไม่ถอดออกจากหน้า จนกว่ากล้องจะปิดเสร็จ
+      const overlay = document.getElementById("camera-overlay");
+      overlay.classList.add("is-closing");
+      overlay.inert = true;
+      document.body.classList.remove("camera-open");
+      setBackgroundInert(false);
+      const hero = document.getElementById("btn-camera-toggle");
+      if (hero.offsetParent !== null) hero.focus({ preventScroll: true });
+      stopCamera().then(function () {
+        if (!cameraWanted) {
+          overlay.hidden = true;
+          overlay.classList.remove("is-closing");
         }
-      }
+      });
     }
 
     async function handleImageFile(file) {
@@ -1594,47 +3469,106 @@
       const scanner = getScannerInstance();
       if (!scanner) return;
 
-      showAlert("กำลังอ่านบาร์โค้ดจากรูปภาพ...", "info");
+      showAlert("กำลังอ่านบาร์โค้ดจากรูปภาพ...", "info", 0);
       try {
         const decodedText = await scanner.scanFile(file, false);
         lookupBarcode(decodedText);
       } catch (err) {
         showAlert(
-          "อ่านบาร์โค้ดจากรูปไม่สำเร็จ แนะนำให้ถ่ายใกล้ ๆ ให้เห็นเส้นบาร์โค้ดชัดเจนในแนวนอน หรือพิมพ์เลขบาร์โค้ดด้านล่างแทน",
+          "อ่านบาร์โค้ดจากรูปไม่สำเร็จ แนะนำให้ถ่ายใกล้ ๆ ให้เห็นเส้นบาร์โค้ดชัดเจนในแนวนอน หรือพิมพ์เลขบาร์โค้ดแทน",
           "error"
         );
       }
     }
 
     /* =========================================================================
-       ส่วนที่ 9: หน้าคู่มือวัสดุ และหน้าจัดการข้อมูลที่บันทึกเอง
+       ส่วนที่ 10: หน้าแรก (สินค้าตัวอย่าง) หน้าคู่มือวัสดุ และหน้าจัดการข้อมูลที่บันทึกเอง
        ========================================================================= */
+    function renderSampleTiles() {
+      const grid = document.getElementById("sample-grid");
+      clearElement(grid);
+
+      Object.keys(PRODUCTS).forEach(function (code) {
+        const p = PRODUCTS[code];
+        const parts = Array.isArray(p.parts) ? p.parts : [];
+        const li = createEl("li", "");
+        const tile = createEl("button", "sample-tile");
+        tile.type = "button";
+
+        const photo = createProductPhoto(p.image, "", "sample-photo");
+        const img = photo.querySelector("img");
+        if (img) img.loading = "lazy";
+        tile.appendChild(photo);
+        tile.appendChild(createEl("span", "sample-name", p.name));
+
+        // จุดสีเล็ก ๆ = ชิ้นส่วนแต่ละชิ้นลงถังสีอะไร
+        const bins = createEl("span", "sample-bins");
+        parts.forEach(function (part) {
+          const pip = createEl("span", "pip bin-" + getBinKey(getMaterial(part.materialKey)));
+          pip.setAttribute("aria-hidden", "true");
+          bins.appendChild(pip);
+        });
+        bins.appendChild(createEl("span", "sample-count", parts.length + " ชิ้นส่วน"));
+        tile.appendChild(bins);
+
+        tile.addEventListener("click", function () {
+          lookupBarcode(code);
+        });
+        li.appendChild(tile);
+        grid.appendChild(li);
+      });
+    }
+
+    function renderBinOverview() {
+      const box = document.getElementById("bin-overview");
+      clearElement(box);
+      BIN_ORDER.forEach(function (binKey) {
+        const bin = BINS[binKey];
+        const tile = createEl("li", "bin-tile bin-" + binKey);
+        const art = createEl("div", "bin-tile-art");
+        art.appendChild(createBinArt());
+        tile.appendChild(art);
+        tile.appendChild(createEl("h3", "bin-tile-name", bin.name));
+        tile.appendChild(createEl("p", "bin-tile-kind", bin.kind));
+        tile.appendChild(createEl("p", "bin-tile-examples", bin.examples));
+        box.appendChild(tile);
+      });
+    }
+
     function renderGuide(binFilter) {
       const list = document.getElementById("guide-list");
       clearElement(list);
 
       Object.keys(MATERIALS).forEach(function (key) {
         const mat = MATERIALS[key];
-        if (binFilter !== "ALL" && mat.binColor !== binFilter) return;
-        list.appendChild(buildPartCard(mat.name, key));
-      });
-    }
+        const binKey = getBinKey(mat);
+        if (binFilter !== "ALL" && binKey !== binFilter) return;
 
-    function renderSampleChips() {
-      const container = document.getElementById("sample-chips");
-      clearElement(container);
+        const li = createEl("li", "");
+        const item = createEl("details", "guide-item bin-" + binKey);
+        const summary = createEl("summary", "");
+        const mini = createEl("span", "");
+        mini.appendChild(createBinArt());
+        summary.appendChild(mini);
+        const text = createEl("span", "");
+        text.appendChild(createEl("span", "guide-name", mat.name));
+        text.appendChild(createEl("span", "guide-sub", mat.symbol));
+        summary.appendChild(text);
+        summary.appendChild(createIcon("chevron", "guide-chevron"));
+        item.appendChild(summary);
 
-      Object.keys(PRODUCTS).forEach(function (code) {
-        const p = PRODUCTS[code];
-        const shortName = p.name.length > 26 ? p.name.slice(0, 26) + "…" : p.name;
-        const chip = createEl("button", "chip", shortName);
-        chip.type = "button";
-        chip.addEventListener("click", function () {
-          stopCamera();
-          lookupBarcode(code);
-        });
-        container.appendChild(chip);
+        const body = createEl("div", "guide-body");
+        body.appendChild(createEl("span", "bin-chip", mat.binLabel));
+        body.appendChild(buildStepsList(mat.steps));
+        item.appendChild(body);
+
+        li.appendChild(item);
+        list.appendChild(li);
       });
+
+      if (!list.firstChild) {
+        list.appendChild(createEl("li", "empty-note", "ยังไม่มีวัสดุในหมวดนี้"));
+      }
     }
 
     function renderSavedProductsList() {
@@ -1642,37 +3576,58 @@
       clearElement(box);
       const saved = loadUserProducts();
       const codes = Object.keys(saved);
+      document.getElementById("btn-clear-saved").disabled = codes.length === 0;
 
       if (codes.length === 0) {
-        box.textContent = "ยังไม่มีสินค้าที่คุณบันทึกเองในเครื่อง";
+        box.appendChild(createEl("p", "empty-note", "ยังไม่มีสินค้าที่คุณบันทึกเองในเครื่อง"));
         return;
       }
 
-      const ul = createEl("ul", "steps-list");
+      const ul = createEl("ul", "saved-list");
       codes.forEach(function (code) {
-        const li = createEl("li", "", saved[code].name + " (" + code + ")");
+        const item = saved[code] || {};
+        const li = createEl("li", "");
+        const btn = createEl("button", "saved-item");
+        btn.type = "button";
+        btn.appendChild(createEl("span", "saved-name", String(item.name || "ไม่ระบุชื่อสินค้า")));
+        btn.appendChild(createEl("span", "saved-code", code));
+        btn.addEventListener("click", function () {
+          lookupBarcode(code);
+        });
+        li.appendChild(btn);
         ul.appendChild(li);
       });
       box.appendChild(ul);
     }
 
     /* =========================================================================
-       ส่วนที่ 10: การสลับหน้าและผูกอีเวนต์เมื่อเปิดเว็บ
+       ส่วนที่ 11: การสลับหน้าและผูกอีเวนต์เมื่อเปิดเว็บ
        ========================================================================= */
     function switchView(viewId) {
-      if (viewId !== "view-scan") {
-        stopCamera();
-      }
+      if (openLayer) leaveLayer();
       document.querySelectorAll(".view").forEach(function (v) {
         v.classList.toggle("active", v.id === viewId);
       });
       document.querySelectorAll(".nav-btn").forEach(function (b) {
-        b.classList.toggle("active", b.getAttribute("data-view") === viewId);
+        const isActive = b.getAttribute("data-view") === viewId;
+        b.classList.toggle("active", isActive);
+        if (isActive) {
+          b.setAttribute("aria-current", "page");
+        } else {
+          b.removeAttribute("aria-current");
+        }
       });
+      window.scrollTo(0, 0);
     }
 
     document.addEventListener("DOMContentLoaded", function () {
-      renderSampleChips();
+      // ถ้าโหลดหน้าใหม่ขณะเปิดหน้าซ้อนค้างไว้ ให้เริ่มจากหน้าปกติ
+      if (history.state && history.state.layer) {
+        history.replaceState(null, "");
+      }
+
+      renderSampleTiles();
+      renderBinOverview();
       renderGuide("ALL");
       renderSavedProductsList();
 
@@ -1683,12 +3638,23 @@
         });
       });
 
-      // ปุ่มเปิด/ปิดกล้อง
-      document.getElementById("btn-camera-toggle").addEventListener("click", function () {
-        if (isCameraRunning) {
-          stopCamera();
-        } else {
-          startCamera();
+      // ปุ่มเปิดกล้อง (กล่องใหญ่หน้าแรก) และปุ่มในหน้ากล้อง
+      document.getElementById("btn-camera-toggle").addEventListener("click", openCameraOverlay);
+      document.getElementById("btn-camera-close").addEventListener("click", closeCameraOverlay);
+      document.getElementById("btn-camera-type").addEventListener("click", function () {
+        closeCameraOverlay();
+        switchView("view-scan");
+        document.getElementById("barcode-input").focus();
+      });
+
+      // ปุ่มในหน้าผลลัพธ์
+      document.getElementById("sheet-back").addEventListener("click", closeResultSheet);
+      document.getElementById("btn-scan-next").addEventListener("click", openCameraOverlay);
+
+      // ปุ่ม Esc บนคีย์บอร์ดปิดหน้าซ้อน
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && openLayer) {
+          leaveLayer();
         }
       });
 
@@ -1706,9 +3672,9 @@
       // ฟอร์มพิมพ์เลขบาร์โค้ดเอง
       document.getElementById("manual-form").addEventListener("submit", function (e) {
         e.preventDefault();
-        stopCamera();
-        const val = document.getElementById("barcode-input").value;
-        lookupBarcode(val);
+        const input = document.getElementById("barcode-input");
+        input.blur(); // ซ่อนคีย์บอร์ดบนมือถือ
+        lookupBarcode(input.value);
       });
 
       // ตัวกรองสีถังขยะในหน้าคู่มือวัสดุ
@@ -1716,14 +3682,20 @@
         btn.addEventListener("click", function () {
           document.querySelectorAll("#guide-filters .filter-btn").forEach(function (b) {
             b.classList.remove("active");
+            b.setAttribute("aria-pressed", "false");
           });
           btn.classList.add("active");
+          btn.setAttribute("aria-pressed", "true");
           renderGuide(btn.getAttribute("data-bin"));
         });
       });
 
+      // ปุ่มปิดข้อความแจ้งสถานะ
+      document.getElementById("status-close").addEventListener("click", hideAlert);
+
       // ปุ่มล้างข้อมูล localStorage
       document.getElementById("btn-clear-saved").addEventListener("click", function () {
+        if (!window.confirm("ล้างสินค้าที่บันทึกเองทั้งหมดในเครื่องนี้?")) return;
         try {
           localStorage.removeItem(STORAGE_KEY);
         } catch (err) {
@@ -1734,5 +3706,1489 @@
       });
     });
   </script>
+<style>
+  /* กล่องหลักของโมดูล AI ในหน้าสแกน */
+  .ai-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 18px 16px;
+    margin: 14px 0 18px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    font: inherit;
+    color: var(--ink);
+  }
+
+  .ai-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .ai-btn {
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font: inherit;
+    font-weight: 600;
+  }
+
+  .ai-btn svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .ai-file-input {
+    display: none;
+  }
+
+  /* แถบสถานะการโหลดโมเดล AI */
+  .ai-status-box {
+    margin-top: 14px;
+    padding: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  .ai-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+
+  .ai-status-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+  }
+
+  .ai-status-text svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .ai-status-pct {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  .ai-progress-track {
+    margin-top: 8px;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .ai-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--ink);
+    transition: width 0.2s ease;
+  }
+
+  .ai-status-box.ai-is-ready .ai-progress-track {
+    display: none;
+  }
+
+  .ai-status-box.ai-is-error {
+    border-color: var(--danger);
+  }
+
+  .ai-status-box.ai-is-error .ai-status-text {
+    color: var(--danger);
+  }
+
+  .ai-error-msg {
+    margin: 8px 0 0;
+    font-size: 0.85rem;
+    color: var(--danger);
+    line-height: 1.45;
+  }
+
+  .ai-retry-btn {
+    margin-top: 10px;
+    min-height: 48px;
+  }
+
+  .ai-meta-list {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ai-meta-item {
+    font-size: 0.8rem;
+    color: var(--ink-3);
+    line-height: 1.4;
+  }
+
+  /* หัวข้อคั่นและย่อกล่องสแกนบาร์โค้ดเดิมให้รองลงมา */
+  .ai-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 12px;
+    color: var(--ink-3);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .ai-divider::before,
+  .ai-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  #view-scan .scan-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+    padding: 14px 16px;
+    border-radius: 14px;
+    text-align: center;
+  }
+
+  #view-scan .scan-hero .finder {
+    display: none;
+  }
+
+  #view-scan .scan-hero .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.95rem;
+  }
+
+  #view-scan .scan-hero .hero-cta svg.icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  #view-scan .scan-hero .hero-sub {
+    font-size: 0.82rem;
+  }
+
+  /* หน้าผลลัพธ์ใน #result-container */
+  .ai-result {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font: inherit;
+    color: var(--ink);
+  }
+
+  .ai-photo-wrap {
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-height: 240px;
+  }
+
+  .ai-photo {
+    width: 100%;
+    max-height: 240px;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* สถานะรอโหลดหรือวิเคราะห์ในหน้าผลลัพธ์ */
+  .ai-loading-panel {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+
+  .ai-spinner {
+    width: 32px;
+    height: 32px;
+    margin: 0 auto 10px;
+    border: 3px solid var(--line);
+    border-top-color: var(--ink);
+    border-radius: 50%;
+    animation: ai-spin 0.85s linear infinite;
+  }
+
+  @keyframes ai-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .ai-loading-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .ai-loading-sub {
+    margin: 6px 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+
+  /* กล่องแจ้งเตือนเมื่อไม่พบขยะหรือ AI ไม่แน่ใจ */
+  .ai-alert-box {
+    background: var(--surface-2);
+    border: 2px solid var(--danger);
+    border-radius: 16px;
+    padding: 16px;
+  }
+
+  .ai-alert-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--danger);
+  }
+
+  .ai-alert-desc {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  .ai-uncertain-box {
+    background: var(--surface-2);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+  }
+
+  .ai-uncertain-title {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .ai-uncertain-sub {
+    margin: 4px 0 10px;
+    font-size: 0.86rem;
+    color: var(--ink-2);
+  }
+
+  /* การ์ดใหญ่สีตามถังขยะ */
+  .ai-bin-card {
+    background: var(--c-tint);
+    border: 2px solid var(--c);
+    border-radius: 18px;
+    padding: 16px;
+    color: var(--c-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ai-bin-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .ai-bin-card .bin-figure {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-bin-card .bin-figure svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .ai-bin-headings {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .ai-bin-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--c);
+    color: var(--c-on);
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .ai-bin-name {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--c-ink);
+  }
+
+  .ai-bin-divider {
+    height: 1px;
+    background: var(--c);
+    opacity: 0.25;
+  }
+
+  .ai-item-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ai-item-name {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--c-ink);
+  }
+
+  .ai-confidence {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--c-dark);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* วิธีเตรียมก่อนทิ้ง */
+  .ai-tip-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  .ai-tip-title {
+    margin: 0 0 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .ai-tip-text {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  /* ส่วนเลือกเอง (3 อันดับแรก + รายการทั้งหมดแบบพับได้) */
+  .ai-pick-section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ai-pick-heading {
+    margin: 0;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .ai-top3-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ai-choice-btn {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .ai-choice-btn.ai-is-selected {
+    border-width: 2px;
+    border-color: var(--c);
+    background: var(--c-tint);
+    color: var(--c-ink);
+  }
+
+  .ai-choice-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .ai-bin-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--c);
+    flex-shrink: 0;
+  }
+
+  .ai-choice-label {
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .ai-choice-sub {
+    font-size: 0.78rem;
+    color: var(--ink-3);
+    display: block;
+  }
+
+  .ai-choice-pct {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .ai-all-details {
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+  }
+
+  .ai-all-summary {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    list-style: none;
+  }
+
+  .ai-all-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ai-all-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .ai-group-title {
+    margin: 0 0 6px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--c-ink);
+    background: var(--c-tint);
+    border-left: 4px solid var(--c);
+    padding: 5px 10px;
+    border-radius: 6px;
+  }
+
+  .ai-group-items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ai-disclaimer {
+    margin: 2px 0 4px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+
+  /* การ์ดเครดิตใน #view-refs */
+  .ai-ref-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 14px;
+    color: var(--ink);
+  }
+
+  .ai-ref-title {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .ai-ref-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.88rem;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  .ai-ref-link {
+    color: var(--ink);
+    text-decoration: underline;
+    word-break: break-all;
+  }
+
+  @media (min-width: 520px) {
+    .ai-actions {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
+<script type="module">
+  // ค่าคงที่สำหรับโมเดล CLIP และเกณฑ์ความมั่นใจ
+  const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
+  const MODEL_ID = "Xenova/clip-vit-base-patch32";
+  const MAX_IMAGE_SIDE = 448;
+  const MIN_BIN_CONFIDENCE = 0.6;
+  const BIN_ORDER = ["green", "yellow", "blue", "red"];
+
+  // รายการขยะพบบ่อยในไทย 42 ชนิด แบ่งตามถัง 4 สี
+  const LABELS = [
+    // ถังสีเขียว: ขยะเปียก / อินทรีย์
+    { en: ["leftover food", "food waste", "rice and food scraps"], th: "เศษข้าวและเศษอาหาร", bin: "green", tip: "เทน้ำแกงหรือของเหลวออกให้หมดก่อนทิ้ง และแยกถุงพลาสติกออก" },
+    { en: ["a banana peel", "a rotten banana"], th: "เปลือกกล้วย", bin: "green", tip: "ทิ้งลงถังขยะเปียกได้ทันที หรือนำไปหมักทำปุ๋ยอินทรีย์" },
+    { en: ["orange peels", "citrus peel"], th: "เปลือกส้มหรือเปลือกผลไม้", bin: "green", tip: "แยกเศษสติกเกอร์ติดผลไม้ออกก่อนทิ้งลงถังขยะเปียก" },
+    { en: ["fruit scraps", "rotten fruit", "a watermelon rind"], th: "เปลือกแตงโมและเศษผลไม้", bin: "green", tip: "สะเด็ดน้ำออกให้แห้งพอประมาณเพื่อลดกลิ่นและน้ำชะขยะ" },
+    { en: ["vegetable scraps", "rotten vegetables"], th: "เศษผักสด", bin: "green", tip: "แยกหนังยางหรือถุงพลาสติกที่มัดออกก่อนทิ้งลงถังขยะเปียก" },
+    { en: ["eggshells", "cracked eggshells"], th: "เปลือกไข่", bin: "green", tip: "บีบให้แตกเล็กลงเพื่อลดพื้นที่และช่วยให้ย่อยสลายได้เร็วขึ้น" },
+    { en: ["chicken bones", "fish bones"], th: "กระดูกไก่หรือก้างปลา", bin: "green", tip: "สะเด็ดน้ำซอสออกแล้วทิ้งลงถังขยะเปียก โดยไม่ปนกับช้อนหรือถุง" },
+    { en: ["wet coffee grounds", "used wet tea leaves"], th: "กากกาแฟหรือใบชา", bin: "green", tip: "บีบน้ำออกและแยกถุงชาที่เป็นใยสังเคราะห์หรือลวดเย็บออกก่อนทิ้ง" },
+    { en: ["dry fallen leaves", "tree twigs"], th: "ใบไม้แห้งและกิ่งไม้", bin: "green", tip: "รวบรวมทิ้งถังขยะเปียกหรือนำไปทำปุ๋ยหมัก ไม่ปนกับเศษพลาสติก" },
+
+    // ถังสีเหลือง: ขยะรีไซเคิล
+    { en: ["a plastic water bottle", "a plastic soda bottle", "a PET bottle"], th: "ขวดน้ำพลาสติกใส (PET)", bin: "yellow", tip: "เทน้ำออกให้หมด แกะฉลาก บีบขวดให้แบนแล้วปิดฝาหรือแยกฝาตามจุดรับ" },
+    { en: ["a plastic milk bottle", "a white plastic jug"], th: "ขวดนมพลาสติกขาวขุ่น", bin: "yellow", tip: "กลั้วล้างคราบนมออกให้สะอาด คว่ำให้แห้งแล้วบีบให้แบนก่อนทิ้ง" },
+    { en: ["a glass bottle", "a green glass bottle", "a brown glass bottle", "broken glass", "a small glass energy drink bottle"], th: "ขวดแก้ว", bin: "yellow", tip: "เทของเหลวออกและล้างน้ำเปล่า วางทิ้งอย่างระมัดระวังไม่ให้แตก" },
+    { en: ["a glass jar", "an empty glass jar"], th: "กระปุกแก้ว", bin: "yellow", tip: "ล้างคราบอาหารออกให้สะอาดและแยกฝาโลหะหรือฝาพลาสติกออก" },
+    { en: ["an aluminum drink can", "a soda can", "a crushed can", "a small can of coffee drink"], th: "กระป๋องอลูมิเนียม", bin: "yellow", tip: "เทน้ำออก ล้างคราบหวาน แล้วบีบกระป๋องให้แบนเพื่อประหยัดพื้นที่" },
+    { en: ["a tin can", "a metal food can", "scrap metal", "metal lids and bottle caps"], th: "กระป๋องโลหะอาหารกระป๋อง", bin: "yellow", tip: "ล้างคราบน้ำมันและเศษอาหารให้สะอาด พับขอบคมเข้าไปด้านในก่อนทิ้ง" },
+    { en: ["a cardboard box", "a piece of cardboard", "flattened cardboard"], th: "ลังกระดาษลูกฟูก", bin: "yellow", tip: "แกะเทปกาวและบับเบิลพลาสติกออก จากนั้นพับลังให้แบนและเก็บให้แห้ง" },
+    { en: ["sheets of paper", "crumpled paper", "a notebook", "a paper envelope"], th: "กระดาษขาวหรือสมุด", bin: "yellow", tip: "ดึงลวดเย็บกระดาษหรือสันห่วงพลาสติกออก และอย่าให้เปียกน้ำ" },
+    { en: ["a newspaper", "a magazine", "printed paper"], th: "หนังสือพิมพ์หรือนิตยสาร", bin: "yellow", tip: "มัดรวมให้เรียบร้อยในสภาพแห้ง ไม่เปื้อนน้ำมันหรืออาหาร" },
+    { en: ["a milk carton", "a juice box carton"], th: "กล่องนมหรือกล่องน้ำผลไม้ UHT", bin: "yellow", tip: "ดึงหลอดออก แกะมุมกล่อง ล้างด้านในให้สะอาดแล้วพับให้แบน" },
+    { en: ["a shampoo bottle", "a plastic detergent bottle"], th: "ขวดแชมพูหรือขวดน้ำยาซักผ้า", bin: "yellow", tip: "ล้างฟองออกให้สะอาดและถอดหัวปั๊มที่มีสปริงโลหะแยกออก" },
+    { en: ["a clear plastic food container", "a plastic tray"], th: "กล่องพลาสติกใส่อาหาร (ล้างสะอาด)", bin: "yellow", tip: "ล้างคราบมันและเศษอาหารให้หมด ผึ่งให้แห้งแล้วซ้อนเก็บก่อนทิ้ง" },
+
+    // ถังสีน้ำเงิน: ขยะทั่วไป
+    { en: ["a snack wrapper", "a potato chip bag"], th: "ซองขนมถุงฟอยล์", bin: "blue", tip: "เทเศษขนมออกแล้วพับซองให้เล็กลงเพื่อลดปริมาณขยะในถัง" },
+    { en: ["instant cup noodles", "an instant noodle packet"], th: "ซองหรือถ้วยบะหมี่กึ่งสำเร็จรูป", bin: "blue", tip: "เทน้ำซุปและเศษเส้นทิ้งถังสีเขียวก่อน แล้วจึงทิ้งซองหรือถ้วยในถังสีน้ำเงิน" },
+    { en: ["plastic drinking straws"], th: "หลอดพลาสติก", bin: "blue", tip: "สลัดน้ำออกแล้วทิ้งลงถังขยะทั่วไป ไม่ควรทิ้งปนในถังรีไซเคิล" },
+    { en: ["a white foam takeaway box", "a foam food tray"], th: "กล่องโฟมใส่อาหาร", bin: "blue", tip: "เทเศษอาหารทิ้งถังสีเขียวก่อน แล้วซ้อนหรือหักกล่องโฟมเพื่อลดพื้นที่" },
+    { en: ["a used tissue", "dirty tissue paper"], th: "กระดาษทิชชูใช้แล้ว", bin: "blue", tip: "ทิ้งลงถังขยะทั่วไปทันที ไม่สามารถนำไปรีไซเคิลรวมกับกระดาษได้" },
+    { en: ["a plastic bag", "a dirty plastic bag"], th: "ถุงพลาสติกเปื้อนอาหาร", bin: "blue", tip: "เทเศษอาหารและน้ำแกงออกให้หมด แล้วมัดปากถุงให้แน่นก่อนทิ้ง" },
+    { en: ["a plastic cup of bubble tea", "a disposable plastic cup"], th: "แก้วชานมหรือแก้วกาแฟเย็นเปื้อน", bin: "blue", tip: "เทน้ำแข็งและน้ำออกให้หมด หากไม่ได้ล้างสะอาดให้ทิ้งถังขยะทั่วไป" },
+    { en: ["plastic cutlery"], th: "ช้อนส้อมพลาสติกใช้แล้วทิ้ง", bin: "blue", tip: "ปาดเศษอาหารออกก่อนทิ้งลงถังขยะทั่วไป" },
+    { en: ["a paper coffee cup"], th: "แก้วกระดาษเคลือบพลาสติก", bin: "blue", tip: "เทน้ำออกให้หมด แก้วกระดาษเคลือบพลาสติกด้านในรีไซเคิลยากจึงทิ้งถังสีน้ำเงิน" },
+    { en: ["a surgical face mask"], th: "หน้ากากอนามัยใช้แล้ว", bin: "blue", tip: "พับด้านที่สัมผัสใบหน้าเข้าข้างใน ม้วนด้วยสายคล้องหูและใส่ถุงปิดปากให้มิดชิด" },
+    { en: ["a greasy pizza box"], th: "กล่องกระดาษเปื้อนน้ำมัน", bin: "blue", tip: "ส่วนที่เปื้อนน้ำมันไม่สามารถรีไซเคิลได้ ให้ฉีกทิ้งถังขยะทั่วไป" },
+    { en: ["plastic cling film"], th: "ฟิล์มถนอมอาหารและถุงร้อนใช้แล้ว", bin: "blue", tip: "เทเศษอาหารออกและม้วนรวมกันก่อนทิ้งลงถังขยะทั่วไป" },
+
+    // ถังสีแดง: ขยะอันตราย
+    { en: ["batteries", "AA batteries", "a car battery", "a battery pack", "a button cell battery"], th: "ถ่านหรือแบตเตอรี่", bin: "red", tip: "ใช้เทปกาวปิดขั้วถ่านเพื่อป้องกันไฟลัดวงจร แล้วใส่ถุงแยกทิ้งถังขยะอันตราย" },
+    { en: ["a light bulb", "a fluorescent tube"], th: "หลอดไฟ", bin: "red", tip: "ห่อด้วยกระดาษหรือกล่องเดิมเพื่อป้องกันการแตกกระจายของสารปรอทก่อนทิ้ง" },
+    { en: ["an aerosol spray can with a nozzle"], th: "กระป๋องสเปรย์", bin: "red", tip: "ห้ามเจาะหรือทุบกระป๋อง เก็บให้ห่างเปลวไฟแล้วทิ้งในถังขยะอันตราย" },
+    { en: ["a bottle of toilet cleaner", "a bottle of bleach"], th: "ขวดน้ำยาล้างห้องน้ำหรือสารเคมี", bin: "red", tip: "ปิดฝาให้สนิทเพื่อป้องกันสารเคมีรั่วไหลและไม่นำขวดกลับมาใช้ซ้ำ" },
+    { en: ["a bug spray can with a nozzle"], th: "กระป๋องยาฆ่าแมลง", bin: "red", tip: "ปิดฝาครอบหัวฉีดให้เรียบร้อย ห้ามเจาะกระป๋อง แล้วทิ้งถังขยะอันตราย" },
+    { en: ["a blister pack of pills", "medicine tablets"], th: "ยาหมดอายุหรือแผงยา", bin: "red", tip: "เก็บยาไว้ในแผงหรือขวดเดิมแล้วส่งคืนโรงพยาบาล ร้านยา หรือทิ้งถังขยะอันตราย" },
+    { en: ["a broken mobile phone", "a power bank"], th: "มือถือหรือพาวเวอร์แบงก์เสีย", bin: "red", tip: "ห้ามทิ้งปนขยะทั่วไปเพราะแบตเตอรี่อาจลุกไหม้ ให้นำส่งจุดรับทิ้งขยะอิเล็กทรอนิกส์" },
+    { en: ["a charging cable", "earphones"], th: "สายชาร์จหรือหูฟังชำรุด", bin: "red", tip: "มัดสายให้เรียบร้อยแล้วทิ้งในถังขยะอันตรายหรือจุดรับขยะอิเล็กทรอนิกส์" },
+    { en: ["a jug of motor oil", "a paint can"], th: "ขวดน้ำมันเครื่องหรือกระป๋องสี", bin: "red", tip: "ปิดฝาให้แน่นป้องกันการหกเลอะเทอะ แล้วนำไปทิ้งที่ถังขยะอันตราย" }
+  ];
+
+  // รายการที่ไม่ใช่ขยะ 5 ชนิด สำหรับดักจับภาพที่ไม่เกี่ยวข้อง
+  const NON_WASTE_LABELS = [
+    { en: ["a person"], th: "คน", nonWaste: true },
+    { en: ["a selfie of a face"], th: "ใบหน้า", nonWaste: true },
+    { en: ["a dog", "a cat"], th: "สัตว์เลี้ยง", nonWaste: true },
+    { en: ["a room with furniture"], th: "ห้อง", nonWaste: true },
+    { en: ["a computer monitor on a desk"], th: "หน้าจอ", nonWaste: true }
+  ];
+
+  const ALL_LABELS = [...LABELS, ...NON_WASTE_LABELS];
+
+  // สถานะภายในโมดูล AI
+  let aiState = "loading"; // "loading" | "ready" | "error"
+  let loadPercent = 0;
+  let loadErrorMsg = "";
+  let loadPromise = null;
+
+  let RawImageClass = null;
+  let processor = null;
+  let visionModel = null;
+  let textEmbedsData = null;
+  let embedDim = 0;
+
+  let currentRequestId = 0;
+  let activeObjectUrl = null;
+  let inferenceChain = Promise.resolve();
+
+  // อ้างอิง DOM ของแถบสถานะและ input รูปภาพ
+  let uiRefs = {
+    cameraInput: null,
+    galleryInput: null,
+    statusBox: null,
+    statusText: null,
+    statusPct: null,
+    progressFill: null,
+    errorEl: null,
+    retryBtn: null,
+    sheetProgressFill: null,
+    sheetProgressPct: null
+  };
+
+  // ตั้งค่าสถานะ AI บน documentElement และอัปเดต UI สถานะ
+  function setAiState(state, message = "") {
+    aiState = state;
+    document.documentElement.dataset.aiState = state;
+    loadErrorMsg = message;
+    renderStatusBox();
+  }
+
+  // อัปเดตเปอร์เซ็นต์การโหลดแบบไม่ถอยหลัง
+  function updateLoadProgress(pct) {
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    if (clamped > loadPercent) {
+      loadPercent = clamped;
+    }
+    renderStatusBox();
+    if (uiRefs.sheetProgressFill) {
+      uiRefs.sheetProgressFill.style.width = `${loadPercent}%`;
+    }
+    if (uiRefs.sheetProgressPct) {
+      uiRefs.sheetProgressPct.textContent = `กำลังเตรียม AI (${loadPercent}%)`;
+    }
+  }
+
+  // อัปเดตกล่องแสดงสถานะโหลดโมเดลในหน้าสแกน
+  function renderStatusBox() {
+    if (!uiRefs.statusBox) return;
+    uiRefs.statusBox.classList.remove("ai-is-ready", "ai-is-error");
+    clearElement(uiRefs.statusText);
+
+    if (aiState === "ready") {
+      uiRefs.statusBox.classList.add("ai-is-ready");
+      uiRefs.statusText.appendChild(createIcon("check"));
+      uiRefs.statusText.appendChild(document.createTextNode("AI พร้อมใช้งาน"));
+      uiRefs.statusPct.textContent = "100%";
+      uiRefs.progressFill.style.width = "100%";
+      uiRefs.errorEl.hidden = true;
+      uiRefs.retryBtn.hidden = true;
+    } else if (aiState === "error") {
+      uiRefs.statusBox.classList.add("ai-is-error");
+      uiRefs.statusText.textContent = "โหลด AI ไม่สำเร็จ";
+      uiRefs.statusPct.textContent = "";
+      uiRefs.errorEl.textContent = loadErrorMsg || "ไม่สามารถโหลดโมเดลได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่ (สแกนบาร์โค้ดเดิมยังใช้งานได้)";
+      uiRefs.errorEl.hidden = false;
+      uiRefs.retryBtn.hidden = false;
+    } else {
+      uiRefs.statusText.textContent = "กำลังโหลดโมเดล AI...";
+      uiRefs.statusPct.textContent = `${loadPercent}%`;
+      uiRefs.progressFill.style.width = `${loadPercent}%`;
+      uiRefs.errorEl.hidden = true;
+      uiRefs.retryBtn.hidden = true;
+    }
+  }
+
+  // ตัวช่วยคำนวณความคืบหน้าของแต่ละช่วงการดาวน์โหลดไฟล์โมเดล
+  function makePhaseProgress(startPct, endPct) {
+    const fileMap = new Map();
+    return (info) => {
+      if (!info || !info.file) return;
+      const entry = fileMap.get(info.file) || { loaded: 0, total: 0, ratio: 0 };
+      if (info.status === "progress") {
+        if (info.total > 0) {
+          entry.loaded = info.loaded || 0;
+          entry.total = info.total;
+          entry.ratio = Math.min(1, entry.loaded / entry.total);
+        } else if (typeof info.progress === "number") {
+          entry.ratio = Math.min(1, Math.max(0, info.progress / 100));
+        }
+      } else if (info.status === "done") {
+        if (entry.total > 0) entry.loaded = entry.total;
+        entry.ratio = 1;
+      }
+      fileMap.set(info.file, entry);
+
+      let totalBytes = 0;
+      let loadedBytes = 0;
+      let ratioSum = 0;
+      for (const f of fileMap.values()) {
+        if (f.total > 0) {
+          totalBytes += f.total;
+          loadedBytes += f.loaded;
+        }
+        ratioSum += f.ratio;
+      }
+      const frac = totalBytes > 0
+        ? Math.min(1, loadedBytes / totalBytes)
+        : (fileMap.size > 0 ? ratioSum / fileMap.size : 0);
+      updateLoadProgress(startPct + frac * (endPct - startPct));
+    };
+  }
+
+  // โหลดไลบรารีและโมเดล CLIP ตามลำดับ: text -> embeddings -> dispose -> vision
+  function startModelLoad() {
+    if (aiState === "ready") return Promise.resolve();
+    if (loadPromise) return loadPromise;
+
+    loadPercent = 0;
+    setAiState("loading");
+
+    loadPromise = (async () => {
+      try {
+        // โหลด Transformers.js แบบ dynamic import
+        const {
+          env,
+          AutoTokenizer,
+          CLIPTextModelWithProjection,
+          AutoProcessor,
+          CLIPVisionModelWithProjection,
+          RawImage
+        } = await import(TRANSFORMERS_CDN);
+
+        RawImageClass = RawImage;
+        env.allowLocalModels = false;
+        if (env.backends && env.backends.onnx && env.backends.onnx.wasm) {
+          env.backends.onnx.wasm.numThreads = 1;
+        }
+        updateLoadProgress(5);
+
+        // ช่วงที่ 1: โหลด tokenizer และ text model
+        const tokenizer = await AutoTokenizer.from_pretrained(MODEL_ID, {
+          progress_callback: makePhaseProgress(5, 8)
+        });
+        updateLoadProgress(8);
+
+        const textModel = await CLIPTextModelWithProjection.from_pretrained(MODEL_ID, {
+          dtype: "q8",
+          device: "wasm",
+          progress_callback: makePhaseProgress(8, 45)
+        });
+        updateLoadProgress(45);
+
+        // ฝัง prompt ย่อยทุกตัว แล้วรวมเวกเตอร์ที่ normalize แล้วของ label เดียวกันแล้ว normalize อีกครั้ง
+        const prompts = [];
+        const promptCounts = [];
+        for (const item of ALL_LABELS) {
+          const variants = Array.isArray(item.en) ? item.en : [item.en];
+          promptCounts.push(variants.length);
+          for (const e of variants) {
+            prompts.push(`a photo of ${e}.`);
+          }
+        }
+
+        const textInputs = tokenizer(prompts, { padding: "max_length", truncation: true });
+        const { text_embeds } = await textModel(textInputs);
+        const normText = text_embeds.normalize(2, -1);
+
+        embedDim = normText.dims[normText.dims.length - 1];
+        const normData = normText.data;
+        textEmbedsData = new Float32Array(ALL_LABELS.length * embedDim);
+
+        let promptCursor = 0;
+        for (let i = 0; i < ALL_LABELS.length; i++) {
+          const count = promptCounts[i];
+          const outOffset = i * embedDim;
+          for (let p = 0; p < count; p++) {
+            const srcOffset = (promptCursor + p) * embedDim;
+            for (let d = 0; d < embedDim; d++) {
+              textEmbedsData[outOffset + d] += normData[srcOffset + d];
+            }
+          }
+          promptCursor += count;
+
+          let sumSq = 0;
+          for (let d = 0; d < embedDim; d++) {
+            const v = textEmbedsData[outOffset + d];
+            sumSq += v * v;
+          }
+          const norm = Math.sqrt(sumSq) || 1;
+          for (let d = 0; d < embedDim; d++) {
+            textEmbedsData[outOffset + d] /= norm;
+          }
+        }
+
+        await textModel.dispose();
+        updateLoadProgress(48);
+
+        // ช่วงที่ 2: โหลด processor และ vision model
+        processor = await AutoProcessor.from_pretrained(MODEL_ID, {
+          progress_callback: makePhaseProgress(48, 50)
+        });
+        updateLoadProgress(50);
+
+        visionModel = await CLIPVisionModelWithProjection.from_pretrained(MODEL_ID, {
+          dtype: "q8",
+          device: "wasm",
+          progress_callback: makePhaseProgress(50, 99)
+        });
+
+        updateLoadProgress(100);
+        setAiState("ready");
+      } catch (err) {
+        loadPromise = null;
+        processor = null;
+        visionModel = null;
+        textEmbedsData = null;
+        const msg = "โหลดโมเดล AI ไม่สำเร็จ ตรวจสอบสัญญาณอินเทอร์เน็ตแล้วกดลองใหม่ (สแกนบาร์โค้ดยังใช้งานได้ปกติ)";
+        setAiState("error", msg);
+        throw err;
+      }
+    })();
+
+    return loadPromise;
+  }
+
+  // ตรวจว่าหน้าผลลัพธ์ยังเปิดอยู่และเป็นคำขอรูปภาพล่าสุดหรือไม่
+  function isRequestActive(reqId) {
+    const sheet = document.getElementById("result-sheet");
+    if (!sheet || sheet.hidden) return false;
+    return reqId === currentRequestId;
+  }
+
+  // โหลดภาพจาก object URL เป็น HTMLImageElement
+  function loadImageFromUrl(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("ไม่สามารถอ่านไฟล์รูปภาพนี้ได้"));
+      img.src = url;
+    });
+  }
+
+  // ย่อรูปลง canvas ด้านยาวไม่เกิน 448px แล้วประมวลผลด้วย CLIP vision model
+  async function analyzeImageUrl(imageUrl) {
+    const img = await loadImageFromUrl(imageUrl);
+    let src = img;
+    let curW = img.naturalWidth || img.width;
+    let curH = img.naturalHeight || img.height;
+
+    // ย่อทีละครึ่งแบบคุณภาพสูงจนด้านสั้นไม่เกิน 448px
+    while (Math.min(curW, curH) > 448) {
+      const nextW = Math.max(1, Math.round(curW / 2));
+      const nextH = Math.max(1, Math.round(curH / 2));
+      const stepCanvas = document.createElement("canvas");
+      stepCanvas.width = nextW;
+      stepCanvas.height = nextH;
+      const stepCtx = stepCanvas.getContext("2d");
+      stepCtx.imageSmoothingEnabled = true;
+      stepCtx.imageSmoothingQuality = "high";
+      stepCtx.drawImage(src, 0, 0, curW, curH, 0, 0, nextW, nextH);
+      src = stepCanvas;
+      curW = nextW;
+      curH = nextH;
+    }
+
+    // ย่อให้ด้านสั้นเท่ากับ 224px
+    const targetSize = 224;
+    const scale = targetSize / Math.min(curW, curH);
+    const scaledW = Math.max(targetSize, Math.round(curW * scale));
+    const scaledH = Math.max(targetSize, Math.round(curH * scale));
+
+    const resizeCanvas = document.createElement("canvas");
+    resizeCanvas.width = scaledW;
+    resizeCanvas.height = scaledH;
+    const resizeCtx = resizeCanvas.getContext("2d");
+    resizeCtx.imageSmoothingEnabled = true;
+    resizeCtx.imageSmoothingQuality = "high";
+    resizeCtx.drawImage(src, 0, 0, curW, curH, 0, 0, scaledW, scaledH);
+
+    // ตัดกลางภาพให้เป็นสี่เหลี่ยมจัตุรัส 224x224
+    const cropCanvas = document.createElement("canvas");
+    cropCanvas.width = targetSize;
+    cropCanvas.height = targetSize;
+    const cropCtx = cropCanvas.getContext("2d");
+    cropCtx.imageSmoothingEnabled = true;
+    cropCtx.imageSmoothingQuality = "high";
+    const sx = Math.floor((scaledW - targetSize) / 2);
+    const sy = Math.floor((scaledH - targetSize) / 2);
+    cropCtx.drawImage(resizeCanvas, sx, sy, targetSize, targetSize, 0, 0, targetSize, targetSize);
+
+    const rawImage = RawImageClass.fromCanvas(cropCanvas);
+    const imageInputs = await processor(rawImage);
+    const { image_embeds } = await visionModel(imageInputs);
+    const normImage = image_embeds.normalize(2, -1);
+    const imgVec = normImage.data;
+
+    // คำนวณ cosine similarity คูณ 100 แล้วทำ softmax
+    const logits = new Float64Array(ALL_LABELS.length);
+    let maxLogit = -Infinity;
+    for (let i = 0; i < ALL_LABELS.length; i++) {
+      let dot = 0;
+      const offset = i * embedDim;
+      for (let d = 0; d < embedDim; d++) {
+        dot += imgVec[d] * textEmbedsData[offset + d];
+      }
+      const scaled = dot * 100;
+      logits[i] = scaled;
+      if (scaled > maxLogit) maxLogit = scaled;
+    }
+
+    let expSum = 0;
+    const exps = new Float64Array(ALL_LABELS.length);
+    for (let i = 0; i < ALL_LABELS.length; i++) {
+      const e = Math.exp(logits[i] - maxLogit);
+      exps[i] = e;
+      expSum += e;
+    }
+
+    return ALL_LABELS.map((item, i) => ({
+      item,
+      score: exps[i] / expSum
+    })).sort((a, b) => b.score - a.score);
+  }
+
+  // สร้างกล่องแสดงรูปภาพที่ถ่าย
+  function createPhotoPreview(imageUrl) {
+    const wrap = createEl("div", "ai-photo-wrap");
+    const img = createEl("img", "ai-photo");
+    img.src = imageUrl;
+    img.alt = "รูปขยะที่เลือกเพื่อวิเคราะห์";
+    wrap.appendChild(img);
+    return wrap;
+  }
+
+  // สร้างปุ่มถ่ายชิ้นใหม่และหมายเหตุท้ายหน้าผลลัพธ์
+  function appendResultFooter(root) {
+    const retakeBtn = createEl("button", "btn btn-primary btn-block ai-btn");
+    retakeBtn.type = "button";
+    retakeBtn.appendChild(createIcon("camera"));
+    retakeBtn.appendChild(document.createTextNode("ถ่ายชิ้นใหม่"));
+    retakeBtn.addEventListener("click", () => {
+      if (uiRefs.cameraInput) uiRefs.cameraInput.click();
+    });
+    root.appendChild(retakeBtn);
+
+    const note = createEl("p", "ai-disclaimer", "ผลเป็นการประเมินของ AI อาจผิดได้");
+    root.appendChild(note);
+  }
+
+  // แสดงสถานะรอโมเดลหรือกำลังวิเคราะห์ใน #result-container
+  function renderSheetLoading(imageUrl, mode) {
+    const container = document.getElementById("result-container");
+    if (!container) return;
+    clearElement(container);
+
+    const root = createEl("div", "ai-result");
+    root.appendChild(createPhotoPreview(imageUrl));
+
+    const panel = createEl("div", "ai-loading-panel");
+    panel.appendChild(createEl("div", "ai-spinner"));
+
+    if (mode === "preparing") {
+      const title = createEl("p", "ai-loading-title", `กำลังเตรียม AI (${loadPercent}%)`);
+      const sub = createEl("p", "ai-loading-sub", "เมื่อโหลดเสร็จระบบจะวิเคราะห์รูปนี้ให้อัตโนมัติ");
+      const track = createEl("div", "ai-progress-track");
+      const fill = createEl("div", "ai-progress-fill");
+      fill.style.width = `${loadPercent}%`;
+      track.appendChild(fill);
+
+      panel.appendChild(title);
+      panel.appendChild(sub);
+      panel.appendChild(track);
+
+      uiRefs.sheetProgressPct = title;
+      uiRefs.sheetProgressFill = fill;
+    } else {
+      uiRefs.sheetProgressPct = null;
+      uiRefs.sheetProgressFill = null;
+      panel.appendChild(createEl("p", "ai-loading-title", "กำลังวิเคราะห์รูปขยะ..."));
+      panel.appendChild(createEl("p", "ai-loading-sub", "รูปถูกประมวลผลในเครื่อง ไม่ถูกส่งออก"));
+    }
+
+    root.appendChild(panel);
+    container.appendChild(root);
+  }
+
+  // แสดงหน้าข้อผิดพลาดใน #result-container พร้อมปุ่มลองใหม่
+  function renderSheetError(imageUrl, message, onRetry) {
+    const container = document.getElementById("result-container");
+    if (!container) return;
+    clearElement(container);
+    uiRefs.sheetProgressPct = null;
+    uiRefs.sheetProgressFill = null;
+
+    const root = createEl("div", "ai-result");
+    root.appendChild(createPhotoPreview(imageUrl));
+
+    const box = createEl("div", "ai-alert-box");
+    box.appendChild(createEl("p", "ai-alert-title", "ไม่สามารถวิเคราะห์รูปได้"));
+    box.appendChild(createEl("p", "ai-alert-desc", message));
+
+    const retryBtn = createEl("button", "btn btn-secondary btn-block ai-btn ai-retry-btn", "ลองใหม่");
+    retryBtn.type = "button";
+    retryBtn.addEventListener("click", onRetry);
+    box.appendChild(retryBtn);
+
+    root.appendChild(box);
+    appendResultFooter(root);
+    container.appendChild(root);
+  }
+
+  // สร้างปุ่มตัวเลือกขยะ 1 รายการสำหรับส่วนเลือกเอง
+  function createChoiceButton(item, score, isSelected, onPick) {
+    const binInfo = BINS[item.bin];
+    const btn = createEl("button", `ai-choice-btn bin-${item.bin}${isSelected ? " ai-is-selected" : ""}`);
+    btn.type = "button";
+
+    const main = createEl("span", "ai-choice-main");
+    main.appendChild(createEl("span", "ai-bin-dot"));
+
+    const textWrap = createEl("span");
+    textWrap.appendChild(createEl("span", "ai-choice-label", item.th));
+    textWrap.appendChild(createEl("span", "ai-choice-sub", `${binInfo.name} · ${binInfo.kind}`));
+    main.appendChild(textWrap);
+    btn.appendChild(main);
+
+    if (typeof score === "number") {
+      btn.appendChild(createEl("span", "ai-choice-pct", `${Math.round(score * 100)}%`));
+    }
+
+    btn.addEventListener("click", () => onPick(item));
+    return btn;
+  }
+
+  // สร้างส่วน "ไม่ใช่? เลือกเอง" (3 อันดับแรก + รายการทั้งหมดแบบพับได้)
+  function createManualPickerSection(top3Waste, scoreMap, selectedItem, onPick) {
+    const section = createEl("div", "ai-pick-section");
+    section.appendChild(createEl("p", "ai-pick-heading", "ไม่ใช่? เลือกเอง"));
+
+    const top3Wrap = createEl("div", "ai-top3-list");
+    for (const entry of top3Waste) {
+      const isSelected = selectedItem && selectedItem.en === entry.item.en;
+      top3Wrap.appendChild(createChoiceButton(entry.item, entry.score, isSelected, onPick));
+    }
+    section.appendChild(top3Wrap);
+
+    // รายการทั้งหมดแบบพับได้ แยกกลุ่มตามสีถัง
+    const details = createEl("details", "ai-all-details");
+    const summary = createEl("summary", "ai-all-summary");
+    summary.appendChild(createEl("span", "", `ดูรายการขยะทั้งหมด (${LABELS.length} ชนิด)`));
+    summary.appendChild(createIcon("search"));
+    details.appendChild(summary);
+
+    const groupsWrap = createEl("div", "ai-all-groups");
+    for (const binKey of BIN_ORDER) {
+      const binInfo = BINS[binKey];
+      const group = createEl("div");
+      group.appendChild(createEl("p", `ai-group-title bin-${binKey}`, `${binInfo.name} (${binInfo.kind})`));
+
+      const list = createEl("div", "ai-group-items");
+      for (const item of LABELS) {
+        if (item.bin !== binKey) continue;
+        const isSelected = selectedItem && selectedItem.en === item.en;
+        list.appendChild(createChoiceButton(item, scoreMap.get(item.en), isSelected, onPick));
+      }
+      group.appendChild(list);
+      groupsWrap.appendChild(group);
+    }
+
+    details.appendChild(groupsWrap);
+    section.appendChild(details);
+    return section;
+  }
+
+  // เรนเดอร์ผลลัพธ์ลงใน #result-container (รองรับทั้งผล AI, ไม่แน่ใจ, ไม่พบขยะ และเลือกเอง)
+  function renderAnalysisResult(reqId, imageUrl, ranked, manualItem = null) {
+    if (!isRequestActive(reqId)) return;
+    const container = document.getElementById("result-container");
+    if (!container) return;
+    clearElement(container);
+    uiRefs.sheetProgressPct = null;
+    uiRefs.sheetProgressFill = null;
+
+    const scoreMap = new Map(ranked.map((r) => [r.item.en, r.score]));
+    const wasteRanked = ranked.filter((r) => !r.item.nonWaste);
+    const top3Waste = wasteRanked.slice(0, 3);
+    const overallTop = ranked[0];
+
+    const root = createEl("div", "ai-result");
+    root.appendChild(createPhotoPreview(imageUrl));
+
+    const handleManualPick = (pickedItem) => {
+      renderAnalysisResult(reqId, imageUrl, ranked, pickedItem);
+    };
+
+    // กรณีชนะด้วย label ที่ไม่ใช่ขยะ และผู้ใช้ยังไม่ได้เลือกเอง
+    if (!manualItem && overallTop.item.nonWaste) {
+      const alertBox = createEl("div", "ai-alert-box");
+      alertBox.appendChild(createEl("p", "ai-alert-title", "ไม่พบขยะ ลองถ่ายใหม่"));
+      alertBox.appendChild(
+        createEl(
+          "p",
+          "ai-alert-desc",
+          `ภาพนี้ดูคล้าย "${overallTop.item.th}" ลองวางขยะ 1 ชิ้นให้อยู่กลางภาพในที่แสงสว่างเพียงพอแล้วถ่ายอีกครั้ง`
+        )
+      );
+      root.appendChild(alertBox);
+
+      root.appendChild(createManualPickerSection(top3Waste, scoreMap, null, handleManualPick));
+      appendResultFooter(root);
+      container.appendChild(root);
+      return;
+    }
+
+    // รวมคะแนนของ label ขยะแยกตามสีถัง และหา label คะแนนสูงสุดในแต่ละถัง
+    const binTotals = { green: 0, yellow: 0, blue: 0, red: 0 };
+    const binBestItem = {};
+    for (const entry of wasteRanked) {
+      const bin = entry.item.bin;
+      binTotals[bin] += entry.score;
+      if (!binBestItem[bin]) {
+        binBestItem[bin] = entry.item;
+      }
+    }
+
+    let bestBin = BIN_ORDER[0];
+    for (const bin of BIN_ORDER) {
+      if (binTotals[bin] > binTotals[bestBin]) {
+        bestBin = bin;
+      }
+    }
+    const bestBinScore = binTotals[bestBin];
+    const bestItem = binBestItem[bestBin];
+    const isUncertain = !manualItem && bestBinScore < MIN_BIN_CONFIDENCE;
+
+    // กรณี AI ไม่แน่ใจ แสดงกล่องเลือกด่วน 3 อันดับแรก
+    if (isUncertain) {
+      const uncertainBox = createEl("div", "ai-uncertain-box");
+      uncertainBox.appendChild(createEl("p", "ai-uncertain-title", "AI ไม่แน่ใจ"));
+      uncertainBox.appendChild(
+        createEl("p", "ai-uncertain-sub", "ภาพนี้อาจตรงกับขยะหลายชนิด กดเลือกตัวเลือกที่ตรงกับของจริงได้เลย")
+      );
+      const quickList = createEl("div", "ai-top3-list");
+      for (const entry of top3Waste) {
+        quickList.appendChild(createChoiceButton(entry.item, entry.score, false, handleManualPick));
+      }
+      uncertainBox.appendChild(quickList);
+      root.appendChild(uncertainBox);
+    }
+
+    // การ์ดใหญ่สีตามถังพร้อมรูปถัง ชื่อถัง ประเภท ชื่อขยะ และความมั่นใจ
+    const activeItem = manualItem || bestItem;
+    const activeScore = scoreMap.get(activeItem.en) || 0;
+    const binInfo = BINS[activeItem.bin];
+
+    const binCard = createEl("div", `ai-bin-card bin-${activeItem.bin}`);
+    const binTop = createEl("div", "ai-bin-top");
+
+    const binFigure = createEl("div", `bin-figure bin-${activeItem.bin}`);
+    binFigure.appendChild(createBinArt());
+    binTop.appendChild(binFigure);
+
+    const headings = createEl("div", "ai-bin-headings");
+    headings.appendChild(createEl("span", "ai-bin-badge", binInfo.kind));
+    headings.appendChild(createEl("h3", "ai-bin-name", binInfo.name));
+    binTop.appendChild(headings);
+    binCard.appendChild(binTop);
+
+    binCard.appendChild(createEl("div", "ai-bin-divider"));
+
+    const itemRow = createEl("div", "ai-item-row");
+    itemRow.appendChild(createEl("p", "ai-item-name", activeItem.th));
+    const confText = manualItem
+      ? `เลือกโดยคุณ (AI ${Math.round(activeScore * 100)}%)`
+      : `มั่นใจเรื่องสีถัง ${Math.round(bestBinScore * 100)}%`;
+    itemRow.appendChild(createEl("span", "ai-confidence", confText));
+    binCard.appendChild(itemRow);
+
+    root.appendChild(binCard);
+
+    // วิธีเตรียมก่อนทิ้ง
+    const tipBox = createEl("div", "ai-tip-box");
+    tipBox.appendChild(createEl("p", "ai-tip-title", "วิธีเตรียมก่อนทิ้ง"));
+    tipBox.appendChild(createEl("p", "ai-tip-text", activeItem.tip));
+    root.appendChild(tipBox);
+
+    // ส่วน "ไม่ใช่? เลือกเอง"
+    root.appendChild(createManualPickerSection(top3Waste, scoreMap, activeItem, handleManualPick));
+
+    appendResultFooter(root);
+    container.appendChild(root);
+  }
+
+  // จัดการเมื่อผู้ใช้ถ่ายรูปหรือเลือกรูปจากเครื่อง
+  async function handleFileSelected(file) {
+    if (!file) return;
+
+    const reqId = ++currentRequestId;
+    if (activeObjectUrl) {
+      URL.revokeObjectURL(activeObjectUrl);
+    }
+    const imageUrl = URL.createObjectURL(file);
+    activeObjectUrl = imageUrl;
+
+    openResultSheet();
+    setSheetMode("ai", "ผลจาก AI");
+
+    const runPipeline = async () => {
+      if (!isRequestActive(reqId)) return;
+
+      // หากโมเดลยังไม่พร้อม แสดงหน้าเตรียม AI แล้วรอให้โหลดเสร็จ
+      if (aiState !== "ready") {
+        renderSheetLoading(imageUrl, "preparing");
+        try {
+          await startModelLoad();
+        } catch {
+          if (!isRequestActive(reqId)) return;
+          renderSheetError(
+            imageUrl,
+            "โหลดโมเดล AI ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง",
+            runPipeline
+          );
+          return;
+        }
+      }
+
+      if (!isRequestActive(reqId)) return;
+      renderSheetLoading(imageUrl, "analyzing");
+
+      // เว้น 1 เฟรมให้เบราว์เซอร์วาดสถานะกำลังวิเคราะห์ก่อนเริ่มคำนวณ
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      if (!isRequestActive(reqId)) return;
+
+      // เข้าคิวประมวลผลทีละรูปเพื่อไม่ให้ WASM ชนกัน
+      const task = inferenceChain.then(async () => {
+        if (!isRequestActive(reqId)) return;
+        try {
+          const ranked = await analyzeImageUrl(imageUrl);
+          if (!isRequestActive(reqId)) return;
+          renderAnalysisResult(reqId, imageUrl, ranked);
+        } catch (err) {
+          if (!isRequestActive(reqId)) return;
+          renderSheetError(
+            imageUrl,
+            "ไม่สามารถอ่านหรือวิเคราะห์รูปภาพนี้ได้ กรุณาลองเลือกรูปอื่นหรือถ่ายใหม่อีกครั้ง",
+            runPipeline
+          );
+        }
+      });
+      inferenceChain = task.catch(() => {});
+      await task;
+    };
+
+    await runPipeline();
+  }
+
+  // หา element ลูกชั้นตรงของ parent ที่ครอบ node เป้าหมายอยู่
+  function findDirectChild(parent, node) {
+    let cur = node;
+    while (cur && cur.parentNode !== parent) {
+      cur = cur.parentNode;
+    }
+    return cur;
+  }
+
+  // สร้างและแทรก UI ของโมดูล AI เข้าไปใน #view-scan
+  function injectScanUI() {
+    const viewScan = document.getElementById("view-scan");
+    if (!viewScan) return;
+
+    // อัปเดตหัวข้อและคำอธิบายหน้าสแกนเดิม
+    const scanTitle = document.getElementById("scan-title");
+    if (scanTitle) {
+      scanTitle.textContent = "ขยะชิ้นนี้ ลงถังไหน";
+    }
+    const viewLead = viewScan.querySelector(".view-lead");
+    if (viewLead) {
+      viewLead.textContent = "ถ่ายรูปขยะ 1 ชิ้น ให้ AI บอกว่าคืออะไร และต้องทิ้งถังสีไหน";
+    }
+
+    // สร้างกล่องหลักของ AI
+    const card = createEl("div", "ai-card");
+
+    const cameraInput = createEl("input", "ai-file-input");
+    cameraInput.type = "file";
+    cameraInput.accept = "image/*";
+    cameraInput.setAttribute("capture", "environment");
+
+    const galleryInput = createEl("input", "ai-file-input");
+    galleryInput.type = "file";
+    galleryInput.accept = "image/*";
+
+    const onInputChange = (event) => {
+      const input = event.currentTarget;
+      const file = input.files && input.files[0];
+      input.value = "";
+      if (file) handleFileSelected(file);
+    };
+    cameraInput.addEventListener("change", onInputChange);
+    galleryInput.addEventListener("change", onInputChange);
+
+    // ปุ่มถ่ายรูปและเลือกรูปจากเครื่อง
+    const actions = createEl("div", "ai-actions");
+
+    const btnCamera = createEl("button", "btn btn-primary btn-block ai-btn");
+    btnCamera.type = "button";
+    btnCamera.appendChild(createIcon("camera"));
+    btnCamera.appendChild(document.createTextNode("ถ่ายรูปขยะ"));
+    btnCamera.addEventListener("click", () => cameraInput.click());
+
+    const btnGallery = createEl("button", "btn btn-secondary btn-block ai-btn");
+    btnGallery.type = "button";
+    btnGallery.appendChild(createIcon("image"));
+    btnGallery.appendChild(document.createTextNode("เลือกรูปจากเครื่อง"));
+    btnGallery.addEventListener("click", () => galleryInput.click());
+
+    actions.appendChild(btnCamera);
+    actions.appendChild(btnGallery);
+    card.appendChild(actions);
+    card.appendChild(cameraInput);
+    card.appendChild(galleryInput);
+
+    // แถบสถานะโหลดโมเดลและข้อความแนะนำ
+    const statusBox = createEl("div", "ai-status-box");
+    const statusRow = createEl("div", "ai-status-row");
+    const statusText = createEl("span", "ai-status-text", "กำลังโหลดโมเดล AI...");
+    const statusPct = createEl("span", "ai-status-pct", "0%");
+    statusRow.appendChild(statusText);
+    statusRow.appendChild(statusPct);
+
+    const progressTrack = createEl("div", "ai-progress-track");
+    const progressFill = createEl("div", "ai-progress-fill");
+    progressTrack.appendChild(progressFill);
+
+    const errorEl = createEl("p", "ai-error-msg");
+    errorEl.hidden = true;
+
+    const retryBtn = createEl("button", "btn btn-secondary btn-block ai-btn ai-retry-btn", "ลองใหม่");
+    retryBtn.type = "button";
+    retryBtn.hidden = true;
+    retryBtn.addEventListener("click", () => {
+      startModelLoad().catch(() => {});
+    });
+
+    const metaList = createEl("ul", "ai-meta-list");
+    metaList.appendChild(createEl("li", "ai-meta-item", "ครั้งแรกโหลดประมาณ 160 MB ควรใช้ Wi-Fi"));
+    metaList.appendChild(createEl("li", "ai-meta-item", "รูปถูกประมวลผลในเครื่อง ไม่ถูกส่งออก"));
+
+    statusBox.appendChild(statusRow);
+    statusBox.appendChild(progressTrack);
+    statusBox.appendChild(errorEl);
+    statusBox.appendChild(retryBtn);
+    statusBox.appendChild(metaList);
+    card.appendChild(statusBox);
+
+    // หัวข้อคั่นเหนือกล่องสแกนบาร์โค้ดเดิม
+    const divider = createEl("div", "ai-divider", "หรือสแกนบาร์โค้ดบรรจุภัณฑ์");
+
+    // แทรกกล่อง AI และหัวข้อคั่นใน #view-scan ก่อนปุ่ม #btn-camera-toggle และกล่อง .scan-hero
+    const btnCamToggle = document.getElementById("btn-camera-toggle");
+    const scanHero = viewScan.querySelector(".scan-hero");
+    const camAnchor = btnCamToggle && viewScan.contains(btnCamToggle) ? findDirectChild(viewScan, btnCamToggle) : null;
+    const heroAnchor = scanHero && viewScan.contains(scanHero) ? findDirectChild(viewScan, scanHero) : null;
+
+    let insertTarget = camAnchor || heroAnchor;
+    if (camAnchor && heroAnchor && camAnchor !== heroAnchor) {
+      const heroComesFirst = Boolean(heroAnchor.compareDocumentPosition(camAnchor) & Node.DOCUMENT_POSITION_FOLLOWING);
+      insertTarget = heroComesFirst ? heroAnchor : camAnchor;
+    }
+
+    if (insertTarget) {
+      viewScan.insertBefore(card, insertTarget);
+      viewScan.insertBefore(divider, insertTarget);
+    } else {
+      viewScan.appendChild(card);
+      viewScan.appendChild(divider);
+    }
+
+    uiRefs.cameraInput = cameraInput;
+    uiRefs.galleryInput = galleryInput;
+    uiRefs.statusBox = statusBox;
+    uiRefs.statusText = statusText;
+    uiRefs.statusPct = statusPct;
+    uiRefs.progressFill = progressFill;
+    uiRefs.errorEl = errorEl;
+    uiRefs.retryBtn = retryBtn;
+  }
+
+  // เพิ่มการ์ดเครดิตโมเดลและไลบรารีในหน้าอ้างอิง #view-refs
+  function injectCreditCard() {
+    const viewRefs = document.getElementById("view-refs");
+    if (!viewRefs) return;
+
+    const card = createEl("article", "ai-ref-card");
+    card.appendChild(createEl("h3", "ai-ref-title", "เครดิต AI แยกขยะจากรูปภาพ"));
+
+    const list = createEl("ul", "ai-ref-list");
+
+    const itemClip = createEl("li");
+    itemClip.appendChild(document.createTextNode("CLIP (OpenAI, MIT) ผ่าน "));
+    const link = createEl("a", "ai-ref-link", "https://huggingface.co/Xenova/clip-vit-base-patch32");
+    link.href = "https://huggingface.co/Xenova/clip-vit-base-patch32";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    itemClip.appendChild(link);
+
+    const itemTf = createEl("li", "", "Transformers.js (Apache-2.0) สำหรับประมวลผลโมเดล AI ในเบราว์เซอร์");
+
+    list.appendChild(itemClip);
+    list.appendChild(itemTf);
+    card.appendChild(list);
+    viewRefs.appendChild(card);
+  }
+
+  // เริ่มทำงานโมดูลเมื่อ DOM พร้อม
+  function initAiModule() {
+    injectScanUI();
+    injectCreditCard();
+    startModelLoad().catch(() => {});
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAiModule, { once: true });
+  } else {
+    initAiModule();
+  }
+</script>
 </body>
 </html>
