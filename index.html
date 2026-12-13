@@ -1741,40 +1741,175 @@
   </svg>
 
   <header class="topbar">
-    <!-- โลโก้: ถังขยะ 4 สีตามแนวทางประเทศไทย -->
-    <svg class="brand-mark" viewBox="0 0 54 30" aria-hidden="true" focusable="false">
-      <g fill="#146C3A"><rect x="1" y="3" width="11" height="3" rx="1"/></g><path d="M2 7.5h9l-.9 20.5H2.9z" fill="#1F9D55"/>
-      <g fill="#B88A00"><rect x="15" y="3" width="11" height="3" rx="1"/></g><path d="M16 7.5h9l-.9 20.5h-7.2z" fill="#F4C21B"/>
-      <g fill="#183F86"><rect x="29" y="3" width="11" height="3" rx="1"/></g><path d="M30 7.5h9l-.9 20.5h-7.2z" fill="#2463C8"/>
-      <g fill="#962216"><rect x="43" y="3" width="11" height="3" rx="1"/></g><path d="M44 7.5h9l-.9 20.5h-7.2z" fill="#D7392A"/>
+    <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+      <path d="M15.8 26.2C9.2 24.4 5.5 18.6 6.8 11.4c5.8 1.1 10.1 4.8 11.1 10.9z" fill="#46BA5A"/>
+      <path d="M16.2 26.2c-1.8-8.6 3.5-16.8 13.4-19.7 1.4 9.5-3.4 17.6-13.4 19.7z" fill="#1E9E4A"/>
+      <path d="M16.2 26.2c4.4-5.4 8.2-10.7 12.3-17.8" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M15.6 25.5c-2.8-3.4-5.2-6.7-7.4-10.6" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M16.2 26.2c-.8 2.2-1.8 4.2-2.7 5.5" fill="none" stroke="#1E9E4A" stroke-width="2.2" stroke-linecap="round"/>
     </svg>
     <span class="brand-name">แยกถูกถัง</span>
   </header>
 
   <main id="app-main">
-    <!-- ==================== หน้า 1: สแกนบาร์โค้ด ==================== -->
+    <!-- ==================== หน้า 1: สแกนและวิเคราะห์ขยะ ==================== -->
     <section id="view-scan" class="view active" aria-labelledby="scan-title">
-      <h1 id="scan-title" class="view-title">ทิ้งชิ้นไหน ลงถังไหน</h1>
-      <p class="view-lead">สแกนบาร์โค้ดบนบรรจุภัณฑ์ แล้วดูวิธีแยกทุกชิ้นส่วน พร้อมสีถังที่ต้องทิ้ง</p>
+      <div class="hero-header">
+        <svg class="hero-clouds" viewBox="0 0 390 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d="M-10 92h102c5-14-3-29-18-32-2-15-16-26-32-24-7-14-24-21-40-15-9 3-16 10-20 19v52z" fill="#DDF0FF"/>
+          <path d="M302 96h98V42c-11-5-24-2-32 7-12-10-31-9-41 3-13 2-24 13-25 27-4 5-4 12 0 17z" fill="#DDF0FF"/>
+        </svg>
 
-      <!-- ปุ่มหลัก: เปิดกล้องสแกน (ทั้งกล่องกดได้) -->
-      <button id="btn-camera-toggle" type="button" class="scan-hero">
-        <span class="finder" aria-hidden="true">
-          <span class="finder-corner tl"></span>
-          <span class="finder-corner tr"></span>
-          <span class="finder-corner bl"></span>
-          <span class="finder-corner br"></span>
-          <svg class="hero-barcode" viewBox="0 0 190 80" focusable="false">
-            <path d="M0 0h2v68h-2zM4 0h2v68h-2zM8 0h4v60h-4zM14 0h6v60h-6zM22 0h6v60h-6zM32 0h2v60h-2zM38 0h4v60h-4zM46 0h2v60h-2zM52 0h2v60h-2zM56 0h6v60h-6zM64 0h6v60h-6zM74 0h2v60h-2zM82 0h2v60h-2zM86 0h4v60h-4zM92 0h2v68h-2zM96 0h2v68h-2zM100 0h4v60h-4zM108 0h4v60h-4zM114 0h2v60h-2zM120 0h6v60h-6zM128 0h2v60h-2zM134 0h2v60h-2zM142 0h2v60h-2zM152 0h2v60h-2zM156 0h2v60h-2zM160 0h2v60h-2zM170 0h2v60h-2zM174 0h6v60h-6zM184 0h2v68h-2zM188 0h2v68h-2z"/>
-            <text x="95" y="78" text-anchor="middle">8851959158364</text>
+        <div class="hero-headline-row">
+          <svg class="hero-sparks" viewBox="0 0 28 48" aria-hidden="true" focusable="false">
+            <line x1="22" y1="12" x2="10" y2="5" stroke="#FFC21A" stroke-width="4" stroke-linecap="round"/>
+            <line x1="20" y1="24" x2="5" y2="24" stroke="#FFC21A" stroke-width="4" stroke-linecap="round"/>
+            <line x1="22" y1="36" x2="11" y2="43" stroke="#FFC21A" stroke-width="4" stroke-linecap="round"/>
           </svg>
-          <span class="scan-line"></span>
-        </span>
+
+          <h1 id="scan-title" class="view-title">
+            <span class="headline-line">ขยะชิ้นนี้</span>
+            <span class="headline-line">ลงถังไหน</span>
+          </h1>
+
+          <svg class="hero-sparks" viewBox="0 0 28 48" aria-hidden="true" focusable="false">
+            <line x1="6" y1="12" x2="18" y2="5" stroke="#FFC21A" stroke-width="4" stroke-linecap="round"/>
+            <line x1="8" y1="24" x2="23" y2="24" stroke="#FFC21A" stroke-width="4" stroke-linecap="round"/>
+            <line x1="6" y1="36" x2="17" y2="43" stroke="#FFC21A" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <p class="view-lead">ถ่ายรูปขยะ 1 ชิ้น ให้ AI บอกว่าคืออะไร และต้องทิ้งถังสีไหน</p>
+      </div>
+
+      <div class="hero-bins-wrap" aria-hidden="true">
+        <svg class="hero-bins-svg" viewBox="0 0 380 184" focusable="false">
+          <defs>
+            <linearGradient id="hero-ground-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#F5ECDC"/>
+              <stop offset="72%" stop-color="#F8F3E8"/>
+              <stop offset="100%" stop-color="#FFFFFF"/>
+            </linearGradient>
+          </defs>
+
+          <!-- พุ่มไม้ด้านหลัง -->
+          <g>
+            <path d="M24 88c-4-28 4-54 20-58 14-3 24 14 23 39 10 2 17 11 16 24H24z" fill="#9ED987"/>
+            <circle cx="16" cy="134" r="24" fill="#BCE3A8"/>
+            <circle cx="38" cy="144" r="22" fill="#A6DA8F"/>
+            <circle cx="98" cy="142" r="20" fill="#BCE3A8"/>
+            <circle cx="190" cy="146" r="18" fill="#C9E9B9"/>
+            <circle cx="282" cy="142" r="20" fill="#A9DC93"/>
+            <circle cx="362" cy="136" r="22" fill="#BCE3A8"/>
+            <circle cx="344" cy="146" r="18" fill="#A4D88D"/>
+          </g>
+
+          <!-- พื้นสีทราย -->
+          <path d="M0 152Q190 144 380 152v32H0z" fill="url(#hero-ground-grad)"/>
+
+          <!-- เงาใต้ถังทั้ง 4 ใบ -->
+          <g fill="#BFA988" opacity="0.34">
+            <ellipse cx="54" cy="166" rx="34" ry="5.5"/>
+            <ellipse cx="145" cy="166" rx="34" ry="5.5"/>
+            <ellipse cx="235" cy="166" rx="34" ry="5.5"/>
+            <ellipse cx="326" cy="166" rx="34" ry="5.5"/>
+          </g>
+
+          <!-- ถังสีเขียว: ขยะเปียก -->
+          <g transform="translate(54,0)">
+            <path d="M-27 56L-21 40Q-19 36 -14 36H14Q19 36 21 40L27 56Z" fill="#37B14F"/>
+            <path d="M-19 42Q-17 39 -12 39H4" fill="none" stroke="#83E096" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+            <rect x="-11" y="44" width="22" height="4.5" rx="2.2" fill="#1F7630"/>
+            <rect x="-36" y="54" width="72" height="10" rx="5" fill="#2A933F"/>
+            <path d="M-32 64H32L27 159Q26.5 165 20.5 165H-20.5Q-26.5 165 -27 159Z" fill="#2E9E44"/>
+            <path d="M-32 64H32L31.6 70H-31.6Z" fill="#1D6E2D" opacity="0.32"/>
+            <path d="M-25 71H-18L-15 157H-21Z" fill="#FFFFFF" opacity="0.18"/>
+            <path d="M18 71H26L22 157H15Z" fill="#134E1F" opacity="0.16"/>
+            <!-- ไอคอนใบไม้ -->
+            <path d="M0 124c-11-3-16-12-13-22 9 2 14 8 15 18z" fill="#FFFFFF"/>
+            <path d="M0 124c-2-12 6-22 17-24 2 11-5 21-17 24z" fill="#FFFFFF"/>
+            <path d="M0 123L11 107" fill="none" stroke="#2E9E44" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M-1 123L-9 109" fill="none" stroke="#2E9E44" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M0 123v6" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+
+          <!-- ถังสีเหลือง: ขยะรีไซเคิล -->
+          <g transform="translate(145,0)">
+            <path d="M-27 56L-21 40Q-19 36 -14 36H14Q19 36 21 40L27 56Z" fill="#FFD140"/>
+            <path d="M-19 42Q-17 39 -12 39H4" fill="none" stroke="#FFF0A8" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+            <rect x="-11" y="44" width="22" height="4.5" rx="2.2" fill="#C98F00"/>
+            <rect x="-36" y="54" width="72" height="10" rx="5" fill="#F0B000"/>
+            <path d="M-32 64H32L27 159Q26.5 165 20.5 165H-20.5Q-26.5 165 -27 159Z" fill="#FFC21A"/>
+            <path d="M-32 64H32L31.6 70H-31.6Z" fill="#BA8400" opacity="0.32"/>
+            <path d="M-25 71H-18L-15 157H-21Z" fill="#FFFFFF" opacity="0.28"/>
+            <path d="M18 71H26L22 157H15Z" fill="#A67400" opacity="0.16"/>
+            <!-- ไอคอนรีไซเคิล 3 ลูกศร -->
+            <g fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M-7 104L0 93L8 105"/>
+              <path d="M10 110L16 121L3 121"/>
+              <path d="M-4 121H-16L-10 110"/>
+            </g>
+            <polygon points="10,108 11,100 3,105" fill="#FFFFFF"/>
+            <polygon points="0,121 7,126 7,116" fill="#FFFFFF"/>
+            <polygon points="-9,107 -16,111 -8,115" fill="#FFFFFF"/>
+          </g>
+
+          <!-- ถังสีน้ำเงิน: ขยะทั่วไป -->
+          <g transform="translate(235,0)">
+            <path d="M-27 56L-21 40Q-19 36 -14 36H14Q19 36 21 40L27 56Z" fill="#3597F0"/>
+            <path d="M-19 42Q-17 39 -12 39H4" fill="none" stroke="#99CEFF" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>
+            <rect x="-11" y="44" width="22" height="4.5" rx="2.2" fill="#135DA6"/>
+            <rect x="-36" y="54" width="72" height="10" rx="5" fill="#1976CC"/>
+            <path d="M-32 64H32L27 159Q26.5 165 20.5 165H-20.5Q-26.5 165 -27 159Z" fill="#1E86E5"/>
+            <path d="M-32 64H32L31.6 70H-31.6Z" fill="#104E8A" opacity="0.32"/>
+            <path d="M-25 71H-18L-15 157H-21Z" fill="#FFFFFF" opacity="0.2"/>
+            <path d="M18 71H26L22 157H15Z" fill="#0B3B6B" opacity="0.18"/>
+            <!-- ไอคอนคนทิ้งขยะลงถัง -->
+            <g fill="#FFFFFF">
+              <circle cx="8" cy="95" r="3.8"/>
+              <path d="M3 101h9c2 0 3 1.4 3 3.4v10.5h-2.5V126h-3v-10h-2v10h-3v-14.5l-6.5-3.2 1.2-2.6 5.3 2.4V104c0-1.6 1-3 2.5-3z"/>
+              <circle cx="-8.5" cy="106.5" r="1.8"/>
+              <path d="M-15 111h12l-1.5 15h-9z" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+              <line x1="-11" y1="115" x2="-10.5" y2="122" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+              <line x1="-7" y1="115" x2="-7.5" y2="122" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- ถังสีแดง: ขยะอันตราย -->
+          <g transform="translate(326,0)">
+            <path d="M-27 56L-21 40Q-19 36 -14 36H14Q19 36 21 40L27 56Z" fill="#F04843"/>
+            <path d="M-19 42Q-17 39 -12 39H4" fill="none" stroke="#FFABA8" stroke-width="2.4" stroke-linecap="round" opacity="0.72"/>
+            <rect x="-11" y="44" width="22" height="4.5" rx="2.2" fill="#A61D19"/>
+            <rect x="-36" y="54" width="72" height="10" rx="5" fill="#CF2823"/>
+            <path d="M-32 64H32L27 159Q26.5 165 20.5 165H-20.5Q-26.5 165 -27 159Z" fill="#E5322D"/>
+            <path d="M-32 64H32L31.6 70H-31.6Z" fill="#8E1714" opacity="0.32"/>
+            <path d="M-25 71H-18L-15 157H-21Z" fill="#FFFFFF" opacity="0.18"/>
+            <path d="M18 71H26L22 157H15Z" fill="#7D120F" opacity="0.18"/>
+            <!-- ไอคอนสามเหลี่ยมเตือนอันตราย -->
+            <path d="M0 95L16.5 123.5H-16.5Z" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round"/>
+            <line x1="0" y1="105" x2="0" y2="114.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="0" cy="119.3" r="1.9" fill="#FFFFFF"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- ปุ่มสแกนบาร์โค้ด (ปุ่มที่ 3 ใต้ปุ่มถ่ายรูปและเลือกรูปของ AI) -->
+      <button id="btn-camera-toggle" type="button" class="scan-hero">
         <span class="hero-cta">
-          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg>
-          เปิดกล้องสแกน
+          <svg viewBox="0 0 28 22" aria-hidden="true" focusable="false">
+            <g fill="currentColor">
+              <rect x="1" y="2" width="2" height="18" rx="0.6"/>
+              <rect x="4.5" y="2" width="1.4" height="18" rx="0.5"/>
+              <rect x="7.5" y="2" width="2.4" height="18" rx="0.6"/>
+              <rect x="11.5" y="2" width="1.5" height="18" rx="0.5"/>
+              <rect x="14.5" y="2" width="2.2" height="18" rx="0.6"/>
+              <rect x="18.2" y="2" width="1.4" height="18" rx="0.5"/>
+              <rect x="21" y="2" width="2.5" height="18" rx="0.6"/>
+              <rect x="25" y="2" width="2" height="18" rx="0.6"/>
+            </g>
+          </svg>
+          สแกนบาร์โค้ด
         </span>
-        <span class="hero-sub">เล็งกล้องไปที่บาร์โค้ดบนบรรจุภัณฑ์</span>
       </button>
 
       <div class="alt-block">
@@ -1810,6 +1945,7 @@
         <ul id="sample-grid" class="sample-grid"></ul>
       </section>
     </section>
+
 
     <!-- ==================== หน้า 2: คู่มือวัสดุ ==================== -->
     <section id="view-guide" class="view" aria-labelledby="guide-title">
@@ -4283,6 +4419,1174 @@
     }
   }
 </style>
+<style id="theme-b">
+:root {
+  --page: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-2: #F5F9F6;
+  --line: #DCE7E0;
+  --ink: #17332A;
+  --ink-2: #4B6359;
+  --ink-3: #6C8278;
+  --brand: #1E9E4A;
+  --brand-dark: #157D39;
+  --brand-outline: #1F6B3F;
+  --headline: #0F5B2E;
+  --danger: #D12C27;
+  --danger-tint: #FDECEA;
+
+  --green: #2E9E44;
+  --green-dark: #217A33;
+  --green-tint: #E5F6E9;
+  --green-tint-soft: #F3FBF5;
+  --green-ink: #165B24;
+  --green-label: #238637;
+
+  --yellow: #FFC21A;
+  --yellow-dark: #C28C00;
+  --yellow-tint: #FFF5CC;
+  --yellow-tint-soft: #FFFDF2;
+  --yellow-ink: #3A2A00;
+  --yellow-label: #B57F00;
+
+  --blue: #1E86E5;
+  --blue-dark: #1463AE;
+  --blue-tint: #E4F2FE;
+  --blue-tint-soft: #F3F9FF;
+  --blue-ink: #0F4B85;
+  --blue-label: #1A78D0;
+
+  --red: #E5322D;
+  --red-dark: #B51F1B;
+  --red-tint: #FDE8E8;
+  --red-tint-soft: #FFF5F5;
+  --red-ink: #8E1A16;
+  --red-label: #D92B26;
+}
+
+.bin-green {
+  --c: var(--green);
+  --c-dark: var(--green-dark);
+  --c-tint: var(--green-tint);
+  --c-tint-soft: var(--green-tint-soft);
+  --c-ink: var(--green-ink);
+  --c-label: var(--green-label);
+  --c-on: #FFFFFF;
+}
+.bin-yellow {
+  --c: var(--yellow);
+  --c-dark: var(--yellow-dark);
+  --c-tint: var(--yellow-tint);
+  --c-tint-soft: var(--yellow-tint-soft);
+  --c-ink: var(--yellow-ink);
+  --c-label: var(--yellow-label);
+  --c-on: #3A2A00;
+}
+.bin-blue {
+  --c: var(--blue);
+  --c-dark: var(--blue-dark);
+  --c-tint: var(--blue-tint);
+  --c-tint-soft: var(--blue-tint-soft);
+  --c-ink: var(--blue-ink);
+  --c-label: var(--blue-label);
+  --c-on: #FFFFFF;
+}
+.bin-red {
+  --c: var(--red);
+  --c-dark: var(--red-dark);
+  --c-tint: var(--red-tint);
+  --c-tint-soft: var(--red-tint-soft);
+  --c-ink: var(--red-ink);
+  --c-label: var(--red-label);
+  --c-on: #FFFFFF;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  background: linear-gradient(180deg, #EAF6FF 0px, #F4FAFF 175px, #FFFFFF 320px);
+  background-color: #FFFFFF;
+  background-repeat: no-repeat;
+  color: var(--ink);
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* ==================== TOPBAR ==================== */
+.topbar {
+  max-width: 520px;
+  justify-content: center;
+  gap: 8px;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 4px;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+}
+
+.brand-name {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+main {
+  max-width: 520px;
+  padding: 0 16px 28px;
+}
+
+/* ==================== HOME HERO ==================== */
+.hero-header {
+  position: relative;
+  margin: 0 -16px;
+  padding: 12px 16px 4px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero-clouds {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 118px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-headline-row {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.hero-sparks {
+  width: 26px;
+  height: 44px;
+  flex: none;
+  margin-top: 12px;
+}
+
+#view-scan .view-title {
+  margin: 0;
+  font-size: clamp(34px, 10.8vw, 44px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--headline);
+}
+
+.headline-line {
+  display: block;
+  white-space: nowrap;
+}
+
+#view-scan .view-lead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.hero-bins-wrap {
+  margin: 2px -12px 12px;
+  line-height: 0;
+}
+
+.hero-bins-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ==================== HOME ACTION PILLS ==================== */
+.ai-actions-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin: 0 0 11px;
+}
+
+.ai-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+@media (min-width: 520px) {
+  .ai-actions {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.ai-btn-primary {
+  width: 100%;
+  min-height: 74px;
+  padding: 14px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #FFFFFF;
+  font-size: clamp(21px, 6.4vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  gap: 12px;
+  box-shadow: 0 10px 22px -6px rgba(30, 158, 74, 0.45);
+  transition: background-color 0.15s ease, transform 0.08s ease;
+}
+
+.ai-btn-primary:hover {
+  background: var(--brand-dark);
+}
+
+.ai-btn-primary svg {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+
+.ai-btn-outline,
+#view-scan .scan-hero {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 20px;
+  border: 1.5px solid var(--brand-outline);
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: clamp(16px, 4.6vw, 18px);
+  font-weight: 700;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+}
+
+.ai-btn-outline:hover,
+#view-scan .scan-hero:hover {
+  background: #F2FAF5;
+  border-color: var(--brand);
+}
+
+.ai-btn-outline:active,
+#view-scan .scan-hero:active {
+  transform: scale(0.985);
+}
+
+.ai-btn-outline svg {
+  width: 22px;
+  height: 22px;
+  color: var(--ink);
+  flex: none;
+}
+
+#view-scan .scan-hero .hero-cta {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: 700;
+  gap: 10px;
+}
+
+#view-scan .scan-hero:hover .hero-cta {
+  background: transparent;
+}
+
+#view-scan .scan-hero:active .hero-cta {
+  transform: none;
+}
+
+#view-scan .scan-hero .hero-cta svg {
+  width: 24px;
+  height: 22px;
+  color: var(--ink);
+  flex: none;
+}
+
+/* ==================== QUIET AI STATUS ==================== */
+.ai-status-box {
+  margin: 10px 0 4px;
+  padding: 4px 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+}
+
+.ai-status-row {
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.ai-status-text {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.ai-status-text svg {
+  width: 14px;
+  height: 14px;
+  color: var(--brand);
+}
+
+.ai-status-pct {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.ai-progress-track {
+  margin: 6px auto 0;
+  max-width: 280px;
+  height: 6px;
+  background: #DFECE4;
+  border-radius: 999px;
+}
+
+.ai-progress-fill {
+  background: var(--brand);
+}
+
+.ai-status-box.ai-is-ready .ai-progress-track,
+.ai-status-box.ai-is-ready .ai-meta-list {
+  display: none;
+}
+
+.ai-status-box.ai-is-ready .ai-status-pct {
+  display: none;
+}
+
+.ai-meta-list {
+  margin: 6px 0 0;
+  gap: 2px;
+  align-items: center;
+}
+
+.ai-meta-item {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.ai-status-box.ai-is-error {
+  border: 0;
+  padding: 8px 6px;
+}
+
+.ai-status-box.ai-is-error .ai-status-text,
+.ai-error-msg {
+  color: var(--danger);
+}
+
+.ai-retry-btn {
+  margin-top: 10px;
+  min-height: 46px;
+  border-radius: 999px;
+  border-color: var(--brand-outline);
+  color: var(--ink);
+  background: #FFFFFF;
+}
+
+/* ==================== BELOW THE FOLD ==================== */
+.alt-block {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  gap: 12px;
+}
+
+.field-label {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.input {
+  border: 1.5px solid #C8DACF;
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: #FFFFFF;
+  color: var(--ink);
+}
+
+.input:focus-visible {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(30, 158, 74, 0.18);
+}
+
+select.input {
+  border-radius: 14px;
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover {
+  background: var(--brand-dark);
+}
+
+.btn-search {
+  border-radius: 999px;
+  padding: 0 20px;
+}
+
+#btn-pick-image {
+  min-height: 48px;
+  border-radius: 999px;
+  border: 1.5px solid #BBD3C5;
+  background: #FFFFFF;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+#btn-pick-image:hover {
+  background: #F4FAF6;
+  border-color: var(--brand-outline);
+}
+
+.samples {
+  margin-top: 28px;
+}
+
+.section-title {
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.section-note {
+  color: var(--ink-3);
+}
+
+.sample-tile {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #FFFFFF;
+}
+
+.sample-tile:hover {
+  border-color: #9BC4AA;
+}
+
+.sample-photo {
+  background: #F6FAF7;
+}
+
+/* ==================== BOTTOM NAV ==================== */
+.bottom-nav {
+  background: #FFFFFF;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-top: 0;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -4px 18px rgba(15, 51, 38, 0.08);
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+}
+
+.nav-btn {
+  position: relative;
+  min-height: 54px;
+  padding: 4px 4px 10px;
+  gap: 3px;
+  color: #465750;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nav-pill {
+  width: 36px;
+  height: 26px;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.nav-btn .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.nav-btn.active {
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.nav-btn.active .nav-pill {
+  background: transparent;
+  color: var(--brand);
+}
+
+.nav-btn.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 44px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: var(--brand);
+  transform: translateX(-50%);
+}
+
+/* ==================== AI RESULT SHEET (SCOPED) ==================== */
+#result-sheet:has(.ai-result) {
+  background: #FFFFFF;
+}
+
+#result-sheet:has(.ai-result) .sheet-header {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+  background: var(--brand);
+  border-bottom: 0;
+  color: #FFFFFF;
+}
+
+#result-sheet:has(.ai-result) #sheet-back {
+  background: transparent;
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+#result-sheet:has(.ai-result) #sheet-back .icon {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.5;
+}
+
+#result-sheet:has(.ai-result) #sheet-title {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+#result-sheet:has(.ai-result) .sheet-body {
+  background: #FFFFFF;
+}
+
+#result-sheet:has(.ai-result) .sheet-inner {
+  max-width: 540px;
+  padding: 0 0 calc(28px + env(safe-area-inset-bottom));
+}
+
+#result-sheet:has(.ai-result) .sheet-footer {
+  display: none;
+}
+
+/* ==================== AI RESULT SHARED ==================== */
+.ai-result {
+  gap: 0;
+  background: #FFFFFF;
+}
+
+.ai-photo-wrap {
+  width: 100%;
+  /* ใกล้สี่เหลี่ยมจัตุรัส เพื่อให้เห็นกลางภาพส่วนที่ AI วิเคราะห์จริง */
+  height: clamp(235px, min(92vw, 44vh), 360px);
+  max-height: 360px;
+  border-radius: 0;
+  border: 0;
+  background: #E8ECEA;
+  overflow: hidden;
+}
+
+.ai-result:has(.ai-uncertain-box) .ai-photo-wrap {
+  height: clamp(195px, 56vw, 240px);
+  max-height: 240px;
+}
+
+.ai-photo {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+.ai-result-sheet-card {
+  position: relative;
+  z-index: 2;
+  margin-top: -20px;
+  border-radius: 24px 24px 0 0;
+  background: #FFFFFF;
+  padding: 0 0 8px;
+}
+
+.ai-result:has(.ai-uncertain-box) .ai-result-sheet-card {
+  margin-top: 0;
+  border-radius: 0;
+  padding: 18px 18px 8px;
+}
+
+/* ==================== AI BIN CARD (RESULT STATE) ==================== */
+.ai-bin-card {
+  background: transparent;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  padding: 0;
+  color: var(--ink);
+  gap: 0;
+  overflow: hidden;
+}
+
+.ai-bin-top {
+  display: grid;
+  grid-template-columns: minmax(112px, 39%) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  background: var(--c);
+  border-radius: 24px 24px 0 0;
+  overflow: hidden;
+}
+
+.ai-bin-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 8px 6px 14px;
+  background: #FFFFFF;
+  border-radius: 24px 28px 0 0;
+}
+
+.ai-bin-visual::before {
+  content: "";
+  position: absolute;
+  width: 84px;
+  height: 44px;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--c-tint);
+  z-index: 0;
+}
+
+.ai-bin-visual svg {
+  position: relative;
+  z-index: 1;
+  width: 90px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ai-bin-headings {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ai-bin-banner {
+  background: var(--c);
+  color: var(--c-on);
+  padding: 16px 14px 14px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 76px;
+}
+
+.ai-bin-name {
+  margin: 0;
+  font-size: clamp(24px, 7.6vw, 36px);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--c-on);
+  overflow-wrap: break-word;
+}
+
+.ai-bin-kind-wrap {
+  flex: 1;
+  background: #FFFFFF;
+  border-radius: 0 24px 0 0;
+  padding: 10px 10px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.ai-bin-kind {
+  margin: 0;
+  font-size: clamp(20px, 5.8vw, 24px);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--c-label);
+}
+
+.ai-item-block {
+  padding: 10px 20px 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ai-item-name {
+  margin: 0;
+  font-size: clamp(18px, 5.2vw, 20px);
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.ai-confidence {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: var(--c-tint);
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-confidence-pct {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--c-label);
+}
+
+.ai-section-rule {
+  height: 1px;
+  margin: 16px 20px;
+  background: #E2EAE5;
+}
+
+/* ==================== PREP TIP ==================== */
+.ai-tip-box {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0 22px 18px;
+  text-align: center;
+}
+
+.ai-tip-title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ai-tip-text {
+  margin: 0 auto;
+  max-width: 24em;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: #2B453C;
+}
+
+/* ==================== FOOTER BUTTONS & PICKER ==================== */
+.ai-footer-actions {
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-result:has(.ai-uncertain-box) .ai-footer-actions {
+  padding: 14px 0 0;
+}
+
+.ai-btn-next {
+  width: 100%;
+  min-height: 58px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #FFFFFF;
+  font-size: clamp(18px, 5.2vw, 21px);
+  font-weight: 800;
+  gap: 10px;
+  box-shadow: 0 8px 20px -6px rgba(30, 158, 74, 0.45);
+}
+
+.ai-btn-next:hover {
+  background: var(--brand-dark);
+}
+
+.ai-btn-next svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+.ai-btn-retake-outline {
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 20px;
+  border: 1.5px solid var(--brand-outline);
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: clamp(17px, 4.8vw, 19px);
+  font-weight: 700;
+  gap: 10px;
+}
+
+.ai-btn-retake-outline:hover {
+  background: #F2FAF5;
+  border-color: var(--brand);
+}
+
+.ai-btn-retake-outline svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.ai-pick-details {
+  padding: 12px 20px 4px;
+}
+
+.ai-result:has(.ai-uncertain-box) .ai-pick-details {
+  padding: 12px 0 4px;
+}
+
+.ai-pick-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--brand);
+  font-size: 16.5px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+  text-align: center;
+}
+
+.ai-pick-summary::-webkit-details-marker {
+  display: none;
+}
+
+.ai-pick-summary:hover {
+  color: var(--brand-dark);
+}
+
+.ai-pick-body {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ai-pick-sublabel {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+/* ==================== UNSURE SCREEN ==================== */
+.ai-uncertain-box {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+
+.ai-uncertain-title {
+  margin: 0 0 16px;
+  font-size: clamp(20px, 5.8vw, 23px);
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--ink);
+}
+
+.ai-top3-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ai-choice-btn {
+  width: 100%;
+  min-height: 82px;
+  padding: 10px 14px 10px 12px;
+  border-radius: 18px;
+  border: 2px solid var(--c);
+  background: var(--c-tint-soft);
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.08s ease, background-color 0.15s ease;
+}
+
+.ai-choice-btn:hover {
+  background: var(--c-tint);
+}
+
+.ai-choice-btn:active {
+  transform: scale(0.985);
+}
+
+.ai-choice-btn.ai-is-selected {
+  background: var(--c-tint);
+  box-shadow: 0 0 0 2px rgba(23, 51, 42, 0.08);
+}
+
+.ai-choice-bin-icon {
+  width: 54px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.ai-choice-bin-icon svg {
+  width: 54px;
+  height: auto;
+  max-height: 62px;
+  display: block;
+}
+
+.ai-choice-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ai-choice-label {
+  font-size: clamp(16.5px, 4.7vw, 19px);
+  font-weight: 800;
+  line-height: 1.28;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.ai-choice-sub {
+  font-size: clamp(14px, 4vw, 16px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--c-label);
+}
+
+.ai-choice-pct-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+
+.ai-choice-vdivider {
+  width: 1px;
+  height: 44px;
+  background: rgba(23, 51, 42, 0.18);
+  flex: none;
+}
+
+.ai-choice-pct {
+  min-width: 52px;
+  text-align: right;
+  font-size: clamp(20px, 6vw, 24px);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Compact choice buttons inside expanded full-list groups */
+.ai-all-groups .ai-choice-btn {
+  min-height: 54px;
+  padding: 8px 12px;
+  border-width: 1.5px;
+  border-radius: 14px;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.ai-all-groups .ai-choice-bin-icon {
+  width: 36px;
+  height: 42px;
+}
+
+.ai-all-groups .ai-choice-bin-icon svg {
+  width: 34px;
+  max-height: 42px;
+}
+
+.ai-all-groups .ai-choice-label {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ai-all-groups .ai-choice-sub {
+  font-size: 13px;
+}
+
+.ai-all-groups .ai-choice-vdivider {
+  height: 26px;
+}
+
+.ai-all-groups .ai-choice-pct {
+  min-width: 40px;
+  font-size: 15px;
+}
+
+.ai-all-details {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.ai-all-summary {
+  min-height: 44px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--brand-outline);
+}
+
+.ai-group-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-ink);
+  background: var(--c-tint);
+  border-left: 4px solid var(--c);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.ai-group-items {
+  gap: 8px;
+}
+
+/* ==================== LOADING / NO-TRASH / ERROR STATES ==================== */
+.ai-loading-panel {
+  position: relative;
+  z-index: 2;
+  margin: -20px 0 0;
+  padding: 28px 20px 24px;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: #FFFFFF;
+}
+
+.ai-spinner {
+  width: 38px;
+  height: 38px;
+  border: 3.5px solid #DCEBE2;
+  border-top-color: var(--brand);
+}
+
+.ai-loading-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ai-loading-sub {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.ai-alert-box {
+  margin: 0;
+  padding: 22px 20px 18px;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: #FFFFFF;
+  text-align: center;
+}
+
+.ai-result > .ai-alert-box {
+  position: relative;
+  z-index: 2;
+  margin-top: -20px;
+}
+
+.ai-alert-badge {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 999px;
+  background: var(--danger-tint);
+  color: var(--danger);
+  display: grid;
+  place-items: center;
+}
+
+.ai-alert-badge svg {
+  width: 28px;
+  height: 28px;
+}
+
+.ai-alert-title {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--danger);
+}
+
+.ai-alert-desc {
+  margin: 8px auto 0;
+  max-width: 24em;
+  font-size: 15px;
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+
+.ai-disclaimer {
+  margin: 10px 20px 4px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-btn-primary,
+  .ai-btn-outline,
+  #view-scan .scan-hero,
+  .ai-choice-btn,
+  .ai-spinner {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+</style>
 <script type="module">
   // ค่าคงที่สำหรับโมเดล CLIP และเกณฑ์ความมั่นใจ
   const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
@@ -4690,6 +5994,157 @@
   }
 
   // สร้างกล่องแสดงรูปภาพที่ถ่าย
+  function createBinIllustration(binKey) {
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const palettes = {
+      green: { base: "#2E9E44", lid: "#39B452", rim: "#268B3A", dark: "#1C6E2C", light: "#87E39A" },
+      yellow: { base: "#FFC21A", lid: "#FFD242", rim: "#F0B000", dark: "#BF8800", light: "#FFF1AA" },
+      blue: { base: "#1E86E5", lid: "#3898F0", rim: "#1874C9", dark: "#11589C", light: "#98CEFF" },
+      red: { base: "#E5322D", lid: "#F14A45", rim: "#CD2722", dark: "#9E1B17", light: "#FFA9A6" }
+    };
+    const p = palettes[binKey] || palettes.blue;
+
+    const el = (tag, attrs) => {
+      const node = document.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, String(v));
+        }
+      }
+      return node;
+    };
+
+    const svg = el("svg", {
+      viewBox: "0 0 100 126",
+      "aria-hidden": "true",
+      focusable: "false"
+    });
+
+    // เงาใต้ถัง
+    svg.appendChild(el("ellipse", { cx: 50, cy: 119, rx: 32, ry: 4.8, fill: "#17332A", opacity: "0.12" }));
+
+    // ฝาถังและช่องมือจับ
+    svg.appendChild(el("path", {
+      d: "M24 31L30 15Q32 11 37 11H63Q68 11 70 15L76 31Z",
+      fill: p.lid
+    }));
+    svg.appendChild(el("path", {
+      d: "M31 17Q33 14 38 14H54",
+      fill: "none",
+      stroke: p.light,
+      "stroke-width": "2.4",
+      "stroke-linecap": "round",
+      opacity: "0.8"
+    }));
+    svg.appendChild(el("rect", { x: 39, y: 19, width: 22, height: 4.5, rx: 2.2, fill: p.dark }));
+
+    // ขอบฝาถัง
+    svg.appendChild(el("rect", { x: 14, y: 29, width: 72, height: 10, rx: 5, fill: p.rim }));
+
+    // ตัวถังทรงสอบพร้อมไฮไลต์และเงา
+    svg.appendChild(el("path", {
+      d: "M19 39H81L76 112Q75.5 118 69.5 118H30.5Q24.5 118 24 112Z",
+      fill: p.base
+    }));
+    svg.appendChild(el("path", { d: "M19 39H81L80.5 45H19.5Z", fill: p.dark, opacity: "0.3" }));
+    svg.appendChild(el("path", { d: "M25 46H32L35 111H29Z", fill: "#FFFFFF", opacity: "0.2" }));
+    svg.appendChild(el("path", { d: "M68 46H75L71 111H65Z", fill: p.dark, opacity: "0.18" }));
+
+    // สัญลักษณ์หน้าถังตามประเภทขยะ
+    if (binKey === "green") {
+      svg.appendChild(el("path", { d: "M50 92c-11-3-16-12-13-22 9 2 14 8 15 18z", fill: "#FFFFFF" }));
+      svg.appendChild(el("path", { d: "M50 92c-2-12 6-22 17-24 2 11-5 21-17 24z", fill: "#FFFFFF" }));
+      svg.appendChild(el("path", {
+        d: "M50 91L61 75",
+        fill: "none",
+        stroke: p.base,
+        "stroke-width": "2.2",
+        "stroke-linecap": "round"
+      }));
+      svg.appendChild(el("path", {
+        d: "M49 91L41 77",
+        fill: "none",
+        stroke: p.base,
+        "stroke-width": "1.9",
+        "stroke-linecap": "round"
+      }));
+      svg.appendChild(el("path", {
+        d: "M50 91v6",
+        fill: "none",
+        stroke: "#FFFFFF",
+        "stroke-width": "2.4",
+        "stroke-linecap": "round"
+      }));
+    } else if (binKey === "yellow") {
+      const g = el("g", {
+        fill: "none",
+        stroke: "#FFFFFF",
+        "stroke-width": "4.2",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      });
+      g.appendChild(el("path", { d: "M43 74L50 63L58 75" }));
+      g.appendChild(el("path", { d: "M60 80L66 91H53" }));
+      g.appendChild(el("path", { d: "M46 91H34L40 80" }));
+      svg.appendChild(g);
+      svg.appendChild(el("polygon", { points: "60,78 61,70 53,75", fill: "#FFFFFF" }));
+      svg.appendChild(el("polygon", { points: "50,91 57,96 57,86", fill: "#FFFFFF" }));
+      svg.appendChild(el("polygon", { points: "41,77 34,81 42,85", fill: "#FFFFFF" }));
+    } else if (binKey === "red") {
+      svg.appendChild(el("path", {
+        d: "M50 63L67 92.5H33Z",
+        fill: "none",
+        stroke: "#FFFFFF",
+        "stroke-width": "3.4",
+        "stroke-linejoin": "round"
+      }));
+      svg.appendChild(el("line", {
+        x1: 50,
+        y1: 73,
+        x2: 50,
+        y2: 83,
+        stroke: "#FFFFFF",
+        "stroke-width": "3.4",
+        "stroke-linecap": "round"
+      }));
+      svg.appendChild(el("circle", { cx: 50, cy: 87.8, r: 2, fill: "#FFFFFF" }));
+    } else {
+      svg.appendChild(el("circle", { cx: 58, cy: 65, r: 3.8, fill: "#FFFFFF" }));
+      svg.appendChild(el("path", {
+        d: "M53 71h9c2 0 3 1.4 3 3.4v10.5h-2.5V96h-3V86h-2v10h-3V81.5l-6.5-3.2 1.2-2.6 5.3 2.4V74c0-1.6 1-3 2.5-3z",
+        fill: "#FFFFFF"
+      }));
+      svg.appendChild(el("circle", { cx: 41.5, cy: 76.5, r: 1.8, fill: "#FFFFFF" }));
+      svg.appendChild(el("path", {
+        d: "M35 81h12l-1.5 15h-9z",
+        fill: "none",
+        stroke: "#FFFFFF",
+        "stroke-width": "2.2",
+        "stroke-linejoin": "round"
+      }));
+      svg.appendChild(el("line", {
+        x1: 39,
+        y1: 85,
+        x2: 39.5,
+        y2: 92,
+        stroke: "#FFFFFF",
+        "stroke-width": "1.6",
+        "stroke-linecap": "round"
+      }));
+      svg.appendChild(el("line", {
+        x1: 43,
+        y1: 85,
+        x2: 42.5,
+        y2: 92,
+        stroke: "#FFFFFF",
+        "stroke-width": "1.6",
+        "stroke-linecap": "round"
+      }));
+    }
+
+    return svg;
+  }
+
   function createPhotoPreview(imageUrl) {
     const wrap = createEl("div", "ai-photo-wrap");
     const img = createEl("img", "ai-photo");
@@ -4700,18 +6155,77 @@
   }
 
   // สร้างปุ่มถ่ายชิ้นใหม่และหมายเหตุท้ายหน้าผลลัพธ์
-  function appendResultFooter(root) {
-    const retakeBtn = createEl("button", "btn btn-primary btn-block ai-btn");
+  function appendResultFooter(root, options = {}) {
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const variant = options.variant || "primary";
+    const label = options.label || "ถ่ายชิ้นต่อไป";
+    const showDisclaimer = options.showDisclaimer !== false;
+
+    const actionsWrap = createEl("div", "ai-footer-actions");
+    const btnClass = variant === "outline"
+      ? "btn btn-block ai-btn ai-btn-retake-outline"
+      : "btn btn-block ai-btn ai-btn-next";
+
+    const retakeBtn = createEl("button", btnClass);
     retakeBtn.type = "button";
-    retakeBtn.appendChild(createIcon("camera"));
-    retakeBtn.appendChild(document.createTextNode("ถ่ายชิ้นใหม่"));
+
+    if (variant === "outline") {
+      const svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      const arc = document.createElementNS(SVG_NS, "path");
+      arc.setAttribute("d", "M20 12a8 8 0 1 1-2.34-5.66L20 8.5");
+      arc.setAttribute("fill", "none");
+      arc.setAttribute("stroke", "currentColor");
+      arc.setAttribute("stroke-width", "2.2");
+      arc.setAttribute("stroke-linecap", "round");
+      arc.setAttribute("stroke-linejoin", "round");
+      const head = document.createElementNS(SVG_NS, "path");
+      head.setAttribute("d", "M20 4v4.5h-4.5");
+      head.setAttribute("fill", "none");
+      head.setAttribute("stroke", "currentColor");
+      head.setAttribute("stroke-width", "2.2");
+      head.setAttribute("stroke-linecap", "round");
+      head.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(arc);
+      svg.appendChild(head);
+      retakeBtn.appendChild(svg);
+    } else {
+      const svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("viewBox", "0 0 36 30");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      const body = document.createElementNS(SVG_NS, "path");
+      body.setAttribute("d", "M12 2.5h12l2.6 3.5H31a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4h4.4L12 2.5z");
+      body.setAttribute("fill", "currentColor");
+      const lens = document.createElementNS(SVG_NS, "circle");
+      lens.setAttribute("cx", "18");
+      lens.setAttribute("cy", "17");
+      lens.setAttribute("r", "6.2");
+      lens.setAttribute("fill", "#1E9E4A");
+      const inner = document.createElementNS(SVG_NS, "circle");
+      inner.setAttribute("cx", "18");
+      inner.setAttribute("cy", "17");
+      inner.setAttribute("r", "3");
+      inner.setAttribute("fill", "currentColor");
+      svg.appendChild(body);
+      svg.appendChild(lens);
+      svg.appendChild(inner);
+      retakeBtn.appendChild(svg);
+    }
+
+    retakeBtn.appendChild(document.createTextNode(label));
     retakeBtn.addEventListener("click", () => {
       if (uiRefs.cameraInput) uiRefs.cameraInput.click();
     });
-    root.appendChild(retakeBtn);
 
-    const note = createEl("p", "ai-disclaimer", "ผลเป็นการประเมินของ AI อาจผิดได้");
-    root.appendChild(note);
+    actionsWrap.appendChild(retakeBtn);
+    root.appendChild(actionsWrap);
+
+    if (showDisclaimer) {
+      root.appendChild(createEl("p", "ai-disclaimer", "ผลเป็นการประเมินของ AI อาจผิดได้"));
+    }
   }
 
   // แสดงสถานะรอโมเดลหรือกำลังวิเคราะห์ใน #result-container
@@ -4782,17 +6296,20 @@
     const btn = createEl("button", `ai-choice-btn bin-${item.bin}${isSelected ? " ai-is-selected" : ""}`);
     btn.type = "button";
 
-    const main = createEl("span", "ai-choice-main");
-    main.appendChild(createEl("span", "ai-bin-dot"));
+    const binIcon = createEl("span", "ai-choice-bin-icon");
+    binIcon.appendChild(createBinIllustration(item.bin));
+    btn.appendChild(binIcon);
 
-    const textWrap = createEl("span");
+    const textWrap = createEl("span", "ai-choice-text");
     textWrap.appendChild(createEl("span", "ai-choice-label", item.th));
-    textWrap.appendChild(createEl("span", "ai-choice-sub", `${binInfo.name} · ${binInfo.kind}`));
-    main.appendChild(textWrap);
-    btn.appendChild(main);
+    textWrap.appendChild(createEl("span", "ai-choice-sub", binInfo.name));
+    btn.appendChild(textWrap);
 
     if (typeof score === "number") {
-      btn.appendChild(createEl("span", "ai-choice-pct", `${Math.round(score * 100)}%`));
+      const pctWrap = createEl("span", "ai-choice-pct-wrap");
+      pctWrap.appendChild(createEl("span", "ai-choice-vdivider"));
+      pctWrap.appendChild(createEl("span", "ai-choice-pct", `${Math.round(score * 100)}%`));
+      btn.appendChild(pctWrap);
     }
 
     btn.addEventListener("click", () => onPick(item));
@@ -4800,43 +6317,60 @@
   }
 
   // สร้างส่วน "ไม่ใช่? เลือกเอง" (3 อันดับแรก + รายการทั้งหมดแบบพับได้)
-  function createManualPickerSection(top3Waste, scoreMap, selectedItem, onPick) {
-    const section = createEl("div", "ai-pick-section");
-    section.appendChild(createEl("p", "ai-pick-heading", "ไม่ใช่? เลือกเอง"));
+  function createManualPickerSection(top3Waste, scoreMap, selectedItem, onPick, options = {}) {
+    const includeTop3 = options.includeTop3 !== false;
+    const summaryLabel = options.summaryLabel || "ไม่ใช่? เลือกเอง";
 
-    const top3Wrap = createEl("div", "ai-top3-list");
-    for (const entry of top3Waste) {
-      const isSelected = selectedItem && selectedItem.en === entry.item.en;
-      top3Wrap.appendChild(createChoiceButton(entry.item, entry.score, isSelected, onPick));
-    }
-    section.appendChild(top3Wrap);
-
-    // รายการทั้งหมดแบบพับได้ แยกกลุ่มตามสีถัง
-    const details = createEl("details", "ai-all-details");
-    const summary = createEl("summary", "ai-all-summary");
-    summary.appendChild(createEl("span", "", `ดูรายการขยะทั้งหมด (${LABELS.length} ชนิด)`));
-    summary.appendChild(createIcon("search"));
+    const details = createEl("details", "ai-pick-details");
+    const summary = createEl("summary", "ai-pick-summary", summaryLabel);
     details.appendChild(summary);
 
-    const groupsWrap = createEl("div", "ai-all-groups");
-    for (const binKey of BIN_ORDER) {
-      const binInfo = BINS[binKey];
-      const group = createEl("div");
-      group.appendChild(createEl("p", `ai-group-title bin-${binKey}`, `${binInfo.name} (${binInfo.kind})`));
+    const body = createEl("div", "ai-pick-body");
 
-      const list = createEl("div", "ai-group-items");
-      for (const item of LABELS) {
-        if (item.bin !== binKey) continue;
-        const isSelected = selectedItem && selectedItem.en === item.en;
-        list.appendChild(createChoiceButton(item, scoreMap.get(item.en), isSelected, onPick));
+    if (includeTop3 && top3Waste && top3Waste.length > 0) {
+      body.appendChild(createEl("p", "ai-pick-sublabel", "ตัวเลือกที่ใกล้เคียง"));
+      const top3Wrap = createEl("div", "ai-top3-list");
+      for (const entry of top3Waste) {
+        const isSelected = selectedItem && selectedItem.en === entry.item.en;
+        top3Wrap.appendChild(createChoiceButton(entry.item, entry.score, isSelected, onPick));
       }
-      group.appendChild(list);
-      groupsWrap.appendChild(group);
+      body.appendChild(top3Wrap);
     }
 
-    details.appendChild(groupsWrap);
-    section.appendChild(details);
-    return section;
+    const buildGroups = () => {
+      const groupsWrap = createEl("div", "ai-all-groups");
+      for (const binKey of BIN_ORDER) {
+        const binInfo = BINS[binKey];
+        const kindLabel = binInfo.kind.startsWith("ขยะ") ? binInfo.kind : `ขยะ${binInfo.kind}`;
+        const group = createEl("div");
+        group.appendChild(createEl("p", `ai-group-title bin-${binKey}`, `${binInfo.name} (${kindLabel})`));
+
+        const list = createEl("div", "ai-group-items");
+        for (const item of LABELS) {
+          if (item.bin !== binKey) continue;
+          const isSelected = selectedItem && selectedItem.en === item.en;
+          list.appendChild(createChoiceButton(item, scoreMap.get(item.en), isSelected, onPick));
+        }
+        group.appendChild(list);
+        groupsWrap.appendChild(group);
+      }
+      return groupsWrap;
+    };
+
+    if (includeTop3) {
+      const allDetails = createEl("details", "ai-all-details");
+      const allSummary = createEl("summary", "ai-all-summary");
+      allSummary.appendChild(createEl("span", "", `ดูรายการขยะทั้งหมด (${LABELS.length} ชนิด)`));
+      allSummary.appendChild(createIcon("search"));
+      allDetails.appendChild(allSummary);
+      allDetails.appendChild(buildGroups());
+      body.appendChild(allDetails);
+    } else {
+      body.appendChild(buildGroups());
+    }
+
+    details.appendChild(body);
+    return details;
   }
 
   // เรนเดอร์ผลลัพธ์ลงใน #result-container (รองรับทั้งผล AI, ไม่แน่ใจ, ไม่พบขยะ และเลือกเอง)
@@ -4856,6 +6390,7 @@
     const root = createEl("div", "ai-result");
     root.appendChild(createPhotoPreview(imageUrl));
 
+    const sheetCard = createEl("div", "ai-result-sheet-card");
     const handleManualPick = (pickedItem) => {
       renderAnalysisResult(reqId, imageUrl, ranked, pickedItem);
     };
@@ -4863,6 +6398,9 @@
     // กรณีชนะด้วย label ที่ไม่ใช่ขยะ และผู้ใช้ยังไม่ได้เลือกเอง
     if (!manualItem && overallTop.item.nonWaste) {
       const alertBox = createEl("div", "ai-alert-box");
+      const alertBadge = createEl("div", "ai-alert-badge");
+      alertBadge.appendChild(createIcon("alert"));
+      alertBox.appendChild(alertBadge);
       alertBox.appendChild(createEl("p", "ai-alert-title", "ไม่พบขยะ ลองถ่ายใหม่"));
       alertBox.appendChild(
         createEl(
@@ -4871,10 +6409,17 @@
           `ภาพนี้ดูคล้าย "${overallTop.item.th}" ลองวางขยะ 1 ชิ้นให้อยู่กลางภาพในที่แสงสว่างเพียงพอแล้วถ่ายอีกครั้ง`
         )
       );
-      root.appendChild(alertBox);
+      sheetCard.appendChild(alertBox);
 
-      root.appendChild(createManualPickerSection(top3Waste, scoreMap, null, handleManualPick));
-      appendResultFooter(root);
+      appendResultFooter(sheetCard, { variant: "primary", label: "ถ่ายชิ้นใหม่", showDisclaimer: false });
+      sheetCard.appendChild(
+        createManualPickerSection(top3Waste, scoreMap, null, handleManualPick, {
+          includeTop3: true,
+          summaryLabel: "ไม่ใช่? เลือกเอง"
+        })
+      );
+      sheetCard.appendChild(createEl("p", "ai-disclaimer", "ผลเป็นการประเมินของ AI อาจผิดได้"));
+      root.appendChild(sheetCard);
       container.appendChild(root);
       return;
     }
@@ -4900,61 +6445,93 @@
     const bestItem = binBestItem[bestBin];
     const isUncertain = !manualItem && bestBinScore < MIN_BIN_CONFIDENCE;
 
-    // กรณี AI ไม่แน่ใจ แสดงกล่องเลือกด่วน 3 อันดับแรก
+    // กรณี AI ไม่แน่ใจ แสดงรายการเลือก 3 อันดับแรก โดยยังไม่แสดงการ์ดสีถังจนกว่าผู้ใช้จะเลือก
     if (isUncertain) {
       const uncertainBox = createEl("div", "ai-uncertain-box");
-      uncertainBox.appendChild(createEl("p", "ai-uncertain-title", "AI ไม่แน่ใจ"));
-      uncertainBox.appendChild(
-        createEl("p", "ai-uncertain-sub", "ภาพนี้อาจตรงกับขยะหลายชนิด กดเลือกตัวเลือกที่ตรงกับของจริงได้เลย")
-      );
+      uncertainBox.dataset.topBin = bestBin;
+      uncertainBox.appendChild(createEl("h2", "ai-uncertain-title", "AI ไม่แน่ใจ ช่วยเลือกหน่อย"));
+
       const quickList = createEl("div", "ai-top3-list");
       for (const entry of top3Waste) {
         quickList.appendChild(createChoiceButton(entry.item, entry.score, false, handleManualPick));
       }
       uncertainBox.appendChild(quickList);
-      root.appendChild(uncertainBox);
+      sheetCard.appendChild(uncertainBox);
+
+      appendResultFooter(sheetCard, { variant: "outline", label: "ถ่ายใหม่", showDisclaimer: false });
+      sheetCard.appendChild(
+        createManualPickerSection(top3Waste, scoreMap, null, handleManualPick, {
+          includeTop3: false,
+          summaryLabel: `ดูรายการขยะทั้งหมด (${LABELS.length} ชนิด)`
+        })
+      );
+      sheetCard.appendChild(createEl("p", "ai-disclaimer", "ผลเป็นการประเมินของ AI อาจผิดได้"));
+      root.appendChild(sheetCard);
+      container.appendChild(root);
+      return;
     }
 
-    // การ์ดใหญ่สีตามถังพร้อมรูปถัง ชื่อถัง ประเภท ชื่อขยะ และความมั่นใจ
+    // หน้าผลลัพธ์: การ์ดสีตามถังพร้อมรูปถัง ชื่อถัง ประเภทขยะ ชื่อสิ่งของ และความมั่นใจ
     const activeItem = manualItem || bestItem;
     const activeScore = scoreMap.get(activeItem.en) || 0;
     const binInfo = BINS[activeItem.bin];
+    const kindLabel = binInfo.kind.startsWith("ขยะ") ? binInfo.kind : `ขยะ${binInfo.kind}`;
 
     const binCard = createEl("div", `ai-bin-card bin-${activeItem.bin}`);
     const binTop = createEl("div", "ai-bin-top");
 
-    const binFigure = createEl("div", `bin-figure bin-${activeItem.bin}`);
-    binFigure.appendChild(createBinArt());
-    binTop.appendChild(binFigure);
+    const binVisual = createEl("div", "ai-bin-visual");
+    binVisual.appendChild(createBinIllustration(activeItem.bin));
+    binTop.appendChild(binVisual);
 
     const headings = createEl("div", "ai-bin-headings");
-    headings.appendChild(createEl("span", "ai-bin-badge", binInfo.kind));
-    headings.appendChild(createEl("h3", "ai-bin-name", binInfo.name));
+    const banner = createEl("div", "ai-bin-banner");
+    banner.appendChild(createEl("h3", "ai-bin-name", binInfo.name));
+    headings.appendChild(banner);
+
+    const kindWrap = createEl("div", "ai-bin-kind-wrap");
+    kindWrap.appendChild(createEl("p", "ai-bin-kind", kindLabel));
+    headings.appendChild(kindWrap);
+
     binTop.appendChild(headings);
     binCard.appendChild(binTop);
 
-    binCard.appendChild(createEl("div", "ai-bin-divider"));
+    const itemBlock = createEl("div", "ai-item-block");
+    itemBlock.appendChild(createEl("p", "ai-item-name", activeItem.th));
 
-    const itemRow = createEl("div", "ai-item-row");
-    itemRow.appendChild(createEl("p", "ai-item-name", activeItem.th));
-    const confText = manualItem
-      ? `เลือกโดยคุณ (AI ${Math.round(activeScore * 100)}%)`
-      : `มั่นใจเรื่องสีถัง ${Math.round(bestBinScore * 100)}%`;
-    itemRow.appendChild(createEl("span", "ai-confidence", confText));
-    binCard.appendChild(itemRow);
+    const confEl = createEl("span", "ai-confidence");
+    if (manualItem) {
+      confEl.appendChild(createEl("span", "", "เลือกโดยคุณ "));
+      confEl.appendChild(createEl("span", "ai-confidence-pct", `(AI ${Math.round(activeScore * 100)}%)`));
+    } else {
+      confEl.appendChild(createEl("span", "", "มั่นใจเรื่องสีถัง "));
+      confEl.appendChild(createEl("span", "ai-confidence-pct", `${Math.round(bestBinScore * 100)}%`));
+    }
+    itemBlock.appendChild(confEl);
+    binCard.appendChild(itemBlock);
 
-    root.appendChild(binCard);
+    sheetCard.appendChild(binCard);
+    sheetCard.appendChild(createEl("div", "ai-section-rule"));
 
     // วิธีเตรียมก่อนทิ้ง
     const tipBox = createEl("div", "ai-tip-box");
     tipBox.appendChild(createEl("p", "ai-tip-title", "วิธีเตรียมก่อนทิ้ง"));
     tipBox.appendChild(createEl("p", "ai-tip-text", activeItem.tip));
-    root.appendChild(tipBox);
+    sheetCard.appendChild(tipBox);
 
-    // ส่วน "ไม่ใช่? เลือกเอง"
-    root.appendChild(createManualPickerSection(top3Waste, scoreMap, activeItem, handleManualPick));
+    // ปุ่มหลักถ่ายชิ้นต่อไป
+    appendResultFooter(sheetCard, { variant: "primary", label: "ถ่ายชิ้นต่อไป", showDisclaimer: false });
 
-    appendResultFooter(root);
+    // ลิงก์ "ไม่ใช่? เลือกเอง" แบบพับได้ (<details>)
+    sheetCard.appendChild(
+      createManualPickerSection(top3Waste, scoreMap, activeItem, handleManualPick, {
+        includeTop3: true,
+        summaryLabel: "ไม่ใช่? เลือกเอง"
+      })
+    );
+
+    sheetCard.appendChild(createEl("p", "ai-disclaimer", "ผลเป็นการประเมินของ AI อาจผิดได้"));
+    root.appendChild(sheetCard);
     container.appendChild(root);
   }
 
@@ -5035,18 +6612,9 @@
     const viewScan = document.getElementById("view-scan");
     if (!viewScan) return;
 
-    // อัปเดตหัวข้อและคำอธิบายหน้าสแกนเดิม
-    const scanTitle = document.getElementById("scan-title");
-    if (scanTitle) {
-      scanTitle.textContent = "ขยะชิ้นนี้ ลงถังไหน";
-    }
-    const viewLead = viewScan.querySelector(".view-lead");
-    if (viewLead) {
-      viewLead.textContent = "ถ่ายรูปขยะ 1 ชิ้น ให้ AI บอกว่าคืออะไร และต้องทิ้งถังสีไหน";
-    }
+    const SVG_NS = "http://www.w3.org/2000/svg";
 
-    // สร้างกล่องหลักของ AI
-    const card = createEl("div", "ai-card");
+    const actionsWrap = createEl("div", "ai-actions-wrap");
 
     const cameraInput = createEl("input", "ai-file-input");
     cameraInput.type = "file";
@@ -5066,16 +6634,38 @@
     cameraInput.addEventListener("change", onInputChange);
     galleryInput.addEventListener("change", onInputChange);
 
-    // ปุ่มถ่ายรูปและเลือกรูปจากเครื่อง
+    // ปุ่มหลัก "ถ่ายรูปขยะ" และปุ่มรอง "เลือกรูปจากเครื่อง"
     const actions = createEl("div", "ai-actions");
 
-    const btnCamera = createEl("button", "btn btn-primary btn-block ai-btn");
+    const btnCamera = createEl("button", "btn btn-block ai-btn ai-btn-primary");
     btnCamera.type = "button";
-    btnCamera.appendChild(createIcon("camera"));
+
+    const camSvg = document.createElementNS(SVG_NS, "svg");
+    camSvg.setAttribute("viewBox", "0 0 36 30");
+    camSvg.setAttribute("aria-hidden", "true");
+    camSvg.setAttribute("focusable", "false");
+    const camBody = document.createElementNS(SVG_NS, "path");
+    camBody.setAttribute("d", "M12 2.5h12l2.6 3.5H31a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4h4.4L12 2.5z");
+    camBody.setAttribute("fill", "currentColor");
+    const camLens = document.createElementNS(SVG_NS, "circle");
+    camLens.setAttribute("cx", "18");
+    camLens.setAttribute("cy", "17");
+    camLens.setAttribute("r", "6.2");
+    camLens.setAttribute("fill", "#1E9E4A");
+    const camDot = document.createElementNS(SVG_NS, "circle");
+    camDot.setAttribute("cx", "18");
+    camDot.setAttribute("cy", "17");
+    camDot.setAttribute("r", "3");
+    camDot.setAttribute("fill", "currentColor");
+    camSvg.appendChild(camBody);
+    camSvg.appendChild(camLens);
+    camSvg.appendChild(camDot);
+
+    btnCamera.appendChild(camSvg);
     btnCamera.appendChild(document.createTextNode("ถ่ายรูปขยะ"));
     btnCamera.addEventListener("click", () => cameraInput.click());
 
-    const btnGallery = createEl("button", "btn btn-secondary btn-block ai-btn");
+    const btnGallery = createEl("button", "btn btn-block ai-btn ai-btn-outline");
     btnGallery.type = "button";
     btnGallery.appendChild(createIcon("image"));
     btnGallery.appendChild(document.createTextNode("เลือกรูปจากเครื่อง"));
@@ -5083,11 +6673,11 @@
 
     actions.appendChild(btnCamera);
     actions.appendChild(btnGallery);
-    card.appendChild(actions);
-    card.appendChild(cameraInput);
-    card.appendChild(galleryInput);
+    actionsWrap.appendChild(actions);
+    actionsWrap.appendChild(cameraInput);
+    actionsWrap.appendChild(galleryInput);
 
-    // แถบสถานะโหลดโมเดลและข้อความแนะนำ
+    // แถบสถานะโหลดโมเดลแบบเรียบใต้ปุ่มสแกนบาร์โค้ด
     const statusBox = createEl("div", "ai-status-box");
     const statusRow = createEl("div", "ai-status-row");
     const statusText = createEl("span", "ai-status-text", "กำลังโหลดโมเดล AI...");
@@ -5118,29 +6708,24 @@
     statusBox.appendChild(errorEl);
     statusBox.appendChild(retryBtn);
     statusBox.appendChild(metaList);
-    card.appendChild(statusBox);
 
-    // หัวข้อคั่นเหนือกล่องสแกนบาร์โค้ดเดิม
-    const divider = createEl("div", "ai-divider", "หรือสแกนบาร์โค้ดบรรจุภัณฑ์");
-
-    // แทรกกล่อง AI และหัวข้อคั่นใน #view-scan ก่อนปุ่ม #btn-camera-toggle และกล่อง .scan-hero
+    // แทรกปุ่ม AI ก่อน #btn-camera-toggle และกล่องสถานะหลัง #btn-camera-toggle
     const btnCamToggle = document.getElementById("btn-camera-toggle");
-    const scanHero = viewScan.querySelector(".scan-hero");
-    const camAnchor = btnCamToggle && viewScan.contains(btnCamToggle) ? findDirectChild(viewScan, btnCamToggle) : null;
-    const heroAnchor = scanHero && viewScan.contains(scanHero) ? findDirectChild(viewScan, scanHero) : null;
-
-    let insertTarget = camAnchor || heroAnchor;
-    if (camAnchor && heroAnchor && camAnchor !== heroAnchor) {
-      const heroComesFirst = Boolean(heroAnchor.compareDocumentPosition(camAnchor) & Node.DOCUMENT_POSITION_FOLLOWING);
-      insertTarget = heroComesFirst ? heroAnchor : camAnchor;
+    let insertTarget = null;
+    if (btnCamToggle && viewScan.contains(btnCamToggle)) {
+      let node = btnCamToggle;
+      while (node && node.parentElement !== viewScan) {
+        node = node.parentElement;
+      }
+      insertTarget = node;
     }
 
     if (insertTarget) {
-      viewScan.insertBefore(card, insertTarget);
-      viewScan.insertBefore(divider, insertTarget);
+      viewScan.insertBefore(actionsWrap, insertTarget);
+      viewScan.insertBefore(statusBox, insertTarget.nextSibling);
     } else {
-      viewScan.appendChild(card);
-      viewScan.appendChild(divider);
+      viewScan.appendChild(actionsWrap);
+      viewScan.appendChild(statusBox);
     }
 
     uiRefs.cameraInput = cameraInput;
