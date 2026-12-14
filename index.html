@@ -7595,7 +7595,7 @@ select.input {
       const res = await fetch(CLOUD_AI_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: dataUrl, mode: "parts" }),
+        body: JSON.stringify({ image: dataUrl, mode: "parts2" }),
         signal: controller.signal
       });
       let data;
