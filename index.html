@@ -8284,5 +8284,825 @@ select.input {
     initAiModule();
   }
 </script>
+<!-- หน้าแนะนำผู้ใช้ครั้งแรก -->
+<style>
+  .ob-help-btn {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    min-width: 48px;
+    padding: 0 14px;
+    border: 1.5px solid #1E9E4A;
+    border-radius: 999px;
+    background: #E5F6E9;
+    color: #146C3A;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+  .ob-help-btn:hover { background: #D3F0DA; }
+  .ob-help-btn:active { transform: scale(0.97); }
+  .ob-help-icon { width: 18px; height: 18px; flex-shrink: 0; display: block; }
+
+  .ob-sheet,
+  .ob-card {
+    padding: 0;
+    border: none;
+    background: #FFFFFF;
+    color: #1A241E;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.4;
+    box-sizing: border-box;
+    max-height: 92vh;
+    max-height: 92dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .ob-sheet::backdrop,
+  .ob-card::backdrop {
+    background: rgba(15, 23, 18, 0.56);
+    animation: ob-fade-in 0.2s ease-out;
+  }
+  .ob-sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    margin: auto auto 0 auto;
+    width: 100%;
+    max-width: min(100vw, 480px);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.2);
+  }
+  .ob-sheet[open] { animation: ob-slide-up 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+  .ob-card {
+    margin: auto;
+    width: calc(100% - 32px);
+    max-width: 360px;
+    border-radius: 20px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.24);
+  }
+  .ob-card[open] { animation: ob-pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+  .ob-sheet-inner {
+    width: 100%;
+    padding: 10px 16px max(14px, env(safe-area-inset-bottom));
+    box-sizing: border-box;
+  }
+  .ob-handle { width: 40px; height: 4px; margin: 0 auto 6px; border-radius: 999px; background: #CBD5E1; }
+  .ob-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .ob-title {
+    margin: 0;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #146C3A;
+    flex: 1;
+    min-width: 0;
+  }
+  .ob-title:focus { outline: none; }
+  @media (max-width: 340px) { .ob-title { font-size: 20px; } }
+  .ob-skip-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    min-width: 48px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: #475569;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ob-skip-btn:hover { background: #F1F5F9; color: #1E293B; }
+  .ob-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .ob-frame { border-radius: 14px; overflow: hidden; border: 1.5px solid transparent; box-sizing: border-box; }
+  .ob-frame-good { background: #E5F6E9; border-color: #9EE0B2; }
+  .ob-frame-bad { background: #FEECEC; border-color: #F6B8B8; }
+  .ob-svg-compare { display: block; width: 100%; height: auto; aspect-ratio: 160 / 102; }
+  .ob-tips { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .ob-tip-item { display: flex; align-items: flex-start; gap: 10px; font-size: 16px; line-height: 1.35; color: #1F2937; }
+  .ob-tip-icon { width: 24px; height: 24px; flex-shrink: 0; margin-top: 1px; display: block; }
+  .ob-tip-text { flex: 1; min-width: 0; }
+  .ob-actions { display: flex; flex-direction: column; gap: 8px; }
+  .ob-btn {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+  .ob-btn:active { transform: scale(0.985); }
+  .ob-btn-primary { border: 2px solid #1E9E4A; background: #1E9E4A; color: #FFFFFF; }
+  .ob-btn-primary:hover { background: #146C3A; border-color: #146C3A; }
+  .ob-btn-secondary { border: 2px solid #1E9E4A; background: #FFFFFF; color: #146C3A; }
+  .ob-btn-secondary:hover { background: #E5F6E9; }
+  .ob-card-inner {
+    width: 100%;
+    padding: 20px 18px 18px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .ob-mascot-wrap { margin-bottom: 10px; }
+  .ob-mascot-svg { display: block; width: 96px; height: 84px; }
+  .ob-speech {
+    position: relative;
+    width: 100%;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border-radius: 14px;
+    background: #E5F6E9;
+    border: 1.5px solid #9EE0B2;
+    box-sizing: border-box;
+  }
+  .ob-speech::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 14px;
+    height: 14px;
+    background: #E5F6E9;
+    border-top: 1.5px solid #9EE0B2;
+    border-left: 1.5px solid #9EE0B2;
+  }
+  .ob-card-title { margin: 0; font-family: inherit; font-size: 22px; font-weight: 800; line-height: 1.25; color: #146C3A; }
+  .ob-card-desc { margin: 0 0 16px; font-size: 16px; line-height: 1.45; color: #1F2937; }
+  .ob-card-actions { width: 100%; }
+  .ob-help-btn:focus-visible,
+  .ob-skip-btn:focus-visible,
+  .ob-btn:focus-visible { outline: 3px solid #146C3A; outline-offset: 2px; }
+  .ob-btn-primary:focus-visible { outline-color: #0B4A27; }
+
+  @keyframes ob-slide-up { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes ob-pop-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+  @keyframes ob-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ob-sheet[open],
+    .ob-card[open],
+    .ob-sheet::backdrop,
+    .ob-card::backdrop { animation: none; }
+    .ob-help-btn,
+    .ob-btn { transition: none; }
+    .ob-help-btn:active,
+    .ob-btn:active { transform: none; }
+  }
+</style>
+<script>
+(function () {
+  "use strict";
+
+  var KEY_ONBOARDING = "yaekthukthang_onboarding_v1";
+  var KEY_TIP = "yaekthukthang_tip_v1";
+
+  var onboardingSeenMem = false;
+  var tipSeenMem = false;
+  var tipOpenedOnce = false;
+  var tipTimerId = null;
+
+  var onboardingDialog = null;
+  var tipDialog = null;
+  var lastFocusedBeforeOnboarding = null;
+  var lastFocusedBeforeTip = null;
+  var skipOnboardingFocusRestore = false;
+  var skipTipFocusRestore = false;
+
+  var resultContainerObserver = null;
+  var resultSheetObserver = null;
+
+  var SVG_HELP_ICON =
+    '<svg class="ob-help-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="2"/>' +
+      '<path d="M9.6 9.3a2.6 2.6 0 0 1 5 .9c0 1.6-2.1 2-2.1 3.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="12.4" cy="17" r="1.2" fill="currentColor"/>' +
+    '</svg>';
+
+  var SVG_GOOD_PHOTO =
+    '<svg class="ob-svg-compare" viewBox="0 0 160 102" role="img" aria-label="ตัวอย่างที่ถูกต้อง: ขวดน้ำพลาสติกใส 1 ใบวางเดี่ยวกลางกรอบ">' +
+      '<rect x="0" y="0" width="160" height="102" fill="#E5F6E9"/>' +
+      '<path d="M18 24V14H28M132 14H142V24M18 78V88H28" fill="none" stroke="#8AD4A1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<ellipse cx="80" cy="87" rx="22" ry="5" fill="#C3E9CE"/>' +
+      '<rect x="72" y="13" width="16" height="8" rx="2.5" fill="#2563EB" stroke="#1E40AF" stroke-width="1.5"/>' +
+      '<rect x="74" y="21" width="12" height="5" fill="#E0F2FE" stroke="#475569" stroke-width="1.5"/>' +
+      '<path d="M74 26 L65 36 C63.5 38 63 40 63 43 V79 C63 83.5 66.5 86 71 86 H89 C93.5 86 97 83.5 97 79 V43 C97 40 96.5 38 95 36 L86 26 Z" fill="#F8FDFF" stroke="#475569" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<rect x="64" y="47" width="32" height="17" fill="#DBEAFE" opacity="0.85"/>' +
+      '<line x1="65" y1="47" x2="95" y2="47" stroke="#93C5FD" stroke-width="1.4"/>' +
+      '<line x1="65" y1="64" x2="95" y2="64" stroke="#93C5FD" stroke-width="1.4"/>' +
+      '<line x1="67" y1="72" x2="93" y2="72" stroke="#CBD5E1" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<line x1="67" y1="78" x2="93" y2="78" stroke="#CBD5E1" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<path d="M69 39 V78" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.9"/>' +
+      '<circle cx="136" cy="79" r="15" fill="#1E9E4A" stroke="#FFFFFF" stroke-width="2.5"/>' +
+      '<path d="M129.5 79.5 L134 84 L143 74.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
+
+  var SVG_BAD_PHOTO =
+    '<svg class="ob-svg-compare" viewBox="0 0 160 102" role="img" aria-label="ตัวอย่างที่ไม่แนะนำ: ขยะหลายชิ้นกองรวมกันและมีหน้าคนติดอยู่ในภาพ">' +
+      '<rect x="0" y="0" width="160" height="102" fill="#FEECEC"/>' +
+      '<g transform="translate(96, 8)">' +
+        '<circle cx="22" cy="22" r="17" fill="#FDE1C3" stroke="#9A6B4C" stroke-width="1.6"/>' +
+        '<path d="M6 20 C7 9 14 4 23 5 C32 5 38 11 39 20 C34 14 28 12 20 13 C14 13 10 16 6 20 Z" fill="#334155"/>' +
+        '<circle cx="16.5" cy="22.5" r="1.8" fill="#1E293B"/>' +
+        '<circle cx="27.5" cy="22.5" r="1.8" fill="#1E293B"/>' +
+        '<circle cx="13" cy="26.5" r="2.2" fill="#FCA5A5" opacity="0.7"/>' +
+        '<circle cx="31" cy="26.5" r="2.2" fill="#FCA5A5" opacity="0.7"/>' +
+        '<path d="M18 28.5 Q22 32 26 28.5" fill="none" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round"/>' +
+      '</g>' +
+      '<g transform="rotate(-12 36 62)">' +
+        '<path d="M14 34 L19 37 L24 34 L29 37 L34 34 L39 37 L44 34 L49 37 L54 34 L52 84 L47 81 L42 84 L37 81 L32 84 L27 81 L22 84 L17 81 L12 84 Z" fill="#F59E0B" stroke="#92400E" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<rect x="18" y="49" width="30" height="18" rx="4" fill="#FEF3C7"/>' +
+        '<circle cx="33" cy="58" r="5" fill="#EF4444"/>' +
+      '</g>' +
+      '<g transform="translate(52, 34)">' +
+        '<line x1="20" y1="-8" x2="15" y2="12" stroke="#DC2626" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M4 12 H34 L29 52 H9 Z" fill="#FFFFFF" stroke="#475569" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<path d="M7 26 H31 L29 50 H9 Z" fill="#FDE68A"/>' +
+        '<rect x="2" y="9" width="34" height="5" rx="2.5" fill="#E2E8F0" stroke="#475569" stroke-width="1.5"/>' +
+      '</g>' +
+      '<g transform="rotate(24 102 74)">' +
+        '<rect x="84" y="54" width="24" height="34" rx="4" fill="#EF4444" stroke="#7F1D1D" stroke-width="1.6"/>' +
+        '<ellipse cx="96" cy="54" rx="12" ry="3.2" fill="#CBD5E1" stroke="#475569" stroke-width="1.4"/>' +
+        '<rect x="86" y="65" width="20" height="9" fill="#FEE2E2" opacity="0.85"/>' +
+      '</g>' +
+      '<circle cx="136" cy="79" r="15" fill="#DC2626" stroke="#FFFFFF" stroke-width="2.5"/>' +
+      '<path d="M130.5 73.5 L141.5 84.5 M141.5 73.5 L130.5 84.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>' +
+    '</svg>';
+
+  var SVG_ICON_CAMERA =
+    '<svg class="ob-tip-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h2l1.4-2h4.2l1.4 2h2A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-9Z" fill="#E5F6E9" stroke="#146C3A" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<circle cx="12" cy="13" r="3.5" fill="#FFFFFF" stroke="#146C3A" stroke-width="1.8"/>' +
+    '</svg>';
+
+  var SVG_ICON_BULB =
+    '<svg class="ob-tip-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<path d="M9 17.5h6M9.8 20.5h4.4" stroke="#146C3A" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path d="M12 4a5.5 5.5 0 0 0-3.3 9.9c.7.5 1.1 1.3 1.2 2.1h4.2c.1-.8.5-1.6 1.2-2.1A5.5 5.5 0 0 0 12 4Z" fill="#E5F6E9" stroke="#146C3A" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<path d="M12 1.8v1M4.8 4.8l.8.8M19.2 4.8l-.8.8M2.5 10h1.2M20.3 10h1.2" stroke="#1E9E4A" stroke-width="1.8" stroke-linecap="round"/>' +
+    '</svg>';
+
+  var SVG_ICON_SHIELD =
+    '<svg class="ob-tip-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<path d="M12 3 5 6v5.5c0 4.6 3 8.4 7 9.5 4-1.1 7-4.9 7-9.5V6l-7-3Z" fill="#E5F6E9" stroke="#146C3A" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<path d="M9.2 12.2 11.2 14.2 15.2 10.2" stroke="#1E9E4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
+
+  var SVG_ROBOT_MASCOT =
+    '<svg class="ob-mascot-svg" viewBox="0 0 96 84" role="img" aria-label="หุ่นยนต์มาสคอตสีเขียวตายิ้ม">' +
+      '<line x1="48" y1="22" x2="48" y2="11" stroke="#146C3A" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="48" cy="8.5" r="5" fill="#1E9E4A" stroke="#146C3A" stroke-width="2"/>' +
+      '<circle cx="46.5" cy="7" r="1.4" fill="#FFFFFF"/>' +
+      '<rect x="7" y="40" width="9" height="16" rx="4.5" fill="#146C3A"/>' +
+      '<rect x="80" y="40" width="9" height="16" rx="4.5" fill="#146C3A"/>' +
+      '<rect x="14" y="21" width="68" height="54" rx="22" fill="#1E9E4A" stroke="#146C3A" stroke-width="2.5"/>' +
+      '<path d="M26 27 Q36 24 44 26" fill="none" stroke="#6EE7A0" stroke-width="3" stroke-linecap="round" opacity="0.65"/>' +
+      '<rect x="23" y="32" width="50" height="33" rx="13" fill="#E5F6E9" stroke="#146C3A" stroke-width="1.6"/>' +
+      '<path d="M32 47.5 Q37 41 42 47.5" fill="none" stroke="#146C3A" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M54 47.5 Q59 41 64 47.5" fill="none" stroke="#146C3A" stroke-width="3" stroke-linecap="round"/>' +
+      '<ellipse cx="31.5" cy="53" rx="3.5" ry="2" fill="#FCA5A5" opacity="0.8"/>' +
+      '<ellipse cx="64.5" cy="53" rx="3.5" ry="2" fill="#FCA5A5" opacity="0.8"/>' +
+      '<path d="M43 54.5 Q48 59.5 53 54.5" fill="none" stroke="#146C3A" stroke-width="2.6" stroke-linecap="round"/>' +
+    '</svg>';
+
+  function storageGet(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function storageSet(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (_err) {
+      // Ignore storage errors in restricted environments
+    }
+  }
+
+  function isOnboardingSeen() {
+    return onboardingSeenMem || Boolean(storageGet(KEY_ONBOARDING));
+  }
+
+  function markOnboardingSeen() {
+    onboardingSeenMem = true;
+    storageSet(KEY_ONBOARDING, "1");
+  }
+
+  function isTipSeen() {
+    return tipSeenMem || Boolean(storageGet(KEY_TIP));
+  }
+
+  function markTipSeen() {
+    tipSeenMem = true;
+    storageSet(KEY_TIP, "1");
+    disconnectResultObservers();
+  }
+
+  function showDialogModal(dialog) {
+    if (!dialog || dialog.open) return;
+    if (typeof dialog.showModal === "function") {
+      try {
+        dialog.showModal();
+        return;
+      } catch (_err) {
+        // Fallback below if showModal fails
+      }
+    }
+    dialog.setAttribute("open", "");
+  }
+
+  function closeDialog(dialog, reason) {
+    if (!dialog || !dialog.open) return;
+    if (typeof dialog.close === "function") {
+      dialog.close(reason || "");
+    } else {
+      dialog.removeAttribute("open");
+    }
+  }
+
+  function attachBackdropClose(dialog) {
+    var pointerStartedOutside = false;
+
+    dialog.addEventListener("pointerdown", function (e) {
+      if (e.target !== dialog) {
+        pointerStartedOutside = false;
+        return;
+      }
+      var rect = dialog.getBoundingClientRect();
+      pointerStartedOutside =
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom;
+    });
+
+    dialog.addEventListener("click", function (e) {
+      if (!pointerStartedOutside || e.target !== dialog) {
+        pointerStartedOutside = false;
+        return;
+      }
+      pointerStartedOutside = false;
+      var rect = dialog.getBoundingClientRect();
+      var outside =
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom;
+      if (outside) {
+        closeDialog(dialog, "backdrop");
+      }
+    });
+  }
+
+  function attachEscapeGuard(dialog) {
+    dialog.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        closeDialog(dialog, "escape");
+      }
+    });
+  }
+
+  function createTipItem(iconSvg, text) {
+    var li = document.createElement("li");
+    li.className = "ob-tip-item";
+
+    var iconWrap = document.createElement("span");
+    iconWrap.innerHTML = iconSvg;
+
+    var textSpan = document.createElement("span");
+    textSpan.className = "ob-tip-text";
+    textSpan.textContent = text;
+
+    li.appendChild(iconWrap);
+    li.appendChild(textSpan);
+    return li;
+  }
+
+  function buildOnboardingDialog() {
+    var dialog = document.createElement("dialog");
+    dialog.className = "ob-sheet";
+    dialog.setAttribute("aria-labelledby", "ob-sheet-title");
+    dialog.setAttribute("aria-modal", "true");
+
+    var inner = document.createElement("div");
+    inner.className = "ob-sheet-inner";
+
+    var handle = document.createElement("div");
+    handle.className = "ob-handle";
+    handle.setAttribute("aria-hidden", "true");
+
+    var header = document.createElement("div");
+    header.className = "ob-header";
+
+    var title = document.createElement("h2");
+    title.id = "ob-sheet-title";
+    title.className = "ob-title";
+    title.textContent = "ถ่ายแบบไหน AI แยกแม่น";
+    // Focus the heading on open so the skip button does not show a focus ring
+    title.setAttribute("tabindex", "-1");
+    title.setAttribute("autofocus", "");
+
+    var skipBtn = document.createElement("button");
+    skipBtn.type = "button";
+    skipBtn.className = "ob-skip-btn";
+    skipBtn.textContent = "ข้าม";
+    skipBtn.setAttribute("aria-label", "ข้ามคำแนะนำการใช้งาน");
+
+    header.appendChild(title);
+    header.appendChild(skipBtn);
+
+    var compare = document.createElement("div");
+    compare.className = "ob-compare";
+
+    var goodFrame = document.createElement("div");
+    goodFrame.className = "ob-frame ob-frame-good";
+    goodFrame.innerHTML = SVG_GOOD_PHOTO;
+
+    var badFrame = document.createElement("div");
+    badFrame.className = "ob-frame ob-frame-bad";
+    badFrame.innerHTML = SVG_BAD_PHOTO;
+
+    compare.appendChild(goodFrame);
+    compare.appendChild(badFrame);
+
+    var tipsList = document.createElement("ul");
+    tipsList.className = "ob-tips";
+    tipsList.appendChild(createTipItem(SVG_ICON_CAMERA, "ถ่ายทีละ 1 ชิ้น ไม่กองรวม"));
+    tipsList.appendChild(createTipItem(SVG_ICON_BULB, "ถ่ายใกล้ ๆ ในที่สว่าง"));
+    tipsList.appendChild(
+      createTipItem(
+        SVG_ICON_SHIELD,
+        "อย่าให้ติดหน้าคนหรือข้อมูลส่วนตัว รูปถูกส่งให้ AI บน Cloudflare วิเคราะห์"
+      )
+    );
+
+    var actions = document.createElement("div");
+    actions.className = "ob-actions";
+
+    var primaryBtn = document.createElement("button");
+    primaryBtn.type = "button";
+    primaryBtn.className = "ob-btn ob-btn-primary";
+    primaryBtn.textContent = "ถ่ายรูปขยะเลย";
+
+    var secondaryBtn = document.createElement("button");
+    secondaryBtn.type = "button";
+    secondaryBtn.className = "ob-btn ob-btn-secondary";
+    secondaryBtn.textContent = "ลองดูตัวอย่างก่อน";
+
+    actions.appendChild(primaryBtn);
+    actions.appendChild(secondaryBtn);
+
+    inner.appendChild(handle);
+    inner.appendChild(header);
+    inner.appendChild(compare);
+    inner.appendChild(tipsList);
+    inner.appendChild(actions);
+    dialog.appendChild(inner);
+
+    skipBtn.addEventListener("click", function () {
+      closeDialog(dialog, "skip");
+    });
+
+    primaryBtn.addEventListener("click", function () {
+      skipOnboardingFocusRestore = true;
+      markOnboardingSeen();
+      closeDialog(dialog, "camera");
+      var cameraBtn = document.querySelector(".ai-btn-primary");
+      if (cameraBtn && typeof cameraBtn.click === "function") {
+        cameraBtn.click();
+      }
+    });
+
+    secondaryBtn.addEventListener("click", function () {
+      skipOnboardingFocusRestore = true;
+      markOnboardingSeen();
+      closeDialog(dialog, "sample");
+      var firstSample = document.querySelector("#sample-grid .sample-tile");
+      if (firstSample && typeof firstSample.click === "function") {
+        firstSample.click();
+      }
+    });
+
+    dialog.addEventListener("close", function () {
+      markOnboardingSeen();
+      if (!skipOnboardingFocusRestore && lastFocusedBeforeOnboarding && typeof lastFocusedBeforeOnboarding.focus === "function") {
+        if (document.contains(lastFocusedBeforeOnboarding)) {
+          lastFocusedBeforeOnboarding.focus();
+        }
+      }
+      skipOnboardingFocusRestore = false;
+      lastFocusedBeforeOnboarding = null;
+      checkAiResultTip();
+    });
+
+    attachBackdropClose(dialog);
+    attachEscapeGuard(dialog);
+    document.body.appendChild(dialog);
+    return dialog;
+  }
+
+  function buildTipDialog() {
+    var dialog = document.createElement("dialog");
+    dialog.className = "ob-card";
+    dialog.setAttribute("aria-labelledby", "ob-tip-title");
+    dialog.setAttribute("aria-describedby", "ob-tip-desc");
+    dialog.setAttribute("aria-modal", "true");
+
+    var inner = document.createElement("div");
+    inner.className = "ob-card-inner";
+
+    var mascotWrap = document.createElement("div");
+    mascotWrap.className = "ob-mascot-wrap";
+    mascotWrap.innerHTML = SVG_ROBOT_MASCOT;
+
+    var speech = document.createElement("div");
+    speech.className = "ob-speech";
+
+    var title = document.createElement("h2");
+    title.id = "ob-tip-title";
+    title.className = "ob-card-title";
+    title.textContent = "AI ผิดได้ ตรวจก่อนทิ้ง";
+
+    speech.appendChild(title);
+
+    var desc = document.createElement("p");
+    desc.id = "ob-tip-desc";
+    desc.className = "ob-card-desc";
+    desc.textContent =
+      "ตรวจชิ้นส่วนให้ตรงกับของจริง โดยเฉพาะของอันตราย เช่น ถ่าน ยา กระป๋องสเปรย์";
+
+    var actions = document.createElement("div");
+    actions.className = "ob-actions ob-card-actions";
+
+    var okBtn = document.createElement("button");
+    okBtn.type = "button";
+    okBtn.className = "ob-btn ob-btn-primary";
+    okBtn.textContent = "เข้าใจแล้ว";
+
+    var editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "ob-btn ob-btn-secondary";
+    editBtn.textContent = "แก้ชิ้นส่วน";
+
+    actions.appendChild(okBtn);
+    actions.appendChild(editBtn);
+
+    inner.appendChild(mascotWrap);
+    inner.appendChild(speech);
+    inner.appendChild(desc);
+    inner.appendChild(actions);
+    dialog.appendChild(inner);
+
+    okBtn.addEventListener("click", function () {
+      closeDialog(dialog, "ack");
+    });
+
+    editBtn.addEventListener("click", function () {
+      skipTipFocusRestore = true;
+      markTipSeen();
+      closeDialog(dialog, "edit");
+      var realEditBtn = findEditPartsButton();
+      if (realEditBtn && typeof realEditBtn.click === "function") {
+        realEditBtn.click();
+      }
+    });
+
+    dialog.addEventListener("close", function () {
+      markTipSeen();
+      if (!skipTipFocusRestore && lastFocusedBeforeTip && typeof lastFocusedBeforeTip.focus === "function") {
+        if (document.contains(lastFocusedBeforeTip)) {
+          lastFocusedBeforeTip.focus();
+        }
+      }
+      skipTipFocusRestore = false;
+      lastFocusedBeforeTip = null;
+    });
+
+    attachBackdropClose(dialog);
+    attachEscapeGuard(dialog);
+    document.body.appendChild(dialog);
+    return dialog;
+  }
+
+  function openOnboarding(triggerEl) {
+    if (!onboardingDialog || onboardingDialog.open) return;
+    if (tipDialog && tipDialog.open) {
+      closeDialog(tipDialog, "switch");
+    }
+    lastFocusedBeforeOnboarding = triggerEl || document.activeElement;
+    skipOnboardingFocusRestore = false;
+    showDialogModal(onboardingDialog);
+  }
+
+  function openTipDialog() {
+    if (!tipDialog || tipDialog.open || tipOpenedOnce || isTipSeen()) return;
+    if (onboardingDialog && onboardingDialog.open) return;
+    tipOpenedOnce = true;
+    disconnectResultObservers();
+    lastFocusedBeforeTip = document.activeElement;
+    skipTipFocusRestore = false;
+    showDialogModal(tipDialog);
+  }
+
+  function mountHelpButton() {
+    var topbar = document.querySelector("header.topbar");
+    if (!topbar || topbar.querySelector(".ob-help-btn")) return;
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ob-help-btn";
+    btn.setAttribute("aria-label", "เปิดวิธีใช้และคำแนะนำการถ่ายรูป");
+
+    var iconHolder = document.createElement("span");
+    iconHolder.innerHTML = SVG_HELP_ICON;
+
+    var label = document.createElement("span");
+    label.textContent = "วิธีใช้";
+
+    btn.appendChild(iconHolder);
+    btn.appendChild(label);
+
+    btn.addEventListener("click", function () {
+      openOnboarding(btn);
+    });
+
+    topbar.appendChild(btn);
+  }
+
+  function findEditPartsButton() {
+    var sheet = document.getElementById("result-sheet");
+    var scope = sheet || document;
+    var buttons = scope.querySelectorAll(".result-actions button");
+    for (var i = 0; i < buttons.length; i++) {
+      var text = (buttons[i].textContent || "").trim();
+      if (text.indexOf("แก้ชิ้นส่วน") !== -1) {
+        return buttons[i];
+      }
+    }
+    return null;
+  }
+
+  function isAiResultReadyForTip() {
+    if (tipOpenedOnce || isTipSeen()) return false;
+    var resultSheet = document.getElementById("result-sheet");
+    var resultContainer = document.getElementById("result-container");
+    if (!resultSheet || !resultContainer) return false;
+    if (resultSheet.hidden || resultSheet.hasAttribute("hidden")) return false;
+    var contentText = resultContainer.textContent || "";
+    if (contentText.indexOf("AI ดูจากรูป") === -1) return false;
+    if (!findEditPartsButton()) return false;
+    return true;
+  }
+
+  function checkAiResultTip() {
+    if (tipOpenedOnce || isTipSeen()) {
+      if (tipTimerId !== null) {
+        window.clearTimeout(tipTimerId);
+        tipTimerId = null;
+      }
+      return;
+    }
+
+    if (!isAiResultReadyForTip()) {
+      if (tipTimerId !== null) {
+        window.clearTimeout(tipTimerId);
+        tipTimerId = null;
+      }
+      return;
+    }
+
+    if (tipTimerId !== null || (tipDialog && tipDialog.open)) return;
+
+    tipTimerId = window.setTimeout(function () {
+      tipTimerId = null;
+      if (isAiResultReadyForTip() && (!onboardingDialog || !onboardingDialog.open)) {
+        openTipDialog();
+      }
+    }, 700);
+  }
+
+  function disconnectResultObservers() {
+    if (tipTimerId !== null) {
+      window.clearTimeout(tipTimerId);
+      tipTimerId = null;
+    }
+    if (resultContainerObserver) {
+      resultContainerObserver.disconnect();
+      resultContainerObserver = null;
+    }
+    if (resultSheetObserver) {
+      resultSheetObserver.disconnect();
+      resultSheetObserver = null;
+    }
+  }
+
+  function setupResultTipObserver() {
+    if (isTipSeen() || typeof MutationObserver !== "function") return;
+    var resultContainer = document.getElementById("result-container");
+    var resultSheet = document.getElementById("result-sheet");
+
+    if (resultContainer) {
+      resultContainerObserver = new MutationObserver(function () {
+        checkAiResultTip();
+      });
+      resultContainerObserver.observe(resultContainer, {
+        childList: true,
+        subtree: true,
+        characterData: true
+      });
+    }
+
+    if (resultSheet) {
+      resultSheetObserver = new MutationObserver(function () {
+        checkAiResultTip();
+      });
+      resultSheetObserver.observe(resultSheet, {
+        attributes: true,
+        attributeFilter: ["hidden"]
+      });
+    }
+
+    checkAiResultTip();
+  }
+
+  function setupGlobalEscapeCapture() {
+    window.addEventListener(
+      "keydown",
+      function (e) {
+        if (e.key !== "Escape") return;
+        var active =
+          tipDialog && tipDialog.open
+            ? tipDialog
+            : onboardingDialog && onboardingDialog.open
+            ? onboardingDialog
+            : null;
+        if (!active) return;
+        e.preventDefault();
+        e.stopPropagation();
+        closeDialog(active, "escape");
+      },
+      true
+    );
+  }
+
+  function init() {
+    onboardingDialog = buildOnboardingDialog();
+    tipDialog = buildTipDialog();
+    mountHelpButton();
+    setupGlobalEscapeCapture();
+    setupResultTipObserver();
+
+    if (!isOnboardingSeen()) {
+      window.setTimeout(function () {
+        var resultSheet = document.getElementById("result-sheet");
+        var resultOpen = resultSheet && !resultSheet.hidden && !resultSheet.hasAttribute("hidden");
+        if (!isOnboardingSeen() && !resultOpen && (!tipDialog || !tipDialog.open)) {
+          openOnboarding(null);
+        }
+      }, 400);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
+})();
+</script>
 </body>
 </html>
