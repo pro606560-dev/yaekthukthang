@@ -606,6 +606,10 @@
     }
 
     .item-img--stage {
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       width: 82%;
       height: 82%;
       object-fit: contain;
@@ -1117,6 +1121,10 @@
     }
 
     .item-img--thumb {
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       width: 34px;
       height: 34px;
       object-fit: contain;
@@ -1805,37 +1813,37 @@
   };
 
   const ITEMS = [
-    { id: "leftover_rice",    bin: "green",  name: "เศษข้าว",              emoji: "🍚", reason: "เศษอาหารย่อยสลายทำปุ๋ยได้",                         tricky: false },
-    { id: "banana_peel",      bin: "green",  name: "เปลือกกล้วย",          emoji: "🍌", reason: "เศษผลไม้เป็นขยะเปียก",                              tricky: false },
-    { id: "orange_peel",      bin: "green",  name: "เปลือกส้ม",            emoji: "🍊", reason: "เศษผลไม้เป็นขยะเปียก",                              tricky: false },
-    { id: "watermelon_rind",  bin: "green",  name: "เปลือกแตงโม",          emoji: "🍉", reason: "เศษผลไม้เป็นขยะเปียก",                              tricky: false },
-    { id: "eggshell",         bin: "green",  name: "เปลือกไข่",            emoji: "🥚", reason: "เป็นขยะอินทรีย์",                                    tricky: false },
-    { id: "fish_bone",        bin: "green",  name: "ก้างปลา",              emoji: "🦴", reason: "เศษอาหารเป็นขยะเปียก",                              tricky: false },
-    { id: "dry_leaf",         bin: "green",  name: "ใบไม้แห้ง",            emoji: "🍂", reason: "ใบไม้เป็นขยะอินทรีย์ แม้แห้งก็ทำปุ๋ยได้",            tricky: false },
+    { id: "leftover_rice",    bin: "green", img: "img/leftover_rice.webp",  name: "เศษข้าว",              emoji: "🍚", reason: "เศษอาหารย่อยสลายทำปุ๋ยได้",                         tricky: false },
+    { id: "banana_peel",      bin: "green", img: "img/banana_peel.webp",  name: "เปลือกกล้วย",          emoji: "🍌", reason: "เศษผลไม้เป็นขยะเปียก",                              tricky: false },
+    { id: "orange_peel",      bin: "green", img: "img/orange_peel.webp",  name: "เปลือกส้ม",            emoji: "🍊", reason: "เศษผลไม้เป็นขยะเปียก",                              tricky: false },
+    { id: "watermelon_rind",  bin: "green", img: "img/watermelon_rind.webp",  name: "เปลือกแตงโม",          emoji: "🍉", reason: "เศษผลไม้เป็นขยะเปียก",                              tricky: false },
+    { id: "eggshell",         bin: "green", img: "img/eggshell.webp",  name: "เปลือกไข่",            emoji: "🥚", reason: "เป็นขยะอินทรีย์",                                    tricky: false },
+    { id: "fish_bone",        bin: "green", img: "img/fish_bone.webp",  name: "ก้างปลา",              emoji: "🦴", reason: "เศษอาหารเป็นขยะเปียก",                              tricky: false },
+    { id: "dry_leaf",         bin: "green", img: "img/dry_leaf.webp",  name: "ใบไม้แห้ง",            emoji: "🍂", reason: "ใบไม้เป็นขยะอินทรีย์ แม้แห้งก็ทำปุ๋ยได้",            tricky: false },
 
-    { id: "plastic_bottle",   bin: "yellow", name: "ขวดน้ำพลาสติก",        svg: ITEM_SVGS.plastic_bottle, reason: "เทน้ำออกแล้วรีไซเคิลได้",      tricky: false },
-    { id: "glass_bottle",     bin: "yellow", name: "ขวดแก้ว",              svg: ITEM_SVGS.glass_bottle,   reason: "แก้วนำไปหลอมใช้ใหม่ได้",       tricky: false },
-    { id: "soda_can",         bin: "yellow", name: "กระป๋องน้ำอัดลม",      svg: ITEM_SVGS.soda_can,       reason: "อลูมิเนียมรีไซเคิลได้",        tricky: false },
-    { id: "food_can",         bin: "yellow", name: "กระป๋องอาหาร",         emoji: "🥫", reason: "ล้างแล้วรีไซเคิลได้",                               tricky: false },
-    { id: "cardboard_box",    bin: "yellow", name: "ลังกระดาษ",            emoji: "📦", reason: "พับให้แบนแล้วรีไซเคิลได้",                          tricky: false },
-    { id: "newspaper",        bin: "yellow", name: "หนังสือพิมพ์",         emoji: "📰", reason: "กระดาษรีไซเคิลได้",                                 tricky: false },
-    { id: "shampoo_bottle",   bin: "yellow", name: "ขวดแชมพู",             emoji: "🧴", reason: "พลาสติกแข็ง ล้างแล้วรีไซเคิลได้",                   tricky: false },
+    { id: "plastic_bottle",   bin: "yellow", img: "img/plastic_bottle.webp", name: "ขวดน้ำพลาสติก",        svg: ITEM_SVGS.plastic_bottle, reason: "เทน้ำออกแล้วรีไซเคิลได้",      tricky: false },
+    { id: "glass_bottle",     bin: "yellow", img: "img/glass_bottle.webp", name: "ขวดแก้ว",              svg: ITEM_SVGS.glass_bottle,   reason: "แก้วนำไปหลอมใช้ใหม่ได้",       tricky: false },
+    { id: "soda_can",         bin: "yellow", img: "img/soda_can.webp", name: "กระป๋องน้ำอัดลม",      svg: ITEM_SVGS.soda_can,       reason: "อลูมิเนียมรีไซเคิลได้",        tricky: false },
+    { id: "food_can",         bin: "yellow", img: "img/food_can.webp", name: "กระป๋องอาหาร",         emoji: "🥫", reason: "ล้างแล้วรีไซเคิลได้",                               tricky: false },
+    { id: "cardboard_box",    bin: "yellow", img: "img/cardboard_box.webp", name: "ลังกระดาษ",            emoji: "📦", reason: "พับให้แบนแล้วรีไซเคิลได้",                          tricky: false },
+    { id: "newspaper",        bin: "yellow", img: "img/newspaper.webp", name: "หนังสือพิมพ์",         emoji: "📰", reason: "กระดาษรีไซเคิลได้",                                 tricky: false },
+    { id: "shampoo_bottle",   bin: "yellow", img: "img/shampoo_bottle.webp", name: "ขวดแชมพู",             emoji: "🧴", reason: "พลาสติกแข็ง ล้างแล้วรีไซเคิลได้",                   tricky: false },
 
-    { id: "snack_foil_bag",   bin: "blue",   name: "ซองขนมฟอยล์",          svg: ITEM_SVGS.snack_foil_bag, reason: "หลายวัสดุติดกัน รีไซเคิลยาก",  tricky: true },
-    { id: "used_noodle_cup",  bin: "blue",   name: "ถ้วยบะหมี่ใช้แล้ว",    emoji: "🍜", reason: "เปื้อนน้ำมันและเครื่องปรุง",                         tricky: true },
-    { id: "plastic_straw",    bin: "blue",   name: "หลอดพลาสติก",          svg: ITEM_SVGS.plastic_straw,  reason: "เล็กและเบา คัดแยกยาก",         tricky: false },
-    { id: "foam_box",         bin: "blue",   name: "กล่องโฟมใส่ข้าว",      svg: ITEM_SVGS.foam_box,       reason: "เปื้อนและรีไซเคิลยาก",         tricky: false },
-    { id: "used_tissue",      bin: "blue",   name: "ทิชชูใช้แล้ว",         emoji: "🧻", reason: "ปนเปื้อน รีไซเคิลไม่ได้",                           tricky: true },
-    { id: "stained_tea_cup",  bin: "blue",   name: "แก้วชานมเปื้อน",       emoji: "🥤", reason: "ยังเปื้อนชานม ถ้าล้างสะอาดแล้วจึงเข้าถังรีไซเคิล",  tricky: true },
-    { id: "greasy_pizza_box", bin: "blue",   name: "กล่องพิซซ่าเปื้อนน้ำมัน", emoji: "🍕", reason: "คราบน้ำมันทำให้รีไซเคิลกระดาษไม่ได้",              tricky: true },
+    { id: "snack_foil_bag",   bin: "blue", img: "img/snack_foil_bag.webp",   name: "ซองขนมฟอยล์",          svg: ITEM_SVGS.snack_foil_bag, reason: "หลายวัสดุติดกัน รีไซเคิลยาก",  tricky: true },
+    { id: "used_noodle_cup",  bin: "blue", img: "img/used_noodle_cup.webp",   name: "ถ้วยบะหมี่ใช้แล้ว",    emoji: "🍜", reason: "เปื้อนน้ำมันและเครื่องปรุง",                         tricky: true },
+    { id: "plastic_straw",    bin: "blue", img: "img/plastic_straw.webp",   name: "หลอดพลาสติก",          svg: ITEM_SVGS.plastic_straw,  reason: "เล็กและเบา คัดแยกยาก",         tricky: false },
+    { id: "foam_box",         bin: "blue", img: "img/foam_box.webp",   name: "กล่องโฟมใส่ข้าว",      svg: ITEM_SVGS.foam_box,       reason: "เปื้อนและรีไซเคิลยาก",         tricky: false },
+    { id: "used_tissue",      bin: "blue", img: "img/used_tissue.webp",   name: "ทิชชูใช้แล้ว",         emoji: "🧻", reason: "ปนเปื้อน รีไซเคิลไม่ได้",                           tricky: true },
+    { id: "stained_tea_cup",  bin: "blue", img: "img/stained_tea_cup.webp",   name: "แก้วชานมเปื้อน",       emoji: "🥤", reason: "ยังเปื้อนชานม ถ้าล้างสะอาดแล้วจึงเข้าถังรีไซเคิล",  tricky: true },
+    { id: "greasy_pizza_box", bin: "blue", img: "img/greasy_pizza_box.webp",   name: "กล่องพิซซ่าเปื้อนน้ำมัน", emoji: "🍕", reason: "คราบน้ำมันทำให้รีไซเคิลกระดาษไม่ได้",              tricky: true },
 
-    { id: "battery",          bin: "red",    name: "ถ่านไฟฉาย",            emoji: "🔋", reason: "มีสารอันตราย",                                      tricky: false },
-    { id: "light_bulb",       bin: "red",    name: "หลอดไฟ",               emoji: "💡", reason: "แตกง่าย บางชนิดมีปรอท",                             tricky: false },
-    { id: "spray_can",        bin: "red",    name: "กระป๋องสเปรย์",        svg: ITEM_SVGS.spray_can,      reason: "มีแรงดัน อาจระเบิด",           tricky: false },
-    { id: "expired_medicine", bin: "red",    name: "ยาหมดอายุ",            emoji: "💊", reason: "สารเคมีตกค้าง",                                     tricky: false },
-    { id: "broken_phone",     bin: "red",    name: "มือถือเสีย",           emoji: "📱", reason: "มีแบตเตอรี่และโลหะหนัก",                            tricky: true },
-    { id: "damaged_cable",    bin: "red",    name: "สายชาร์จชำรุด",       emoji: "🔌", reason: "เป็นขยะอิเล็กทรอนิกส์",                             tricky: true },
-    { id: "toilet_cleaner",   bin: "red",    name: "ขวดน้ำยาล้างห้องน้ำ",  svg: ITEM_SVGS.toilet_cleaner, reason: "สารกัดกร่อน",                  tricky: false }
+    { id: "battery",          bin: "red", img: "img/battery.webp",    name: "ถ่านไฟฉาย",            emoji: "🔋", reason: "มีสารอันตราย",                                      tricky: false },
+    { id: "light_bulb",       bin: "red", img: "img/light_bulb.webp",    name: "หลอดไฟ",               emoji: "💡", reason: "แตกง่าย บางชนิดมีปรอท",                             tricky: false },
+    { id: "spray_can",        bin: "red", img: "img/spray_can.webp",    name: "กระป๋องสเปรย์",        svg: ITEM_SVGS.spray_can,      reason: "มีแรงดัน อาจระเบิด",           tricky: false },
+    { id: "expired_medicine", bin: "red", img: "img/expired_medicine.webp",    name: "ยาหมดอายุ",            emoji: "💊", reason: "สารเคมีตกค้าง",                                     tricky: false },
+    { id: "broken_phone",     bin: "red", img: "img/broken_phone.webp",    name: "มือถือเสีย",           emoji: "📱", reason: "มีแบตเตอรี่และโลหะหนัก",                            tricky: true },
+    { id: "damaged_cable",    bin: "red", img: "img/damaged_cable.webp",    name: "สายชาร์จชำรุด",       emoji: "🔌", reason: "เป็นขยะอิเล็กทรอนิกส์",                             tricky: true },
+    { id: "toilet_cleaner",   bin: "red", img: "img/toilet_cleaner.webp",    name: "ขวดน้ำยาล้างห้องน้ำ",  svg: ITEM_SVGS.toilet_cleaner, reason: "สารกัดกร่อน",                  tricky: false }
   ];
 
   const ITEM_MAP = Object.create(null);
@@ -2350,15 +2358,7 @@
   let summaryLocked = false;
   let summaryUnlockTimer = null;
 
-  function createItemGraphic(item, variant) {
-    if (item.img) {
-      const img = document.createElement("img");
-      img.src = item.img;
-      img.alt = "";
-      img.decoding = "async";
-      img.className = "item-img--" + variant;
-      return img;
-    }
+  function createFallbackGraphic(item, variant) {
     if (item.svg) {
       const wrap = document.createElement("span");
       wrap.className = "item-svg--" + variant;
@@ -2372,6 +2372,28 @@
     span.textContent = item.emoji || "";
     return span;
   }
+
+  function createItemGraphic(item, variant) {
+    if (!item.img) {
+      return createFallbackGraphic(item, variant);
+    }
+    const img = document.createElement("img");
+    img.src = item.img;
+    img.alt = "";
+    img.draggable = false;
+    img.className = "item-img--" + variant;
+    img.addEventListener("error", function () {
+      img.replaceWith(createFallbackGraphic(item, variant));
+    });
+    return img;
+  }
+
+  // Load the pictures early so they do not pop in during a round.
+  ITEMS.forEach(function (item) {
+    if (item.img) {
+      new Image().src = item.img;
+    }
+  });
 
   function populateBinPill(el, binKey) {
     const bin = BIN_MAP[binKey];
