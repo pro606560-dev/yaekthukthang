@@ -6522,7 +6522,7 @@ select.input {
       uiRefs.sheetProgressFill = null;
       uiRefs.sheetProgressDetail = null;
       panel.appendChild(createEl("p", "ai-loading-title", "กำลังวิเคราะห์รูปขยะ..."));
-      panel.appendChild(createEl("p", "ai-loading-sub", "รูปถูกประมวลผลในเครื่อง ไม่ถูกส่งออก"));
+      panel.appendChild(createEl("p", "ai-loading-sub", mode === "cloud" ? "กำลังส่งรูปให้ AI วิเคราะห์" : "กำลังใช้ AI สำรองในเครื่อง"));
     }
 
     root.appendChild(panel);
@@ -6779,24 +6779,312 @@ select.input {
     container.appendChild(root);
   }
 
+  /* ---------- AI บนคลาวด์ (Cloudflare Workers AI) ---------- */
+  const CLOUD_AI_URL = "https://yaekthukthang-ai.pro606560.workers.dev/classify";
+  const CLOUD_MAX_EDGE = 768;
+  const CLOUD_JPEG_QUALITY = 0.85;
+  const CLOUD_TIMEOUT_MS = 25000;
+  const CLOUD_RETRY_WINDOW_MS = 8000;
+  const VALID_CLOUD_BINS = new Set(["green", "yellow", "blue", "red"]);
+  const CLOUD_RETRYABLE_ERRORS = new Set(["network", "model_error", "parse_error"]);
+
+  async function resizeImageForCloud(file, imageUrl) {
+    let source = null;
+    let width = 0;
+    let height = 0;
+    let isBitmap = false;
+
+    if (typeof createImageBitmap === "function") {
+      try {
+        source = await createImageBitmap(file);
+        width = source.width;
+        height = source.height;
+        isBitmap = true;
+      } catch {
+        source = null;
+      }
+    }
+
+    if (!source) {
+      source = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("image_decode_failed"));
+        img.src = imageUrl;
+      });
+      width = source.naturalWidth || source.width;
+      height = source.naturalHeight || source.height;
+    }
+
+    try {
+      if (!width || !height) throw new Error("invalid_image_size");
+      const scale = Math.min(1, CLOUD_MAX_EDGE / Math.max(width, height));
+      const targetW = Math.max(1, Math.round(width * scale));
+      const targetH = Math.max(1, Math.round(height * scale));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("canvas_unavailable");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, targetW, targetH);
+      ctx.drawImage(source, 0, 0, targetW, targetH);
+      return canvas.toDataURL("image/jpeg", CLOUD_JPEG_QUALITY);
+    } finally {
+      if (isBitmap && source && typeof source.close === "function") {
+        source.close();
+      }
+    }
+  }
+
+  function validateCloudResponse(data, httpOk) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      return { ok: false, error: httpOk ? "parse_error" : "model_error" };
+    }
+    if (data.ok === false) {
+      return {
+        ok: false,
+        error: typeof data.error === "string" ? data.error : "model_error"
+      };
+    }
+    if (data.ok !== true) {
+      return { ok: false, error: "parse_error" };
+    }
+
+    const status = data.status;
+    if (status === "retake" || status === "no_waste") {
+      return { ok: true, status, items: [] };
+    }
+    if (status !== "ok" || !Array.isArray(data.items) || data.items.length === 0) {
+      return { ok: false, error: "parse_error" };
+    }
+
+    const items = [];
+    for (const item of data.items) {
+      if (!item || typeof item !== "object") {
+        return { ok: false, error: "parse_error" };
+      }
+      if (typeof item.bin !== "string" || !VALID_CLOUD_BINS.has(item.bin) || !BINS[item.bin]) {
+        return { ok: false, error: "parse_error" };
+      }
+      if (typeof item.name !== "string" || !item.name.trim()) {
+        return { ok: false, error: "parse_error" };
+      }
+      items.push({
+        name: item.name.trim(),
+        material: typeof item.material === "string" ? item.material.trim() : "",
+        bin: item.bin,
+        binName: typeof item.binName === "string" ? item.binName.trim() : "",
+        tip: typeof item.tip === "string" ? item.tip.trim() : ""
+      });
+    }
+
+    return { ok: true, status: "ok", items };
+  }
+
+  async function callCloudClassifyOnce(dataUrl) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), CLOUD_TIMEOUT_MS);
+    try {
+      const res = await fetch(CLOUD_AI_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: dataUrl }),
+        signal: controller.signal
+      });
+      let data;
+      try {
+        data = await res.json();
+      } catch {
+        return { ok: false, error: res.ok ? "parse_error" : "model_error" };
+      }
+      return validateCloudResponse(data, res.ok);
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        return { ok: false, error: "timeout" };
+      }
+      return { ok: false, error: "network" };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function classifyWithCloudAi(dataUrl, reqId) {
+    const startedAt = Date.now();
+    let result = await callCloudClassifyOnce(dataUrl);
+    const elapsed = Date.now() - startedAt;
+
+    if (
+      !result.ok &&
+      elapsed <= CLOUD_RETRY_WINDOW_MS &&
+      CLOUD_RETRYABLE_ERRORS.has(result.error)
+    ) {
+      if (!isRequestActive(reqId)) return null;
+      result = await callCloudClassifyOnce(dataUrl);
+    }
+    return result;
+  }
+
+  function renderCloudResult(reqId, imageUrl, result) {
+    if (!isRequestActive(reqId)) return;
+    const container = document.getElementById("result-container");
+    if (!container) return;
+    clearElement(container);
+
+    const root = createEl("div", "ai-result");
+    root.dataset.decision = result.status === "ok" ? "bin" : result.status === "no_waste" ? "nowaste" : "retake";
+    if (result.status === "ok" && result.items.length > 0) {
+      root.dataset.bin = result.items[0].bin;
+    }
+
+    root.appendChild(createPhotoPreview(imageUrl));
+    const sheetCard = createEl("div", "ai-result-sheet-card");
+    root.appendChild(sheetCard);
+
+    if (result.status === "ok") {
+      if (result.items.length > 1) {
+        const multiHeading = createEl("p", "ai-multi-heading");
+        multiHeading.textContent = "พบ " + result.items.length + " ชิ้น แยกทิ้งตามนี้";
+        multiHeading.style.cssText = "margin:0;padding:14px 16px 10px;font-weight:700;font-size:1.05rem;text-align:center;";
+        sheetCard.appendChild(multiHeading);
+      }
+
+      result.items.forEach((item, idx) => {
+        const binMeta = BINS[item.bin];
+        const binLabel = (binMeta && binMeta.name) || item.binName;
+        const rawKind = binMeta && binMeta.kind ? String(binMeta.kind).trim() : "";
+        const kindLabel = rawKind
+          ? rawKind.startsWith("ขยะ")
+            ? rawKind
+            : "ขยะ" + rawKind
+          : "";
+
+        const binCard = createEl("div", "ai-bin-card bin-" + item.bin);
+        if (idx > 0) binCard.style.marginTop = "16px";
+
+        const binTop = createEl("div", "ai-bin-top");
+        const binVisual = createEl("div", "ai-bin-visual");
+        binVisual.appendChild(createBinIllustration(item.bin));
+
+        const binHeadings = createEl("div", "ai-bin-headings");
+        const binBanner = createEl("div", "ai-bin-banner");
+        const binNameEl = createEl("h3", "ai-bin-name");
+        binNameEl.textContent = binLabel;
+        binBanner.appendChild(binNameEl);
+
+        const binKindWrap = createEl("div", "ai-bin-kind-wrap");
+        const binKindEl = createEl("p", "ai-bin-kind");
+        binKindEl.textContent = kindLabel;
+        binKindWrap.appendChild(binKindEl);
+
+        binHeadings.appendChild(binBanner);
+        binHeadings.appendChild(binKindWrap);
+        binTop.appendChild(binVisual);
+        binTop.appendChild(binHeadings);
+        binCard.appendChild(binTop);
+
+        const itemBlock = createEl("div", "ai-item-block");
+        const itemNameEl = createEl("p", "ai-item-name");
+        itemNameEl.textContent = item.name;
+        itemBlock.appendChild(itemNameEl);
+        binCard.appendChild(itemBlock);
+
+        sheetCard.appendChild(binCard);
+
+        if (item.tip) {
+          sheetCard.appendChild(createEl("div", "ai-section-rule"));
+          const tipBox = createEl("div", "ai-tip-box");
+          const tipTitle = createEl("p", "ai-tip-title", "วิธีเตรียมก่อนทิ้ง");
+          const tipText = createEl("p", "ai-tip-text");
+          tipText.textContent = item.tip;
+          tipBox.appendChild(tipTitle);
+          tipBox.appendChild(tipText);
+          sheetCard.appendChild(tipBox);
+        }
+      });
+
+      appendResultFooter(sheetCard, {
+        variant: "primary",
+        label: "ถ่ายชิ้นต่อไป",
+        showDisclaimer: false
+      });
+      sheetCard.appendChild(createEl("p", "ai-disclaimer", "ผลเป็นการประเมินของ AI อาจผิดได้"));
+    } else if (result.status === "retake") {
+      const box = createEl("div", "ai-uncertain-box");
+      box.appendChild(createEl("h2", "ai-uncertain-title", "AI ไม่แน่ใจ ลองถ่ายใหม่"));
+
+      const tips = createEl("ul", "ai-retake-tips");
+      [
+        "ถ่ายใกล้ขึ้น ให้ของอยู่กลางภาพ",
+        "ใช้ที่สว่างและพื้นหลังเรียบ",
+        "ถ่ายทีละชิ้น"
+      ].forEach((text) => {
+        tips.appendChild(createEl("li", "", text));
+      });
+      box.appendChild(tips);
+
+      box.appendChild(
+        createEl(
+          "p",
+          "ai-retake-safety",
+          "ถ้าเป็นแบตเตอรี่ กระป๋องสเปรย์ หลอดไฟ หรือสารเคมี ให้ทิ้งถังขยะอันตราย (สีแดง)"
+        )
+      );
+      sheetCard.appendChild(box);
+      appendResultFooter(sheetCard, {
+        variant: "primary",
+        label: "ถ่ายรูปใหม่",
+        showDisclaimer: true
+      });
+    } else {
+      const alertBox = createEl("div", "ai-alert-box");
+      const badge = createEl("div", "ai-alert-badge");
+      badge.appendChild(createIcon("alert"));
+      alertBox.appendChild(badge);
+      alertBox.appendChild(createEl("p", "ai-alert-title", "ไม่พบขยะ ลองถ่ายใหม่"));
+      alertBox.appendChild(
+        createEl("p", "ai-alert-desc", "วางชิ้นขยะให้อยู่กลางภาพในที่สว่าง แล้วลองถ่ายใหม่อีกครั้ง")
+      );
+      sheetCard.appendChild(alertBox);
+      appendResultFooter(sheetCard, {
+        variant: "primary",
+        label: "ถ่ายรูปใหม่",
+        showDisclaimer: true
+      });
+    }
+
+    container.appendChild(root);
+  }
+
+  function appendLocalFallbackNotice() {
+    const container = document.getElementById("result-container");
+    if (!container) return;
+    const target =
+      container.querySelector(".ai-result-sheet-card") ||
+      container.querySelector(".ai-result") ||
+      container;
+    const note = createEl("p", "ai-fallback-note");
+    note.textContent = "ตอบด้วย AI สำรองในเครื่อง อาจแม่นน้อยกว่า";
+    note.style.cssText =
+      "margin:0 0 12px;padding:8px 12px;border-radius:10px;background:#fff8e1;color:#7a4f01;font-size:0.875rem;line-height:1.4;";
+    target.insertBefore(note, target.firstChild);
+  }
+
   // จัดการเมื่อผู้ใช้ถ่ายรูปหรือเลือกรูปจากเครื่อง
   async function handleFileSelected(file) {
     if (!file) return;
-
     const reqId = ++currentRequestId;
-    if (activeObjectUrl) {
-      URL.revokeObjectURL(activeObjectUrl);
-    }
+    if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
     const imageUrl = URL.createObjectURL(file);
     activeObjectUrl = imageUrl;
 
     openResultSheet();
     setSheetMode("ai", "ผลจาก AI");
 
-    const runPipeline = async () => {
+    const runLocalFallback = async () => {
       if (!isRequestActive(reqId)) return;
-
-      // หากโมเดลยังไม่พร้อม แสดงหน้าเตรียม AI แล้วรอให้โหลดเสร็จ
       if (aiState !== "ready") {
         renderSheetLoading(imageUrl, "preparing");
         try {
@@ -6811,34 +7099,63 @@ select.input {
           return;
         }
       }
-
       if (!isRequestActive(reqId)) return;
       renderSheetLoading(imageUrl, "analyzing");
-
-      // เว้น 1 เฟรมให้เบราว์เซอร์วาดสถานะกำลังวิเคราะห์ก่อนเริ่มคำนวณ
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      if (!isRequestActive(reqId)) return;
-
-      // เข้าคิวประมวลผลทีละรูปเพื่อไม่ให้ WASM ชนกัน
+      await new Promise((r) => requestAnimationFrame(r));
       const task = inferenceChain.then(async () => {
         if (!isRequestActive(reqId)) return;
         try {
           const ranked = await analyzeImageUrl(imageUrl);
           if (!isRequestActive(reqId)) return;
           renderAnalysisResult(reqId, imageUrl, ranked);
+          if (!isRequestActive(reqId)) return;
+          appendLocalFallbackNotice();
         } catch (err) {
           if (!isRequestActive(reqId)) return;
           renderSheetError(
             imageUrl,
-            aiState === "error"
-              ? "AI หยุดทำงานกลางคัน กด ลองใหม่ เพื่อวิเคราะห์รูปเดิมอีกครั้ง"
-              : "ไม่สามารถอ่านหรือวิเคราะห์รูปภาพนี้ได้ กรุณาลองเลือกรูปอื่นหรือถ่ายใหม่อีกครั้ง",
+            "ไม่สามารถอ่านหรือวิเคราะห์รูปภาพนี้ได้ ลองถ่ายใหม่อีกครั้ง",
             runPipeline
           );
         }
       });
       inferenceChain = task.catch(() => {});
       await task;
+    };
+
+    const runPipeline = async () => {
+      if (!isRequestActive(reqId)) return;
+      renderSheetLoading(imageUrl, "cloud");
+      await new Promise((r) => requestAnimationFrame(r));
+      if (!isRequestActive(reqId)) return;
+
+      let dataUrl = null;
+      try {
+        dataUrl = await resizeImageForCloud(file, imageUrl);
+      } catch {
+        dataUrl = null;
+      }
+      if (!isRequestActive(reqId)) return;
+
+      if (dataUrl) {
+        const cloudResult = await classifyWithCloudAi(dataUrl, reqId);
+        if (!isRequestActive(reqId)) return;
+
+        if (cloudResult && cloudResult.ok) {
+          renderCloudResult(reqId, imageUrl, cloudResult);
+          return;
+        }
+        if (cloudResult && cloudResult.error === "rate_limit") {
+          renderSheetError(
+            imageUrl,
+            "ใช้งานถี่เกินไป รอ 1 นาทีแล้วกดลองใหม่",
+            runPipeline
+          );
+          return;
+        }
+      }
+
+      await runLocalFallback();
     };
 
     await runPipeline();
@@ -6923,20 +7240,11 @@ select.input {
     }
   }
 
+  // เปิดแอปกล้องของมือถือ (ไม่ซูมเหมือนกล้องบนเว็บ)
   function openPhotoCamera() {
-    // เบราว์เซอร์ที่เปิดกล้องบนเว็บไม่ได้: ใช้แอปกล้องของเครื่องทันที
-    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      uiRefs.cameraInput.click();
-      return;
-    }
-    hideAlert();
-    photoOpener = document.querySelector("#view-scan .ai-btn-primary");
-    enterLayer("photo"); // ถ้าเปิดจากหน้าผลลัพธ์ จะปิดหน้าผลลัพธ์ให้ก่อน
-    photoEl("photo-overlay").hidden = false;
-    document.body.classList.add("camera-open");
-    setBackgroundInert(true);
-    photoEl("btn-photo-close").focus({ preventScroll: true });
-    startPhotoStream();
+    if (!uiRefs || !uiRefs.cameraInput) return;
+    uiRefs.cameraInput.value = "";
+    uiRefs.cameraInput.click();
   }
 
   window.hidePhotoCameraUi = function () {
@@ -7064,6 +7372,10 @@ select.input {
     actions.appendChild(btnCamera);
     actions.appendChild(btnGallery);
     actionsWrap.appendChild(actions);
+    const cloudPrivacyNote = createEl("p", "ai-privacy-note",
+      "รูปจะถูกส่งไปให้ AI บน Cloudflare วิเคราะห์ อย่าถ่ายติดใบหน้าคนหรือข้อมูลส่วนตัว");
+    cloudPrivacyNote.style.cssText = "margin:8px 0 0;font-size:0.8125rem;line-height:1.45;color:#4d5f57;text-align:center;";
+    actionsWrap.appendChild(cloudPrivacyNote);
     actionsWrap.appendChild(cameraInput);
     actionsWrap.appendChild(galleryInput);
 
@@ -7093,7 +7405,6 @@ select.input {
     const metaList = createEl("ul", "ai-meta-list");
     metaList.appendChild(createEl("li", "ai-meta-item", "ระหว่างรอ สแกนบาร์โค้ดและเปิดคู่มือวัสดุได้"));
     metaList.appendChild(createEl("li", "ai-meta-item", "ครั้งแรกโหลดประมาณ 100 MB ควรใช้ Wi-Fi"));
-    metaList.appendChild(createEl("li", "ai-meta-item", "รูปถูกประมวลผลในเครื่อง ไม่ถูกส่งออก"));
 
     statusBox.appendChild(statusRow);
     statusBox.appendChild(progressTrack);
@@ -7131,6 +7442,7 @@ select.input {
     uiRefs.retryBtn = retryBtn;
     uiRefs.loadDetail = loadDetailEl;
     renderStatusBox();
+    statusBox.style.display = "none"; // โมเดลในเครื่องเป็นตัวสำรอง ไม่ต้องโชว์แถบโหลด
   }
 
   // เพิ่มการ์ดเครดิตโมเดลและไลบรารีในหน้าอ้างอิง #view-refs
@@ -7167,6 +7479,7 @@ select.input {
       item.appendChild(ref);
       list.appendChild(item);
     }
+    list.appendChild(createEl("li", "", "AI หลัก: Cloudflare Workers AI และโมเดล Gemma 4 ของ Google (Apache-2.0) ส่วน CLIP ด้านบนใช้เป็นตัวสำรองในเครื่อง"));
     card.appendChild(list);
     viewRefs.appendChild(card);
   }
@@ -7176,7 +7489,6 @@ select.input {
     injectScanUI();
     bindPhotoCamera();
     injectCreditCard();
-    startModelLoad().catch(() => {});
   }
 
   if (document.readyState === "loading") {
