@@ -2387,6 +2387,42 @@
       }
     };
 
+    Object.assign(MATERIALS, {
+      PLASTIC_BAG: {
+        name: "ถุง/ฟิล์มพลาสติก",
+        symbol: "ถุง/ฟิล์ม",
+        binColor: "blue",
+        binLabel: "ถังสีน้ำเงิน — ขยะทั่วไป",
+        steps: [
+          "เทเศษอาหารหรือของเหลวด้านในออกให้หมด",
+          "พับหรือมัดปากถุงให้แน่นเพื่อลดขนาดและกันปลิว",
+          "ทิ้งลงถังขยะทั่วไป (สีน้ำเงิน)"
+        ]
+      },
+      DIRTY_CONTAINER: {
+        name: "ภาชนะเปื้อนอาหาร (รวมกล่องโฟม)",
+        symbol: "เปื้อน/โฟม",
+        binColor: "blue",
+        binLabel: "ถังสีน้ำเงิน — ขยะทั่วไป",
+        steps: [
+          "เทเศษอาหารและน้ำแกงลงถังขยะเปียก (สีเขียว) ก่อน",
+          "ซ้อนหรือหักกล่องโฟมให้เล็กลงเพื่อประหยัดพื้นที่",
+          "ทิ้งลงถังขยะทั่วไป (สีน้ำเงิน) อย่านำไปปนกับขยะรีไซเคิล"
+        ]
+      },
+      GENERAL: {
+        name: "ขยะทั่วไปอื่น ๆ",
+        symbol: "ทั่วไป",
+        binColor: "blue",
+        binLabel: "ถังสีน้ำเงิน — ขยะทั่วไป",
+        steps: [
+          "ถ้าแยกชิ้นที่รีไซเคิลได้หรือเศษอาหารออกได้ง่าย ให้แยกก่อน",
+          "พับหรือห่อให้เรียบร้อยหากมีคราบสกปรก",
+          "ทิ้งลงถังขยะทั่วไป (สีน้ำเงิน)"
+        ]
+      }
+    });
+
     /* =========================================================================
        ส่วนที่ 2: ฐานข้อมูลสินค้าตัวอย่างในไทย (PRODUCTS)
        บาร์โค้ด 10 รายการด้านล่างมีอยู่จริงบน Open Food Facts แต่รายการชิ้นส่วน/วัสดุเป็นการประเมินจากรูปสินค้า ต้องตรวจกับของจริง
@@ -2598,6 +2634,8 @@
 
     // อนุญาตเฉพาะรูปจาก https://images.openfoodfacts.org เท่านั้น
     function safeImageUrl(url) {
+      // รูปย่อจากรูปที่ผู้ใช้ถ่ายเอง (สร้างในเครื่อง)
+      if (typeof url === "string" && url.length < 200000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/]+={0,2}$/.test(url)) return url;
       try {
         const u = new URL(url);
         if (u.protocol === "https:" && u.hostname === "images.openfoodfacts.org") return u.href;
@@ -2970,10 +3008,12 @@
         brand.appendChild(createEl("span", "", "แบรนด์: " + product.brand));
         meta.appendChild(brand);
       }
-      const code = createEl("span", "");
-      code.appendChild(createIcon("barcode"));
-      code.appendChild(createEl("span", "", "บาร์โค้ด: " + barcode));
-      meta.appendChild(code);
+      if (barcode) {
+        const code = createEl("span", "");
+        code.appendChild(createIcon("barcode"));
+        code.appendChild(createEl("span", "", "บาร์โค้ด: " + barcode));
+        meta.appendChild(code);
+      }
       headText.appendChild(meta);
       head.appendChild(headText);
       container.appendChild(head);
@@ -3010,7 +3050,7 @@
       const editBtn = createEl("button", "btn btn-secondary btn-small");
       editBtn.type = "button";
       editBtn.appendChild(createIcon("pencil"));
-      editBtn.appendChild(createEl("span", "", "แก้ไข/กำหนดชิ้นส่วนเอง"));
+      editBtn.appendChild(createEl("span", "", "แก้ชิ้นส่วน"));
       editBtn.addEventListener("click", function () {
         renderCustomPackagingForm(barcode, product.name, product.sourceUrl || "", parts, {
           image: product.image || "",
@@ -3047,8 +3087,17 @@
       }
 
       setSheetMode("result", "วิธีแยกทิ้ง");
+      setNextButton(!barcode);
       updateProgress();
       openResultSheet();
+    }
+
+    // ปุ่มล่างสุด: ผลจากรูปถ่าย = ถ่ายชิ้นต่อไป, ผลจากบาร์โค้ด = สแกนต่อ
+    function setNextButton(fromPhoto) {
+      const btn = document.getElementById("btn-scan-next");
+      clearElement(btn);
+      btn.appendChild(createIcon(fromPhoto ? "camera" : "scan"));
+      btn.appendChild(document.createTextNode(fromPhoto ? " ถ่ายชิ้นต่อไป" : " สแกนสินค้าถัดไป"));
     }
 
     function showSheetLoading(barcode) {
@@ -3078,186 +3127,442 @@
        ส่วนที่ 7: ฟอร์มเลือกชิ้นส่วนบรรจุภัณฑ์เอง (บันทึกใน localStorage)
        extra.image = รูปสินค้า (ถ้ามี), extra.isEdit = true เมื่อกดแก้ไขจากหน้าผลลัพธ์
        ========================================================================= */
+    const PART_PICKER = [
+      { key: "PET", label: "ขวดน้ำใส", partName: "ขวดน้ำใส" },
+      { key: "HDPE", label: "ขวดขุ่น/กระปุก", partName: "ขวดขุ่น/กระปุก" },
+      { key: "HDPE", label: "ฝาขวด", partName: "ฝาขวด" },
+      { key: "SHRINK_LABEL", label: "ฉลาก", partName: "ฉลาก" },
+      { key: "UHT_CARTON", label: "กล่องนม/น้ำผลไม้", partName: "กล่องนม/น้ำผลไม้" },
+      { key: "METAL_CAN", label: "กระป๋อง", partName: "กระป๋อง" },
+      { key: "GLASS", label: "ขวดแก้ว", partName: "ขวดแก้ว" },
+      { key: "PAPER", label: "กระดาษ/กล่อง", partName: "กระดาษ/กล่อง" },
+      { key: "PLASTIC_BAG", label: "ถุงพลาสติก", partName: "ถุงพลาสติก" },
+      { key: "MULTILAYER_FOIL", label: "ซองขนม", partName: "ซองขนม" },
+      { key: "STRAW", label: "หลอด/ช้อนส้อม", partName: "หลอด/ช้อนส้อม" },
+      { key: "FOIL_LID", label: "ฝาฟอยล์", partName: "ฝาฟอยล์" },
+      { key: "ORGANIC", label: "เศษอาหาร", partName: "เศษอาหาร" },
+      { key: "HAZARDOUS", label: "ของอันตราย", partName: "ของอันตราย" },
+      { key: "GENERAL", label: "อย่างอื่น", partName: "อย่างอื่น" }
+    ];
+
+    const PE_BIN_SHORT_NAME = {
+      yellow: "ถังเหลือง",
+      blue: "ถังน้ำเงิน",
+      green: "ถังเขียว",
+      red: "ถังแดง"
+    };
+
+    const PE_SIMPLE_MATERIAL_LABEL = {
+      PET: "ขวดน้ำใส",
+      HDPE: "ขวดขุ่น/กระปุก",
+      PP: "ขวดขุ่น/กระปุก",
+      SHRINK_LABEL: "ฉลาก",
+      UHT_CARTON: "กล่องนม/น้ำผลไม้",
+      ALUMINUM: "กระป๋อง",
+      METAL_CAN: "กระป๋อง",
+      GLASS: "ขวดแก้ว",
+      PAPER: "กระดาษ/กล่อง",
+      PLASTIC_BAG: "ถุงพลาสติก",
+      MULTILAYER_FOIL: "ซองขนม",
+      STRAW: "หลอด/ช้อนส้อม",
+      STRAW_FORK: "หลอด/ช้อนส้อม",
+      FOIL_LID: "ฝาฟอยล์",
+      DIRTY_CONTAINER: "ภาชนะเปื้อนอาหาร",
+      NOODLE_CUP: "ภาชนะเปื้อนอาหาร",
+      ORGANIC: "เศษอาหาร",
+      HAZARDOUS: "ของอันตราย",
+      GENERAL: "อย่างอื่น"
+    };
+
+    function peGetSimpleLabel(materialKey, partName) {
+      const nameStr = typeof partName === "string" ? partName : "";
+      if (nameStr.indexOf("ฝา") !== -1 && (materialKey === "HDPE" || materialKey === "PP")) {
+        return "ฝาขวด";
+      }
+      return PE_SIMPLE_MATERIAL_LABEL[materialKey] || "อย่างอื่น";
+    }
+
+    const PE_PART_ICON_SVGS = {
+      PET: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect x="26" y="6" width="12" height="6" rx="2" fill="#0284c7"/><path d="M27 12h10l3 8v34a4 4 0 0 1-4 4H28a4 4 0 0 1-4-4V20z" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/><rect x="24" y="29" width="16" height="12" fill="#38bdf8"/><path d="M28 22v28" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/><path d="M25 46h14" stroke="#0284c7" stroke-width="2" opacity="0.45"/></svg>',
+      HDPE: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect x="25" y="7" width="14" height="6" rx="2" fill="#f59e0b"/><path d="M25 13h14l7 9v31a5 5 0 0 1-5 5H21a5 5 0 0 1-5-5V24l9-11z" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/><path d="M40 24h5v14h-5z" rx="2" fill="#ffffff" stroke="#d97706" stroke-width="2"/><rect x="21" y="33" width="16" height="12" rx="2" fill="#fbbf24"/></svg>',
+      CAP: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><ellipse cx="32" cy="41" rx="22" ry="9" fill="#0369a1"/><rect x="10" y="23" width="44" height="18" fill="#0ea5e9"/><ellipse cx="32" cy="23" rx="22" ry="9" fill="#7dd3fc" stroke="#0369a1" stroke-width="2.5"/><path d="M10 23v18c0 5 9.8 9 22 9s22-4 22-9V23" fill="none" stroke="#0369a1" stroke-width="2.5"/><path d="M18 32v14M25 34v15M32 35v15M39 34v15M46 32v14" stroke="#bae6fd" stroke-width="2.2" stroke-linecap="round"/></svg>',
+      PP: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect x="12" y="16" width="40" height="7" rx="3" fill="#fde68a" stroke="#ca8a04" stroke-width="2.5"/><path d="M16 23h32l-4 30a4 4 0 0 1-4 3H24a4 4 0 0 1-4-3z" fill="#fef9c3" stroke="#ca8a04" stroke-width="2.5"/><rect x="22" y="32" width="20" height="11" rx="3" fill="#facc15"/></svg>',
+      SHRINK_LABEL: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><path d="M10 20c8-4 16 4 24 0s14-4 20 0v24c-6-4-12-4-20 0s-16-4-24 0z" fill="#fb7185" stroke="#be123c" stroke-width="2.5" stroke-linejoin="round"/><rect x="18" y="27" width="18" height="4" rx="2" fill="#ffffff"/><rect x="18" y="34" width="12" height="4" rx="2" fill="#ffe4e6"/><path d="M44 22l10 8-10 4z" fill="#fda4af" stroke="#be123c" stroke-width="2" stroke-linejoin="round"/></svg>',
+      UHT_CARTON: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><path d="M18 18l14-9 14 9v38H18z" fill="#ffffff" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 18h28" stroke="#2563eb" stroke-width="2.5"/><rect x="18" y="28" width="28" height="16" fill="#60a5fa"/><circle cx="32" cy="36" r="5" fill="#ffffff"/><path d="M32 9v9" stroke="#2563eb" stroke-width="2"/></svg>',
+      METAL_CAN: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><ellipse cx="32" cy="14" rx="14" ry="5" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/><path d="M18 14v36c0 3 6.3 5 14 5s14-2 14-5V14" fill="#ef4444" stroke="#475569" stroke-width="2.5"/><ellipse cx="32" cy="14" rx="14" ry="5" fill="#cbd5e1" stroke="#475569" stroke-width="2.5"/><ellipse cx="32" cy="14" rx="4" ry="1.8" fill="#64748b"/><path d="M18 28h28v10H18z" fill="#fecaca" opacity="0.85"/><path d="M23 20v28" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/></svg>',
+      GLASS: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect x="27" y="6" width="10" height="5" rx="1.5" fill="#14532d"/><path d="M28 11h8v10l7 9v24a4 4 0 0 1-4 4H25a4 4 0 0 1-4-4V30l7-9z" fill="#22c55e" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round"/><rect x="23" y="34" width="18" height="13" rx="2" fill="#dcfce7"/><path d="M26 30v21" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/></svg>',
+      PAPER: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><path d="M12 22l20-10 20 10v24L32 56 12 46z" fill="#e6b88a" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 22l20 10 20-10M32 32v24" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 17l20 10" stroke="#fef3c7" stroke-width="3.5"/></svg>',
+      PLASTIC_BAG: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><path d="M22 22V13a4 4 0 0 1 8 0v9m4 0V13a4 4 0 0 1 8 0v9" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/><path d="M15 22h34l3 30a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 33c3 3 17 3 20 0M24 43c4 2 12 2 16 0" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/></svg>',
+      MULTILAYER_FOIL: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><path d="M16 10l4 4 4-4 4 4 4-4 4 4 4-4 4 4 4-4v44l-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4z" fill="#a855f7" stroke="#6b21a8" stroke-width="2.5" stroke-linejoin="round"/><rect x="21" y="23" width="22" height="18" rx="4" fill="#fde047"/><circle cx="32" cy="32" r="5" fill="#f97316"/></svg>',
+      STRAW: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><path d="M24 55L20 20l14-8" fill="none" stroke="#ec4899" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 55L20 20l14-8" fill="none" stroke="#fbcfe8" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/><path d="M44 12v14m-4-14v10a4 4 0 0 0 8 0V12m-4 14v29" fill="none" stroke="#3b82f6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      FOIL_LID: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><circle cx="30" cy="34" r="19" fill="#cbd5e1" stroke="#475569" stroke-width="2.5"/><path d="M44 21l10-6c2-1 4 1 3 3l-6 10" fill="#e2e8f0" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/><circle cx="30" cy="34" r="13" fill="none" stroke="#f8fafc" stroke-width="2.2"/><path d="M21 26l18 16" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.75"/></svg>',
+      DIRTY_CONTAINER: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><path d="M12 22h40l-4 10H16z" fill="#f8fafc" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 32h40l-4 20H16z" fill="#f1f5f9" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"/><circle cx="27" cy="42" r="5" fill="#ea580c" opacity="0.85"/><circle cx="36" cy="40" r="4" fill="#d97706" opacity="0.85"/><circle cx="33" cy="46" r="3" fill="#9a3412" opacity="0.8"/></svg>',
+      ORGANIC: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><path d="M32 10v8" stroke="#78350f" stroke-width="4" stroke-linecap="round"/><path d="M32 18c-8 10-18 18-20 30 7 0 14-5 19-12 2 8 6 14 13 18 4-9 2-20-6-29" fill="#facc15" stroke="#a16207" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 18c4 9 11 16 20 20-3 6-10 8-17 4" fill="#fde047" stroke="#a16207" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+      HAZARDOUS: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect x="25" y="8" width="14" height="5" rx="1.5" fill="#475569"/><rect x="18" y="13" width="28" height="43" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/><rect x="18" y="23" width="28" height="24" fill="#1e293b"/><path d="M34 26l-8 10h6l-2 9 8-10h-6z" fill="#facc15"/></svg>',
+      GENERAL: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect x="12" y="12" width="40" height="40" rx="10" fill="#cbd5e1" stroke="#475569" stroke-width="2.5"/><circle cx="23" cy="32" r="4" fill="#475569"/><circle cx="32" cy="32" r="4" fill="#475569"/><circle cx="41" cy="32" r="4" fill="#475569"/></svg>'
+    };
+
+    const PE_ICON_KEY_MAP = {
+      PET: "PET",
+      HDPE: "HDPE",
+      PP: "PP",
+      SHRINK_LABEL: "SHRINK_LABEL",
+      UHT_CARTON: "UHT_CARTON",
+      ALUMINUM: "METAL_CAN",
+      METAL_CAN: "METAL_CAN",
+      GLASS: "GLASS",
+      PAPER: "PAPER",
+      PLASTIC_BAG: "PLASTIC_BAG",
+      MULTILAYER_FOIL: "MULTILAYER_FOIL",
+      STRAW: "STRAW",
+      STRAW_FORK: "STRAW",
+      FOIL_LID: "FOIL_LID",
+      DIRTY_CONTAINER: "DIRTY_CONTAINER",
+      NOODLE_CUP: "DIRTY_CONTAINER",
+      ORGANIC: "ORGANIC",
+      HAZARDOUS: "HAZARDOUS",
+      GENERAL: "GENERAL"
+    };
+
+    function createPartIcon(materialKey, partName) {
+      const nameStr = typeof partName === "string" ? partName : "";
+      let iconKey = PE_ICON_KEY_MAP[materialKey] || "GENERAL";
+      if (nameStr.indexOf("ฝา") !== -1 && (materialKey === "HDPE" || materialKey === "PP")) {
+        iconKey = "CAP";
+      }
+      const svgMarkup = PE_PART_ICON_SVGS[iconKey] || PE_PART_ICON_SVGS.GENERAL;
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(svgMarkup, "image/svg+xml");
+      const svgEl = document.importNode(doc.documentElement, true);
+      svgEl.setAttribute("class", "pe-svg-icon");
+      svgEl.setAttribute("aria-hidden", "true");
+      return svgEl;
+    }
+
+    function openPartPicker(onPick) {
+      const existing = document.querySelector(".pe-picker-dialog");
+      if (existing) {
+        if (existing.open) existing.close();
+        existing.remove();
+      }
+
+      const dialog = createEl("dialog", "pe-picker-dialog");
+      dialog.setAttribute("aria-label", "ชิ้นนี้คืออะไร?");
+
+      const sheet = createEl("div", "pe-picker-sheet");
+      const header = createEl("div", "pe-picker-header");
+      header.appendChild(createEl("h3", "pe-picker-title", "ชิ้นนี้คืออะไร?"));
+
+      const closeBtn = createEl("button", "pe-picker-close");
+      closeBtn.type = "button";
+      closeBtn.setAttribute("aria-label", "ปิด");
+      closeBtn.appendChild(createIcon("close"));
+      closeBtn.addEventListener("click", function () {
+        dialog.close();
+      });
+      header.appendChild(closeBtn);
+      sheet.appendChild(header);
+
+      const body = createEl("div", "pe-picker-body");
+      const grid = createEl("div", "pe-picker-grid");
+
+      PART_PICKER.forEach(function (item) {
+        const mat = getMaterial(item.key) || MATERIALS[item.key] || MATERIALS.GENERAL;
+        const binColor = mat && mat.binColor ? mat.binColor : "blue";
+        const binShort = PE_BIN_SHORT_NAME[binColor] || "ถังน้ำเงิน";
+
+        const tile = createEl("button", "pe-picker-item");
+        tile.type = "button";
+
+        const iconWrap = createEl("span", "pe-picker-item-icon");
+        iconWrap.appendChild(createPartIcon(item.key, item.partName));
+        tile.appendChild(iconWrap);
+
+        tile.appendChild(createEl("span", "pe-picker-item-label", item.label));
+        tile.appendChild(createEl("span", "pe-picker-item-bin bin-" + binColor, binShort));
+
+        tile.addEventListener("click", function () {
+          dialog.close();
+          if (typeof onPick === "function") {
+            onPick(item);
+          }
+        });
+
+        grid.appendChild(tile);
+      });
+
+      body.appendChild(grid);
+      sheet.appendChild(body);
+      dialog.appendChild(sheet);
+
+      dialog.addEventListener("click", function (e) {
+        if (e.target === dialog) {
+          dialog.close();
+        }
+      });
+
+      dialog.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") e.stopPropagation();
+      });
+
+      dialog.addEventListener("close", function () {
+        dialog.remove();
+      });
+
+      document.body.appendChild(dialog);
+      dialog.showModal();
+    }
+
     function renderCustomPackagingForm(barcode, prefillName, sourceUrl, existingParts, extra) {
-      const options = extra || {};
-      const container = document.getElementById("result-container");
-      const customContainer = document.getElementById("custom-form-container");
-      const resultToRestore = options.isEdit ? currentResult : null;
+      const container = document.getElementById("custom-form-container");
+      if (!container) return;
       clearElement(container);
-      clearElement(customContainer);
+      clearElement(document.getElementById("result-container"));
 
-      const wrap = createEl("div", "");
-      const formTitle = createEl("h2", "form-title", options.isEdit ? "แก้ไขชิ้นส่วนบรรจุภัณฑ์" : "เลือกชิ้นส่วนบรรจุภัณฑ์ด้วยตนเอง");
-      formTitle.tabIndex = -1;
-      wrap.appendChild(formTitle);
-      wrap.appendChild(
-        createEl(
-          "p",
-          "form-intro",
-          options.isEdit
-            ? "ปรับชิ้นส่วนให้ตรงกับบรรจุภัณฑ์จริงของบาร์โค้ด " + barcode + " แล้วบันทึกไว้ใช้ในเครื่องนี้"
-            : "ยังไม่พบรายละเอียดชิ้นส่วนของบาร์โค้ด " + barcode + " คุณสามารถเลือกวัสดุของแต่ละชิ้นส่วนแล้วบันทึกไว้ใช้ครั้งถัดไปได้"
-        )
-      );
+      const opts = extra && typeof extra === "object" ? extra : {};
+      const isEdit = Boolean(opts.isEdit);
+      const previousResult = currentResult ? Object.assign({}, currentResult) : null;
 
-      const form = createEl("form", "");
+      const cleanBarcode = typeof barcode === "string" ? barcode.trim() : "";
+      const cleanName = typeof prefillName === "string" && prefillName.trim() ? prefillName.trim() : "สินค้าของฉัน";
+      const cleanSourceUrl = isSafeHttpUrl(sourceUrl) ? sourceUrl : "";
+      const rawImage = opts.image || (isEdit && previousResult && previousResult.product ? previousResult.product.image : "");
+      const cleanImage = safeImageUrl(rawImage);
+      const existingBrand =
+        isEdit && previousResult && previousResult.product && typeof previousResult.product.brand === "string"
+          ? previousResult.product.brand
+          : "";
 
-      const nameLabel = createEl("label", "form-label", "ชื่อสินค้า");
-      nameLabel.htmlFor = "custom-product-name";
-      nameLabel.style.marginTop = "0";
-      form.appendChild(nameLabel);
+      const parts = Array.isArray(existingParts)
+        ? existingParts
+            .filter(function (p) {
+              return p && typeof p === "object";
+            })
+            .map(function (p) {
+              const matKey = p.materialKey && MATERIALS[p.materialKey] ? p.materialKey : "GENERAL";
+              const nameVal =
+                typeof p.partName === "string" && p.partName.trim()
+                  ? p.partName.trim()
+                  : peGetSimpleLabel(matKey, "");
+              return { partName: nameVal, materialKey: matKey };
+            })
+        : [];
 
-      const nameInput = createEl("input", "input");
-      nameInput.id = "custom-product-name";
-      nameInput.type = "text";
-      nameInput.required = true;
-      nameInput.placeholder = "เช่น น้ำดื่ม 600 มล. หรือ ขนมกรอบ";
-      nameInput.value = prefillName || "";
-      form.appendChild(nameInput);
+      const form = createEl("div", "pe-form");
+      form.appendChild(createEl("h2", "pe-heading", "แก้ชิ้นส่วน"));
 
-      form.appendChild(createEl("p", "form-label", "ชิ้นส่วนและวัสดุ (เพิ่มได้หลายชิ้น)"));
-
-      const rowsBox = createEl("div", "part-rows");
-      form.appendChild(rowsBox);
-
-      // อัปเดตลำดับชิ้นส่วนในป้ายกำกับ และห้ามลบเมื่อเหลือชิ้นเดียว
-      function refreshRows() {
-        const rows = Array.from(rowsBox.children);
-        rows.forEach(function (row, i) {
-          const n = i + 1;
-          row.querySelector("input").setAttribute("aria-label", "ชื่อชิ้นส่วนที่ " + n);
-          row.querySelector("select").setAttribute("aria-label", "วัสดุของชิ้นส่วนที่ " + n);
-          const removeBtn = row.querySelector(".row-remove");
-          removeBtn.setAttribute("aria-label", "ลบชิ้นส่วนที่ " + n);
-          removeBtn.disabled = rows.length <= 1;
-        });
+      const productCard = createEl("div", "pe-product-card");
+      if (cleanImage) {
+        productCard.appendChild(createProductPhoto(cleanImage, cleanName, "pe-product-photo"));
       }
+      const productMeta = createEl("div", "pe-product-meta");
+      productMeta.appendChild(createEl("p", "pe-product-name", cleanName));
+      if (cleanBarcode) {
+        productMeta.appendChild(createEl("p", "pe-product-sub", "บาร์โค้ด: " + cleanBarcode));
+      }
+      productCard.appendChild(productMeta);
+      form.appendChild(productCard);
 
-      function addPartRow(defaultPartName, defaultMatKey) {
-        const row = createEl("div", "custom-part-row");
+      const partsListEl = createEl("div", "pe-parts-list");
+      form.appendChild(partsListEl);
 
-        const partInput = createEl("input", "input");
-        partInput.type = "text";
-        partInput.required = true;
-        partInput.placeholder = "ชื่อชิ้นส่วน เช่น ขวด, ฝา, ซอง";
-        partInput.value = defaultPartName || "";
+      const addBtn = createEl("button", "btn btn-secondary pe-btn-add");
+      addBtn.type = "button";
+      addBtn.textContent = "+ เพิ่มชิ้นส่วน";
+      form.appendChild(addBtn);
 
-        const removeBtn = createEl("button", "icon-btn row-remove");
-        removeBtn.type = "button";
-        removeBtn.appendChild(createIcon("trash"));
-        removeBtn.addEventListener("click", function () {
-          if (rowsBox.children.length > 1) {
-            rowsBox.removeChild(row);
-            refreshRows();
+      const actionsEl = createEl("div", "pe-form-actions");
+      const doneBtn = createEl("button", "btn btn-primary pe-btn-done");
+      doneBtn.type = "button";
+      doneBtn.appendChild(createIcon("check"));
+      doneBtn.appendChild(createEl("span", "", "เสร็จแล้ว"));
+      actionsEl.appendChild(doneBtn);
+
+      if (isEdit) {
+        const cancelBtn = createEl("button", "btn btn-secondary pe-btn-cancel");
+        cancelBtn.type = "button";
+        cancelBtn.textContent = "ยกเลิก";
+        cancelBtn.addEventListener("click", function () {
+          if (previousResult && previousResult.product) {
+            renderProductResult(
+              previousResult.barcode,
+              previousResult.product,
+              previousResult.sourceLabel,
+              previousResult.isUserSaved,
+              previousResult.sourceKind
+            );
           }
         });
-
-        const matSelect = createEl("select", "input");
-        Object.keys(MATERIALS).forEach(function (key) {
-          const opt = createEl("option", "", MATERIALS[key].symbol + " — " + MATERIALS[key].name);
-          opt.value = key;
-          if (key === defaultMatKey) opt.selected = true;
-          matSelect.appendChild(opt);
-        });
-
-        // บอกสีถังทันทีเมื่อเลือกวัสดุ
-        const hint = createEl("p", "row-bin-hint");
-        function updateHint() {
-          const mat = getMaterial(matSelect.value);
-          row.className = "custom-part-row bin-" + getBinKey(mat);
-          hint.textContent = mat.binLabel;
-        }
-        matSelect.addEventListener("change", updateHint);
-
-        row.appendChild(partInput);
-        row.appendChild(removeBtn);
-        row.appendChild(matSelect);
-        row.appendChild(hint);
-        rowsBox.appendChild(row);
-        updateHint();
-        refreshRows();
-        return partInput;
+        actionsEl.appendChild(cancelBtn);
       }
 
-      if (Array.isArray(existingParts) && existingParts.length > 0) {
-        existingParts.forEach(function (p) {
-          addPartRow(p.partName, p.materialKey);
-        });
-      } else {
-        addPartRow("ตัวบรรจุภัณฑ์หลัก", "PET");
-      }
+      form.appendChild(actionsEl);
+      container.appendChild(form);
 
-      const addRowBtn = createEl("button", "btn btn-secondary btn-add-row");
-      addRowBtn.type = "button";
-      addRowBtn.appendChild(createIcon("plus"));
-      addRowBtn.appendChild(createEl("span", "", "เพิ่มชิ้นส่วน (เช่น ฝา / ฉลาก / หลอด)"));
-      addRowBtn.addEventListener("click", function () {
-        addPartRow("", "HDPE").focus();
-      });
-      form.appendChild(addRowBtn);
+      function renderPartsList() {
+        clearElement(partsListEl);
+        doneBtn.disabled = parts.length === 0;
 
-      const actions = createEl("div", "form-actions");
-      const submitBtn = createEl("button", "btn btn-primary btn-block");
-      submitBtn.type = "submit";
-      submitBtn.appendChild(createIcon("check"));
-      submitBtn.appendChild(createEl("span", "", "บันทึกและดูวิธีคัดแยก"));
-      actions.appendChild(submitBtn);
-
-      const cancelBtn = createEl("button", "btn btn-secondary btn-block", "ยกเลิก");
-      cancelBtn.type = "button";
-      cancelBtn.addEventListener("click", function () {
-        if (resultToRestore) {
-          renderProductResult(
-            resultToRestore.barcode,
-            resultToRestore.product,
-            resultToRestore.sourceLabel,
-            resultToRestore.isUserSaved,
-            resultToRestore.sourceKind
+        if (parts.length === 0) {
+          partsListEl.appendChild(
+            createEl("p", "pe-empty", "ยังไม่มีชิ้นส่วน กดปุ่ม \"+ เพิ่มชิ้นส่วน\" ด้านล่างเพื่อเลือก")
           );
-        } else {
-          closeResultSheet();
+          return;
         }
-      });
-      actions.appendChild(cancelBtn);
-      form.appendChild(actions);
 
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        const nameVal = nameInput.value.trim();
-        if (!nameVal) return;
+        parts.forEach(function (part, index) {
+          const mat = getMaterial(part.materialKey) || MATERIALS[part.materialKey] || MATERIALS.GENERAL;
+          const binColor = mat && mat.binColor ? mat.binColor : "blue";
+          const binText = (mat && mat.binLabel) || PE_BIN_SHORT_NAME[binColor] || "ถังสีน้ำเงิน — ขยะทั่วไป";
 
-        const chosenParts = [];
-        Array.from(rowsBox.children).forEach(function (row) {
-          const pName = row.querySelector("input").value.trim();
-          const mKey = row.querySelector("select").value;
-          if (pName && MATERIALS[mKey]) {
-            chosenParts.push({ partName: pName, materialKey: mKey });
-          }
+          const card = createEl("div", "pe-part-card");
+          const main = createEl("div", "pe-part-main");
+
+          const iconBox = createEl("div", "pe-part-icon");
+          iconBox.appendChild(createPartIcon(part.materialKey, part.partName));
+          main.appendChild(iconBox);
+
+          const info = createEl("div", "pe-part-info");
+          info.appendChild(createEl("p", "pe-part-name", part.partName));
+          info.appendChild(
+            createEl("p", "pe-part-mat", "วัสดุ: " + peGetSimpleLabel(part.materialKey, part.partName))
+          );
+
+          const badge = createEl("span", "pe-bin-badge bin-" + binColor);
+          badge.appendChild(createEl("span", "pe-bin-dot"));
+          badge.appendChild(createEl("span", "", binText));
+          info.appendChild(badge);
+
+          main.appendChild(info);
+          card.appendChild(main);
+
+          const btnRow = createEl("div", "pe-part-actions");
+
+          const changeBtn = createEl("button", "btn btn-secondary btn-small pe-btn-change");
+          changeBtn.type = "button";
+          changeBtn.appendChild(createIcon("pencil"));
+          changeBtn.appendChild(createEl("span", "", "เปลี่ยน"));
+          changeBtn.addEventListener("click", function () {
+            openPartPicker(function (picked) {
+              parts[index] = { partName: picked.partName, materialKey: picked.key };
+              renderPartsList();
+            });
+          });
+          btnRow.appendChild(changeBtn);
+
+          const delBtn = createEl("button", "btn btn-secondary btn-small pe-btn-delete");
+          delBtn.type = "button";
+          delBtn.setAttribute("aria-label", "ลบชิ้นส่วน " + part.partName);
+          delBtn.appendChild(createIcon("trash"));
+          delBtn.addEventListener("click", function () {
+            parts.splice(index, 1);
+            renderPartsList();
+          });
+          btnRow.appendChild(delBtn);
+
+          card.appendChild(btnRow);
+          partsListEl.appendChild(card);
         });
+      }
 
-        if (chosenParts.length === 0) return;
+      addBtn.addEventListener("click", function () {
+        openPartPicker(function (picked) {
+          parts.push({ partName: picked.partName, materialKey: picked.key });
+          renderPartsList();
+        });
+      });
 
-        const newProduct = {
-          name: nameVal,
-          brand: "",
-          sourceUrl: isSafeHttpUrl(sourceUrl) ? sourceUrl : "",
-          image: safeImageUrl(options.image),
-          parts: chosenParts
+      doneBtn.addEventListener("click", function () {
+        if (parts.length === 0) return;
+        const product = {
+          name: cleanName,
+          brand: existingBrand,
+          sourceUrl: cleanSourceUrl,
+          image: cleanImage,
+          parts: parts.map(function (p) {
+            return { partName: p.partName, materialKey: p.materialKey };
+          })
         };
 
-        const ok = saveUserProduct(barcode, newProduct);
-        renderProductResult(barcode, newProduct, "บันทึกโดยผู้ใช้ (ในเครื่อง)", true, "user");
-        renderSavedProductsList();
-        if (ok) {
-          showAlert("บันทึกข้อมูลบรรจุภัณฑ์ลงในเครื่องเรียบร้อยแล้ว", "success");
+        if (cleanBarcode) {
+          const ok = saveUserProduct(cleanBarcode, product);
+          renderProductResult(cleanBarcode, product, "บันทึกโดยผู้ใช้ (ในเครื่อง)", true, "user");
+          renderSavedProductsList();
+          if (ok) {
+            showAlert("บันทึกข้อมูลชิ้นส่วนในเครื่องแล้ว", "success");
+          } else {
+            showAlert("แสดงผลแล้ว แต่ไม่สามารถบันทึกลงเครื่องได้", "error");
+          }
         } else {
-          showAlert("แสดงผลแล้ว แต่ไม่สามารถบันทึกลง localStorage ของเบราว์เซอร์ได้", "info");
+          renderProductResult("", product, "แก้ไขโดยคุณ", false, "user");
         }
       });
 
-      wrap.appendChild(form);
-      customContainer.appendChild(wrap);
-      setSheetMode("form", options.isEdit ? "แก้ไขชิ้นส่วน" : "กำหนดชิ้นส่วนเอง");
+      renderPartsList();
+      setSheetMode("form", "แก้ชิ้นส่วน");
+      openResultSheet();
+    }
+
+    function renderBarcodeNotFound(barcode, productName, sourceUrl, imageUrl) {
+      const container = document.getElementById("custom-form-container");
+      if (!container) return;
+      clearElement(container);
+      clearElement(document.getElementById("result-container"));
+
+      const cleanBarcode = typeof barcode === "string" ? barcode.trim() : "";
+      const cleanName = typeof productName === "string" ? productName.trim() : "";
+      const cleanSourceUrl = isSafeHttpUrl(sourceUrl) ? sourceUrl : "";
+      const cleanImage = safeImageUrl(imageUrl);
+
+      const wrap = createEl("div", "pe-notfound");
+      const card = createEl("div", "pe-notfound-card");
+
+      if (cleanImage) {
+        card.appendChild(createProductPhoto(cleanImage, cleanName || "รูปสินค้า", "pe-notfound-photo"));
+      } else {
+        const badge = createEl("div", "pe-notfound-badge");
+        badge.appendChild(createIcon("package"));
+        card.appendChild(badge);
+      }
+
+      card.appendChild(createEl("h2", "pe-heading", "ยังไม่มีข้อมูลสินค้านี้"));
+      if (cleanName) {
+        card.appendChild(createEl("p", "pe-notfound-name", cleanName));
+      }
+      card.appendChild(createEl("p", "pe-notfound-desc", "ถ่ายรูปสินค้า 1 รูป ให้ AI แยกชิ้นส่วนให้"));
+      wrap.appendChild(card);
+
+      const actions = createEl("div", "pe-notfound-actions");
+
+      const photoBtn = createEl("button", "btn btn-primary pe-btn-full");
+      photoBtn.type = "button";
+      photoBtn.appendChild(createIcon("camera"));
+      photoBtn.appendChild(createEl("span", "", "ถ่ายรูปสินค้า"));
+      photoBtn.addEventListener("click", function () {
+        if (typeof window.startProductPhoto === "function") {
+          window.startProductPhoto({
+            barcode: cleanBarcode,
+            name: cleanName,
+            sourceUrl: cleanSourceUrl
+          });
+        } else {
+          showAlert("ยังไม่พร้อมใช้งานกล้อง AI กรุณาลองใหม่อีกครั้ง", "error");
+        }
+      });
+      actions.appendChild(photoBtn);
+
+      const manualBtn = createEl("button", "btn btn-secondary pe-btn-secondary-full");
+      manualBtn.type = "button";
+      manualBtn.textContent = "เลือกชิ้นส่วนเอง";
+      manualBtn.addEventListener("click", function () {
+        renderCustomPackagingForm(cleanBarcode, cleanName, cleanSourceUrl, [], { image: cleanImage });
+      });
+      actions.appendChild(manualBtn);
+
+      wrap.appendChild(actions);
+      container.appendChild(wrap);
+
+      setSheetMode("form", "ไม่พบสินค้า");
       openResultSheet();
     }
 
@@ -3406,23 +3711,15 @@
             );
             showAlert("พบข้อมูลจาก Open Food Facts (โปรดตรวจเทียบกับบรรจุภัณฑ์จริงอีกครั้ง)", "success");
           } else {
-            renderCustomPackagingForm(barcode, productName, pageUrl, [], { image: imageUrl });
-            showAlert(
-              "พบชื่อสินค้า \"" + productName + "\" ใน Open Food Facts แต่ยังไม่มีข้อมูลชนิดบรรจุภัณฑ์ กรุณาเลือกชิ้นส่วนเองในหน้านี้",
-              "info"
-            );
+            renderBarcodeNotFound(barcode, productName, pageUrl, imageUrl);
           }
         } else {
-          renderCustomPackagingForm(barcode, "", "", []);
-          showAlert("ไม่พบบาร์โค้ด " + barcode + " ใน Open Food Facts กรุณาเลือกชิ้นส่วนบรรจุภัณฑ์เองในหน้านี้", "info");
+          renderBarcodeNotFound(barcode, "", "", "");
         }
       } catch (err) {
         if (lookupId !== currentLookupId) return;
-        renderCustomPackagingForm(barcode, "", "", []);
-        showAlert(
-          "ไม่สามารถเชื่อมต่อ Open Food Facts ได้ในขณะนี้ (อาจไม่มีอินเทอร์เน็ต) แต่คุณสามารถเลือกชิ้นส่วนบรรจุภัณฑ์เองและบันทึกในเครื่องได้",
-          "error"
-        );
+        renderBarcodeNotFound(barcode, "", "", "");
+        showAlert("ค้นข้อมูลบาร์โค้ดไม่ได้ในขณะนี้ (อาจไม่มีอินเทอร์เน็ต)", "error");
       } finally {
         if (timer) clearTimeout(timer);
       }
@@ -3818,7 +4115,13 @@
 
       // ปุ่มในหน้าผลลัพธ์
       document.getElementById("sheet-back").addEventListener("click", closeResultSheet);
-      document.getElementById("btn-scan-next").addEventListener("click", openCameraOverlay);
+      document.getElementById("btn-scan-next").addEventListener("click", function () {
+        if (currentResult && !currentResult.barcode && typeof window.startProductPhoto === "function") {
+          window.startProductPhoto(null);
+        } else {
+          openCameraOverlay();
+        }
+      });
 
       // ปุ่ม Esc บนคีย์บอร์ดปิดหน้าซ้อน
       document.addEventListener("keydown", function (e) {
@@ -5684,6 +5987,388 @@ select.input {
   .photo-box { width: min(60vw, calc(100dvh - 40px)); }
   .photo-controls { display: flex; flex-direction: column-reverse; width: auto; margin: 0; }
 }
+
+/* ---------- หน้าแก้ชิ้นส่วนแบบรูปภาพ ---------- */
+.pe-form,
+.pe-notfound {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  box-sizing: border-box;
+  color: var(--ink);
+}
+.pe-form *,
+.pe-notfound *,
+.pe-picker-dialog * {
+  box-sizing: border-box;
+}
+.pe-heading {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.pe-product-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  width: 100%;
+}
+.pe-product-photo {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.pe-product-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pe-product-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.pe-product-sub {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+.pe-parts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.pe-empty {
+  margin: 0;
+  padding: 18px 14px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.pe-part-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  width: 100%;
+}
+.pe-part-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.pe-part-icon {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--surface-2);
+  padding: 4px;
+}
+.pe-svg-icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pe-part-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.pe-part-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.pe-part-mat {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.pe-bin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+  background: var(--c-tint);
+  color: var(--c-ink);
+  border: 1px solid var(--c);
+  overflow-wrap: anywhere;
+}
+.pe-bin-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  flex-shrink: 0;
+}
+.pe-part-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.pe-btn-change {
+  flex: 1;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.pe-btn-delete {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pe-btn-add {
+  width: 100%;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-style: dashed;
+  font-weight: 700;
+}
+.pe-form-actions,
+.pe-notfound-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: 2px;
+}
+.pe-btn-done,
+.pe-btn-full {
+  width: 100%;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.pe-btn-done:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pe-btn-cancel,
+.pe-btn-secondary-full {
+  width: 100%;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.pe-notfound-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 20px 14px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.pe-notfound-photo {
+  width: 88px;
+  height: 88px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.pe-notfound-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--green-tint);
+  color: var(--green-dark);
+}
+.pe-notfound-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.pe-notfound-desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.pe-picker-dialog {
+  margin: auto auto 0 auto;
+  padding: 0;
+  border: none;
+  width: 100%;
+  max-width: 520px;
+  max-height: 86vh;
+  max-height: 86dvh;
+  border-radius: 20px 20px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+.pe-picker-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+.pe-picker-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 86vh;
+  max-height: 86dvh;
+}
+.pe-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 12px 12px 16px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+  background: var(--surface);
+}
+.pe-picker-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.pe-picker-close {
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.pe-picker-close:active {
+  background: var(--surface-2);
+}
+.pe-picker-body {
+  padding: 12px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex: 1 1 auto;
+}
+.pe-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.pe-picker-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  min-height: 112px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+  font-family: inherit;
+}
+.pe-picker-item:active {
+  border-color: var(--green);
+  background: var(--green-tint);
+}
+.pe-picker-item-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pe-picker-item-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.pe-picker-item-bin {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.25;
+  background: var(--c-tint);
+  color: var(--c-ink);
+  border: 1px solid var(--c);
+  white-space: nowrap;
+}
 </style>
 <script type="module">
   // ค่าคงที่สำหรับโมเดล CLIP และเกณฑ์ความมั่นใจ
@@ -6857,6 +7542,17 @@ select.input {
     if (status === "retake" || status === "no_waste") {
       return { ok: true, status, items: [] };
     }
+    if (status === "ok" && Array.isArray(data.parts)) {
+      const parts = [];
+      for (const part of data.parts.slice(0, 5)) {
+        const name = part && typeof part.name === "string" ? part.name.trim().slice(0, 80) : "";
+        if (!name || !Object.hasOwn(CLOUD_TYPE_TO_MATERIAL, part.type)) return { ok: false, error: "parse_error" };
+        parts.push({ partName: name, materialKey: CLOUD_TYPE_TO_MATERIAL[part.type] });
+      }
+      if (parts.length === 0) return { ok: false, error: "parse_error" };
+      const product = typeof data.product === "string" ? data.product.trim().slice(0, 80) : "";
+      return { ok: true, status, items: [], product: product || parts[0].partName, parts };
+    }
     if (status !== "ok" || !Array.isArray(data.items) || data.items.length === 0) {
       return { ok: false, error: "parse_error" };
     }
@@ -6891,7 +7587,7 @@ select.input {
       const res = await fetch(CLOUD_AI_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: dataUrl }),
+        body: JSON.stringify({ image: dataUrl, mode: "parts" }),
         signal: controller.signal
       });
       let data;
@@ -7073,14 +7769,86 @@ select.input {
   }
 
   // จัดการเมื่อผู้ใช้ถ่ายรูปหรือเลือกรูปจากเครื่อง
+  const CLOUD_TYPE_TO_MATERIAL = {
+    clear_bottle: "PET",
+    cloudy_or_rigid_plastic: "HDPE",
+    hard_plastic_cup_or_box: "PP",
+    bottle_cap: "HDPE",
+    bottle_label: "SHRINK_LABEL",
+    drink_carton: "UHT_CARTON",
+    can: "METAL_CAN",
+    glass: "GLASS",
+    paper_cardboard: "PAPER",
+    plastic_bag_film: "PLASTIC_BAG",
+    snack_pouch: "MULTILAYER_FOIL",
+    straw_cutlery: "STRAW",
+    foil_lid: "FOIL_LID",
+    dirty_food_container: "DIRTY_CONTAINER",
+    food_scrap: "ORGANIC",
+    hazardous: "HAZARDOUS",
+    general: "GENERAL"
+  };
+
+  // สินค้าที่สแกนบาร์โค้ดแล้วไม่พบ และกำลังรอรูปถ่าย
+  let pendingPhotoCtx = null;
+
+  window.startProductPhoto = function (ctx) {
+    pendingPhotoCtx = ctx && ctx.barcode ? { ...ctx, lookupId: currentLookupId } : null;
+    openPhotoCamera();
+  };
+
+  function isResultSheetShown() {
+    return !document.getElementById("result-sheet").hidden;
+  }
+
+  function makeThumb(dataUrl) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 240 / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.75));
+      };
+      img.onerror = () => resolve("");
+      img.src = dataUrl;
+    });
+  }
+
+  // แสดงผลชิ้นส่วนจาก AI ในหน้าแยกทิ้งละเอียด
+  async function showAiParts(reqId, lookupId, dataUrl, result, ctx) {
+    const image = await makeThumb(dataUrl);
+    if (!isRequestActive(reqId) || lookupId !== currentLookupId || !isResultSheetShown()) return;
+    const barcode = ctx ? ctx.barcode : "";
+    const product = {
+      name: (ctx && ctx.name) || result.product,
+      brand: "",
+      sourceUrl: ctx && ctx.sourceUrl ? ctx.sourceUrl : "",
+      image,
+      parts: result.parts
+    };
+    if (ctx) {
+      saveUserProduct(barcode, product);
+      pendingPhotoCtx = null;
+      renderSavedProductsList();
+    }
+    renderProductResult(barcode, product, "AI ดูจากรูปที่ถ่าย อาจผิดได้ กด \"แก้ชิ้นส่วน\" ถ้าไม่ตรง", !!ctx, "ai");
+  }
+
   async function handleFileSelected(file) {
     if (!file) return;
+    const barcodeCtx =
+      pendingPhotoCtx && pendingPhotoCtx.lookupId === currentLookupId && isResultSheetShown() ? pendingPhotoCtx : null;
+    const lookupId = currentLookupId;
     const reqId = ++currentRequestId;
     if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
     const imageUrl = URL.createObjectURL(file);
     activeObjectUrl = imageUrl;
 
     openResultSheet();
+    clearElement(document.getElementById("custom-form-container"));
     setSheetMode("ai", "ผลจาก AI");
 
     const runLocalFallback = async () => {
@@ -7142,7 +7910,11 @@ select.input {
         if (!isRequestActive(reqId)) return;
 
         if (cloudResult && cloudResult.ok) {
-          renderCloudResult(reqId, imageUrl, cloudResult);
+          if (cloudResult.parts) {
+            await showAiParts(reqId, lookupId, dataUrl, cloudResult, barcodeCtx);
+          } else {
+            renderCloudResult(reqId, imageUrl, cloudResult);
+          }
           return;
         }
         if (cloudResult && cloudResult.error === "rate_limit") {
@@ -7153,6 +7925,21 @@ select.input {
           );
           return;
         }
+      }
+
+      // มาจากบาร์โค้ด: AI สำรองในเครื่องแยกชิ้นส่วนไม่ได้ จึงให้ลองใหม่หรือเลือกเอง
+      if (barcodeCtx) {
+        renderSheetError(imageUrl, "AI ตอบไม่ได้ในตอนนี้ ลองใหม่ หรือเลือกชิ้นส่วนเอง", runPipeline);
+        const box = document.querySelector("#result-container .ai-alert-box");
+        if (box) {
+          const manual = createEl("button", "btn btn-secondary btn-block ai-btn", "เลือกชิ้นส่วนเอง");
+          manual.type = "button";
+          manual.addEventListener("click", () => {
+            renderCustomPackagingForm(barcodeCtx.barcode, barcodeCtx.name, barcodeCtx.sourceUrl, [], {});
+          });
+          box.appendChild(manual);
+        }
+        return;
       }
 
       await runLocalFallback();
